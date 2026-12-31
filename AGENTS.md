@@ -34,7 +34,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 - `view.js`, `sky.js` and `town.js` draw; `sound.js` and `browser.js` wrap browser features.
 - Flow: `Countdown` → `onChange({ phase, remaining, targetMs })` in `main.js` → view, town, sky and sound.
 - `cities.js` holds the data of the real countdowns, `landmarks.js` the drawings; `showPlace()` in `main.js` switches scenes.
-- `sw.js` serves network first, and the offline copy when the network fails or stalls for 3 seconds.
+- `sw.js` serves network first, and the offline copy when the network fails, stalls for 3 seconds or reports an error.
 
 ## Rules
 

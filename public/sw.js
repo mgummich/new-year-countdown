@@ -1,6 +1,6 @@
 /**
  * Offline support. Network first, so that a deployment is visible on the next visit
- * without bumping a version; the cache only answers when the network fails or stalls.
+ * without bumping a version; the cache only answers when the network fails, stalls or reports an error.
  */
 const CACHE_PREFIX = 'silvester-countdown-';
 const CACHE_NAME = `${CACHE_PREFIX}v1`;
@@ -14,6 +14,11 @@ const NETWORK_TIMEOUT_MS = 3000;
  * and this is lost, that only costs one more wait.
  */
 let networkStalled = false;
+/**
+ * Asks the server whether a file has changed. GitHub Pages lets browsers reuse files for 10 minutes,
+ * which could mix the new page with old scripts after a deployment.
+ */
+const REVALIDATE = { cache: 'no-cache' };
 
 /** tests/service-worker.test.js fails if a file is missing here. */
 const ASSETS = [
@@ -42,19 +47,20 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  const requests = ASSETS.map((asset) => new Request(asset, REVALIDATE));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(requests)));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(deleteOldCaches().then(() => self.clients.claim()));
+  event.waitUntil(Promise.all([deleteOldCaches(), deleteOldFiles()]).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
   const { origin, pathname } = new URL(event.request.url);
   if (event.request.method !== 'GET' || origin !== self.location.origin) return;
   if (pathname.startsWith(DOCS_PATH)) return;
-  const network = fetch(event.request);
+  const network = fetch(event.request, REVALIDATE);
   const onAnswer = (response) => {
     networkStalled = false;
     // Keyed by path alone: a copy per query string (?lang=en) would leave outdated ones behind.
@@ -62,7 +68,7 @@ self.addEventListener('fetch', (event) => {
   };
   // Registered before respondWith, so that the response is copied before the page consumes it.
   event.waitUntil(network.then(onAnswer, () => {}));
-  event.respondWith(networkFirst(network, pathname));
+  event.respondWith(networkFirst(network, pathname).then(forbidReuse));
 });
 
 /** Other projects on the same GitHub Pages origin share this storage: touch only our own caches. */
@@ -70,6 +76,14 @@ async function deleteOldCaches() {
   const names = await caches.keys();
   const outdated = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME);
   await Promise.all(outdated.map((name) => caches.delete(name)));
+}
+
+/** Files that were moved or removed; changing ASSETS changes this script, which triggers an activation. */
+async function deleteOldFiles() {
+  const current = new Set(ASSETS.map((asset) => new URL(asset, self.location).href));
+  const cache = await caches.open(CACHE_NAME);
+  const outdated = (await cache.keys()).filter((request) => !current.has(request.url));
+  await Promise.all(outdated.map((request) => cache.delete(request)));
 }
 
 async function networkFirst(network, cacheKey) {
@@ -81,8 +95,19 @@ async function networkFirst(network, cacheKey) {
   } catch {
     // Offline. If there is no copy either, returning `network` below reports the error.
   }
+  // Not `!response.ok`: redirects of the page itself are not ok either, but must pass.
+  if (response && response.status < 400) return response;
   // Without an offline copy, the network decides: it may still answer, or reports its error.
-  return response ?? (await findCached(cacheKey)) ?? network;
+  return (await findCached(cacheKey)) ?? network;
+}
+
+/** Chrome keeps scripts in memory as long as their headers allow, even across reloads, without asking this worker. */
+function forbidReuse(response) {
+  if (response.status === 0) return response; // Redirects are opaque and cannot be copied.
+  const { status, statusText } = response;
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-cache');
+  return new Response(response.body, { status, statusText, headers });
 }
 
 async function findCached(cacheKey) {
