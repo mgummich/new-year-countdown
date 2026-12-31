@@ -121,7 +121,7 @@ export const pearlTower =
 export const bottleOpener =
   outline('M-34 0L-26 -300H26L34 0Z') +
   shade('M4 0V-300H26L34 0Z') +
-  `<path d="M-17 -288H17L11 -250H-11Z" fill="var(--paper)"/>` +
+  outline('M-17 -288H17L11 -250H-11Z') +
   solid('M-10 -281H10L7 -257H-7Z') +
   fine('M-27 -230H27M-28 -200H28M-29 -170H29M-30 -140H30M-31 -110H31M-32 -80H32M-33 -50H33M-33 -20H33') +
   line('M4 0V-250', 2);
@@ -444,7 +444,7 @@ const house = ({ x, y, width, solidRoof }) => {
     (solidRoof
       ? solid(roof) + outline(`M${middle} ${y - 58}l30 31q-8 10 -14 0q-7 14 -16 1q-9 13 -16 -1q-6 10 -14 0Z`)
       : outline(roof) + fine(`M${x + 12} ${y - 6}H${x + width - 12}M${x + 26} ${y - 20}H${x + width - 26}`)) +
-    repeat([x + 28, x + width - 32], (window) => solid(box(window - 11, y + 24, 22, 28)))
+    repeat([x + 28, x + width - 32], (windowX) => solid(box(windowX - 11, y + 24, 22, 28)))
   );
 };
 

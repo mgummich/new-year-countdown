@@ -29,14 +29,28 @@ class FakeCache {
 
   async addAll(urls) {
     for (const url of urls) await this.put(url, new Response('installed'));
+    this.installed = urls;
   }
   async put(request, response) {
     this.entries.set(this.#key(request), response);
+  }
+  async keys() {
+    return [...this.entries.keys()].map((url) => new Request(url));
+  }
+  async delete(request) {
+    return this.entries.delete(this.#key(request));
   }
   async match(request, { ignoreSearch = false } = {}) {
     const normalize = (url) => (ignoreSearch ? url.split('?')[0] : url);
     const wanted = normalize(this.#key(request));
     return [...this.entries].find(([url]) => normalize(url) === wanted)?.[1].clone();
+  }
+}
+
+/** Node.js resolves no relative URLs; in a worker they are relative to the script. */
+class WorkerRequest extends Request {
+  constructor(url, options) {
+    super(new URL(url, SITE), options);
   }
 }
 
@@ -68,7 +82,10 @@ async function loadServiceWorker({ cacheNames = [] } = {}) {
     caches,
     URL,
     console,
-    fetch: (request) => network.fetch(request),
+    Request: WorkerRequest,
+    Response,
+    Headers,
+    fetch: (request, options) => network.fetch(request, options),
     setTimeout: (callback, delay) => timers.push({ callback, delay }),
   });
 
@@ -104,7 +121,7 @@ async function loadServiceWorker({ cacheNames = [] } = {}) {
       callback();
       return delay;
     });
-  return { stores, caches, warnings, dispatch, backgroundWork, get, goOffline, stallNetwork, runTimers };
+  return { stores, caches, network, warnings, dispatch, backgroundWork, get, goOffline, stallNetwork, runTimers };
 }
 
 test('offline, installed files are served and unknown ones fail', async () => {
@@ -192,4 +209,66 @@ test('activation deletes only outdated caches of this app', async () => {
 test('the documentation below the site is left to the browser', async () => {
   const worker = await loadServiceWorker();
   assert.equal(await worker.get('docs/guides/hosting/'), undefined);
+});
+
+test('a server error is answered from the offline copy and not stored', async () => {
+  const worker = await loadServiceWorker();
+  await worker.dispatch('install');
+  worker.network.fetch = async () => new Response('broken', { status: 500 });
+  assert.equal(await (await worker.get('js/main.js')).text(), 'installed');
+  await worker.backgroundWork();
+  assert.equal(await (await worker.get('js/main.js')).text(), 'installed');
+});
+
+test('a server error without an offline copy reaches the page', async () => {
+  const worker = await loadServiceWorker();
+  worker.network.fetch = async () => new Response('missing', { status: 404 });
+  assert.equal((await worker.get('missing.js')).status, 404);
+});
+
+test('files are revalidated, so that versions do not mix after a deployment', async () => {
+  const worker = await loadServiceWorker();
+  await worker.dispatch('install');
+  const [cache] = worker.stores.values();
+  assert.ok(cache.installed.every((request) => request.cache === 'no-cache'));
+
+  const cacheModes = [];
+  worker.network.fetch = async (_, options) => {
+    cacheModes.push(options?.cache);
+    return new Response('fresh');
+  };
+  await worker.get('js/main.js');
+  assert.deepEqual(cacheModes, ['no-cache']);
+});
+
+test('the page may not reuse a file without asking the worker again', async () => {
+  const worker = await loadServiceWorker();
+  worker.network.fetch = async () =>
+    new Response('fresh', { headers: { 'Cache-Control': 'max-age=600', 'Content-Type': 'text/javascript' } });
+  const online = await worker.get('js/main.js');
+  await worker.backgroundWork();
+  worker.goOffline();
+  const offline = await worker.get('js/main.js');
+  for (const response of [online, offline]) {
+    assert.equal(response.headers.get('Cache-Control'), 'no-cache');
+    assert.equal(response.headers.get('Content-Type'), 'text/javascript');
+    assert.equal(await response.text(), 'fresh');
+  }
+});
+
+test('redirects pass unchanged', async () => {
+  const worker = await loadServiceWorker();
+  const redirect = Response.error(); // Like a redirect of the page itself, it has status 0 and cannot be copied.
+  worker.network.fetch = async () => redirect;
+  assert.equal(await worker.get('./'), redirect);
+});
+
+test('activation removes files that no longer belong to the site', async () => {
+  const worker = await loadServiceWorker();
+  await worker.dispatch('install');
+  const [cache] = worker.stores.values();
+  const installed = [...cache.entries.keys()];
+  await cache.put('js/moved.js', new Response('old'));
+  await worker.dispatch('activate');
+  assert.deepEqual([...cache.entries.keys()], installed);
 });

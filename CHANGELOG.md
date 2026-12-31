@@ -11,6 +11,6 @@ First version:
 - Real countdown to New Year in one of 17 cities, each with its own scenery and in its own language
 - Ten languages
 - Look of a print with one ink on paper
-- Offline mode that also steps in after 3 seconds on a stalled connection
+- Offline mode that also steps in after 3 seconds on a stalled connection and when the server reports an error
 - Publishing through GitHub Pages or Docker
 - English documentation at `docs/`, built with MkDocs

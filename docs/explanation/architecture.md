@@ -41,7 +41,7 @@ Modules are grouped by feature. `main.js` connects the groups.
 
 ## Offline mode
 
-`public/sw.js` asks the network first, so a new version shows up on the next visit. It answers from its copy when the network fails or stalls for 3 seconds. A test makes sure it lists every file of the site. It ignores this documentation, which is published below the site at `docs/`.
+`public/sw.js` asks the network first, so a new version shows up on the next visit. It always checks with the server whether a file has changed, so versions do not mix after a deployment. It answers from its copy when the network fails, stalls for 3 seconds, or the server reports an error. Files that no longer belong to the site are removed from the copy. A test makes sure it lists every file of the site. It ignores this documentation, which is published below the site at `docs/`.
 
 ## Languages and places
 

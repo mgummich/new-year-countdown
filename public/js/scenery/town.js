@@ -1,5 +1,5 @@
-import { officeBlock, palms, village, villageTower } from './landmarks.js';
 import { clockHandAngles } from '../countdown/time.js';
+import { officeBlock, palms, village, villageTower } from './landmarks.js';
 
 const CLOCK_CENTER = '400 200';
 /** Scenery repeats to both sides, because wide screens show more than the 800 units in the middle. */
