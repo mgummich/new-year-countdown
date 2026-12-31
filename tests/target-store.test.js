@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createTargetStore } from '../public/js/browser.js';
+import { createTargetStore } from '../public/js/device/browser.js';
 
 function createFakeStorage() {
   const entries = new Map();

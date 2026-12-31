@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Countdown, Phase } from '../public/js/countdown.js';
+import { Countdown, Phase } from '../public/js/countdown/countdown.js';
 
 function createFixture(t) {
   const clock = { now: 0 };

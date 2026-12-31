@@ -40,6 +40,8 @@ test('local links and images in the documentation exist', async () => {
 test('the architecture page describes every module', async () => {
   const page = await readFile(path.join(root, 'docs/explanation/architecture.md'), 'utf8');
   const table = page.split('\n').filter((line) => line.startsWith('| `'));
-  const documented = table.flatMap((line) => line.split('|')[1].match(/[\w-]+\.js/g));
-  assert.deepEqual(documented.sort(), (await readdir(path.join(root, 'public/js'))).sort());
+  const documented = table.flatMap((line) => line.split('|')[1].match(/[\w/-]+\.js/g));
+  const files = await readdir(path.join(root, 'public/js'), { recursive: true });
+  const modules = files.filter((file) => file.endsWith('.js')).map((file) => file.split(path.sep).join('/'));
+  assert.deepEqual(documented.sort(), modules.sort());
 });

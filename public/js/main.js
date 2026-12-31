@@ -1,14 +1,19 @@
 /** Composition root: creates the parts and wires them together. */
-import { createScreenWakeLock, createTargetStore, registerServiceWorker, setUpFullscreenButton } from './browser.js';
-import { cities } from './cities.js';
+import {
+  createScreenWakeLock,
+  createTargetStore,
+  registerServiceWorker,
+  setUpFullscreenButton,
+} from './device/browser.js';
+import { cities } from './scenery/cities.js';
 import { config } from './config.js';
-import { Countdown, Phase } from './countdown.js';
-import { pickLanguage } from './i18n.js';
-import { Sky } from './sky.js';
-import { SoundEngine } from './sound.js';
-import { nextNewYear, nextOccurrence, pretendSecondOfDay } from './time.js';
-import { Town } from './town.js';
-import { View } from './view.js';
+import { Countdown, Phase } from './countdown/countdown.js';
+import { pickLanguage } from './interface/i18n.js';
+import { Sky } from './scenery/sky.js';
+import { SoundEngine } from './device/sound.js';
+import { nextNewYear, nextOccurrence, pretendSecondOfDay } from './countdown/time.js';
+import { Town } from './scenery/town.js';
+import { View } from './interface/view.js';
 
 /** What the tower clock shows behind the setup dialog: five to twelve. */
 const IDLE_REMAINING_SECONDS = 300;

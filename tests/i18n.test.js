@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { createTranslator, describeTimeLeft, pickLanguage, translations } from '../public/js/i18n.js';
+import { createTranslator, describeTimeLeft, pickLanguage, translations } from '../public/js/interface/i18n.js';
 
 test('every language has the same keys and placeholders', () => {
   const shape = (messages) =>

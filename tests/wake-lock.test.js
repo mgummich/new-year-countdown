@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createScreenWakeLock } from '../public/js/browser.js';
+import { createScreenWakeLock } from '../public/js/device/browser.js';
 
 test('overlapping requests leave no screen lock behind', async (t) => {
   const locks = [];

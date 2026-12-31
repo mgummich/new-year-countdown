@@ -28,6 +28,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 
 `public/` is the published site, byte for byte. `docs/explanation/architecture.md` has the data flow and lists every module; `docs/adr/` records the reasons.
 
+- `public/js/` is grouped by feature: `countdown/` (logic), `scenery/` (drawings), `interface/` (texts and controls), `device/` (sound and browser features).
 - `main.js` is the entry point and the only module that wires others together.
 - `countdown.js` (state machine) and `time.js` (pure functions) hold the logic and touch no DOM.
 - `view.js`, `sky.js` and `town.js` draw; `sound.js` and `browser.js` wrap browser features.

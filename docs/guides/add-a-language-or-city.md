@@ -4,15 +4,15 @@ Start the site with `just dev` and run `just check` when you are done. Tests rep
 
 ## A language
 
-1. Copy one block in `public/js/i18n.js` and translate it. Keep the placeholders such as `{minutes}`.
+1. Copy one block in `public/js/interface/i18n.js` and translate it. Keep the placeholders such as `{minutes}`.
 2. If the language is written from right to left, add its code to `RIGHT_TO_LEFT_LANGUAGES` in the same file.
 3. If the display font Lilita One lacks letters of the language, add its code to the `h1:is(:lang(…))` rule in `public/css/style.css`.
 4. Add `?lang=` and the language code to the address to try it, for example `http://localhost:8080/?lang=el`.
 
 ## A city
 
-1. Add the city to `public/js/cities.js`: time zone, language, weather, ground, tower and two landmarks. Cities are listed in the order in which New Year reaches them.
-2. Add its name in every language to `public/js/i18n.js`. The key is the time zone, for example `Europe/Berlin`.
-3. Draw new landmarks in `public/js/landmarks.js`.
+1. Add the city to `public/js/scenery/cities.js`: time zone, language, weather, ground, tower and two landmarks. Cities are listed in the order in which New Year reaches them.
+2. Add its name in every language to `public/js/interface/i18n.js`. The key is the time zone, for example `Europe/Berlin`.
+3. Draw new landmarks in `public/js/scenery/landmarks.js`.
 
 A landmark stands on the origin, grows upwards into negative `y`, and is at most 160 units wide. Draw it like a print with a single ink: outlines, solid areas, stippled shade and fine lines. The helpers at the top of the file do this for you.

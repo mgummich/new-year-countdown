@@ -8,7 +8,7 @@ import {
   pretendSecondOfDay,
   secondsUntil,
   yearToCelebrate,
-} from '../public/js/time.js';
+} from '../public/js/countdown/time.js';
 
 test('secondsUntil rounds up, so zero is shown exactly at the target', () => {
   assert.equal(secondsUntil(10_000, 9_001), 1);

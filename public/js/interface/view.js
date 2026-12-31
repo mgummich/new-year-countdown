@@ -1,6 +1,6 @@
-import { Phase } from './countdown.js';
+import { Phase } from '../countdown/countdown.js';
 import { createTranslator, describeTimeLeft, textDirection } from './i18n.js';
-import { formatClock, nextNewYear, pretendSecondOfDay, yearToCelebrate } from './time.js';
+import { formatClock, nextNewYear, pretendSecondOfDay, yearToCelebrate } from '../countdown/time.js';
 
 const byId = (id) => document.getElementById(id);
 

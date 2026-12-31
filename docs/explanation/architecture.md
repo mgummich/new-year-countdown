@@ -22,20 +22,22 @@ flowchart LR
 
 ## Modules
 
+Modules are grouped by feature. `main.js` connects the groups.
+
 | Module in `public/js/` | Task |
 | --- | --- |
 | `main.js` | entry point; the only module that wires others together |
 | `config.js` | settings such as minute buttons and volume |
-| `countdown.js` | state machine of the countdown; no DOM |
-| `time.js` | pure time calculations, including time zones; no DOM |
-| `cities.js` | cities with time zone, language and scenery |
-| `landmarks.js` | all drawings, as SVG markup |
-| `town.js` | scenery and tower clock |
-| `sky.js` | stars, snow and fireworks on a canvas |
-| `view.js` | texts, buttons and dialog |
-| `i18n.js` | translations |
-| `sound.js` | synthesises all sounds in the browser |
-| `browser.js` | storage, screen lock, full screen and offline registration |
+| `countdown/countdown.js` | state machine of the countdown; no DOM |
+| `countdown/time.js` | pure time calculations, including time zones; no DOM |
+| `scenery/cities.js` | cities with time zone, language and scenery |
+| `scenery/landmarks.js` | all drawings, as SVG markup |
+| `scenery/town.js` | scenery and tower clock |
+| `scenery/sky.js` | stars, snow and fireworks on a canvas |
+| `interface/view.js` | texts, buttons and dialog |
+| `interface/i18n.js` | translations |
+| `device/sound.js` | synthesises all sounds in the browser |
+| `device/browser.js` | storage, screen lock, full screen and offline registration |
 
 ## Offline mode
 
