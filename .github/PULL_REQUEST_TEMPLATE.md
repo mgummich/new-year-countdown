@@ -1,7 +1,7 @@
-## Was ändert sich und warum?
+## What changes, and why?
 
-## Geprüft
+## Checked
 
-- [ ] `just check` läuft durch
-- [ ] Im Browser ausprobiert (Probelauf mit 15 Sekunden)
-- [ ] Sichtbare Änderungen stehen in `CHANGELOG.md`
+- [ ] `just check` passes
+- [ ] Tried in a browser (15-second rehearsal)
+- [ ] Visible changes are listed in `CHANGELOG.md`

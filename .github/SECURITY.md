@@ -1,5 +1,5 @@
-# Sicherheit
+# Security
 
-Bitte melde Sicherheitslücken nicht in einem öffentlichen Issue, sondern vertraulich auf GitHub: im Repository unter **Security → Report a vulnerability**.
+Please do not report vulnerabilities in a public issue. Report them privately on GitHub: open the repository's **Security** tab and choose **Report a vulnerability**.
 
-Beschreibe kurz, wie sich das Problem nachstellen lässt und in welchem Browser. Unterstützt wird der aktuelle Stand von `main`.
+Briefly describe how to reproduce the problem and in which browser. Only the current state of `main` is supported.

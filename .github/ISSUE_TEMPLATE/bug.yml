@@ -1,27 +1,27 @@
-name: Fehler melden
-description: Etwas funktioniert nicht wie erwartet
+name: Report a bug
+description: Something does not work as expected
 labels: [bug]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Was ist passiert?
-      description: Was hast du getan, was hast du erwartet und was ist stattdessen passiert?
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Gerät und Browser
+      label: Device and browser
       placeholder: iPhone 17, Safari
     validations:
       required: true
   - type: dropdown
     id: hosting
     attributes:
-      label: Wie läuft die Seite?
+      label: Where does the site run?
       options:
         - GitHub Pages
         - Docker
-        - Eigener Webserver
-        - Weiß ich nicht
+        - Own web server
+        - I don't know

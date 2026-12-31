@@ -1,7 +1,7 @@
 {
   "name": "silvester-countdown",
   "version": "1.0.0",
-  "description": "Silvester-Countdown für Familien: Mitternacht ist, wann du willst.",
+  "description": "A New Year's Eve countdown for families: midnight is whenever you say it is.",
   "license": "MIT",
   "private": true,
   "type": "module",
