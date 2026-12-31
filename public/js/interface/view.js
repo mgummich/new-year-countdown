@@ -1,6 +1,6 @@
 import { Phase } from '../countdown/countdown.js';
-import { createTranslator, describeTimeLeft, textDirection } from './i18n.js';
 import { formatClock, nextNewYear, pretendSecondOfDay, yearToCelebrate } from '../countdown/time.js';
+import { createTranslator, describeTimeLeft, textDirection } from './i18n.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -82,7 +82,6 @@ export class View {
   render({ phase, remaining, targetMs }) {
     for (const [name, panel] of Object.entries(this.#panels)) panel.hidden = name !== phase;
     this.#resetButton.hidden = phase === Phase.IDLE;
-    if (phase === Phase.IDLE) this.#disarmReset();
     if (phase === Phase.COUNTING) this.#renderClock(remaining);
     if (phase === Phase.FINAL) this.#renderFinalSecond(remaining);
     if (phase === Phase.CELEBRATING) byId('year').textContent = yearToCelebrate(new Date(targetMs));

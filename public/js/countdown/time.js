@@ -1,6 +1,6 @@
 /** Pure time calculations. No DOM and no hidden clock, so everything is unit-testable. */
 
-export const SECONDS_PER_DAY = 86_400;
+const SECONDS_PER_DAY = 86_400;
 
 /** Whole seconds until `targetMs`; zero or negative once midnight has struck. */
 export function secondsUntil(targetMs, nowMs) {

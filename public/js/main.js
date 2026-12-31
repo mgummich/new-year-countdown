@@ -1,19 +1,19 @@
 /** Composition root: creates the parts and wires them together. */
+import { config } from './config.js';
+import { Countdown, Phase } from './countdown/countdown.js';
+import { nextNewYear, nextOccurrence, pretendSecondOfDay } from './countdown/time.js';
 import {
   createScreenWakeLock,
   createTargetStore,
   registerServiceWorker,
   setUpFullscreenButton,
 } from './device/browser.js';
-import { cities } from './scenery/cities.js';
-import { config } from './config.js';
-import { Countdown, Phase } from './countdown/countdown.js';
-import { pickLanguage } from './interface/i18n.js';
-import { Sky } from './scenery/sky.js';
 import { SoundEngine } from './device/sound.js';
-import { nextNewYear, nextOccurrence, pretendSecondOfDay } from './countdown/time.js';
-import { Town } from './scenery/town.js';
+import { pickLanguage } from './interface/i18n.js';
 import { View } from './interface/view.js';
+import { cities } from './scenery/cities.js';
+import { Sky } from './scenery/sky.js';
+import { Town } from './scenery/town.js';
 
 /** What the tower clock shows behind the setup dialog: five to twelve. */
 const IDLE_REMAINING_SECONDS = 300;
@@ -50,7 +50,7 @@ const countdown = new Countdown({
   },
 });
 
-/** Shows a city with its scenery, weather and language, or the village in the own language if `timeZone` is null. */
+/** Shows a city with its scenery, weather and language, or, for null, the village in the visitor's language. */
 function showPlace(timeZone) {
   const city = timeZone === null ? null : cities[timeZone];
   const language = city?.language ?? ownLanguage;
