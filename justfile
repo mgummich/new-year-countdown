@@ -12,6 +12,10 @@ setup:
 dev:
     npm start
 
+# Format the code
+fmt:
+    npm run fmt
+
 # Static analysis, changes nothing
 lint:
     npm run lint

@@ -52,7 +52,7 @@ body {
   overflow: hidden;
   background: var(--night-top) linear-gradient(var(--night-top), var(--night-bottom));
   color: var(--snow);
-  font: 600 17px/1.5 var(--font-body);
+  font: 600 17px / 1.5 var(--font-body);
   -webkit-user-select: none;
   user-select: none;
 }

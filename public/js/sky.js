@@ -104,7 +104,7 @@ export class Sky {
     for (const rocket of this.#rockets) rocket.y -= elapsed * this.#height * 0.65;
     const arrived = this.#rockets.filter((rocket) => rocket.y <= rocket.burstY);
     this.#rockets = this.#rockets.filter((rocket) => rocket.y > rocket.burstY);
-    arrived.forEach((rocket) => this.#burst(rocket.x, rocket.y));
+    for (const rocket of arrived) this.#burst(rocket.x, rocket.y);
 
     const slowdown = 1 - DRAG * elapsed;
     for (const spark of this.#sparks) {

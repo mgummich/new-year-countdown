@@ -1,10 +1,5 @@
 /** Composition root: creates the parts and wires them together. */
-import {
-  createScreenWakeLock,
-  createTargetStore,
-  registerServiceWorker,
-  setUpFullscreenButton,
-} from './browser.js';
+import { createScreenWakeLock, createTargetStore, registerServiceWorker, setUpFullscreenButton } from './browser.js';
 import { config } from './config.js';
 import { Countdown, Phase } from './countdown.js';
 import { createTranslator, pickLanguage } from './i18n.js';

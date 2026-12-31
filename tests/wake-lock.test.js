@@ -27,7 +27,10 @@ test('overlapping requests leave no screen lock behind', async (t) => {
 
   const wakeLock = createScreenWakeLock();
   await Promise.all([wakeLock.enable(), wakeLock.enable()]);
-  assert.deepEqual(locks.map((lock) => lock.released), [false, true]);
+  assert.deepEqual(
+    locks.map((lock) => lock.released),
+    [false, true],
+  );
   wakeLock.disable();
   assert.ok(locks.every((lock) => lock.released));
 });

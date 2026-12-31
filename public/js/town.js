@@ -26,8 +26,7 @@ const houseMarkup = ({ x, y, width, color }) => `
   <path d="M${x - 12} ${y + 4}L${x + width / 2} ${y - 58}L${x + width + 12} ${y + 4}Z" fill="#f3fbfa"/>
   <path d="M${x + 18} ${y + 24}h24v28h-24ZM${x + width - 44} ${y + 24}h24v28h-24Z" fill="#ffe08a"/>`;
 
-const clockMarkMarkup = (_, hour) =>
-  `<path d="M400 152v8" transform="rotate(${hour * 30} ${CLOCK_CENTER})"/>`;
+const clockMarkMarkup = (_, hour) => `<path d="M400 152v8" transform="rotate(${hour * 30} ${CLOCK_CENTER})"/>`;
 
 /** The village below the sky, including the tower clock. */
 export class Town {

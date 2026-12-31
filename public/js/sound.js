@@ -49,7 +49,7 @@ export class SoundEngine {
   }
 
   stopBells() {
-    this.#ringing.forEach((oscillator) => oscillator.stop());
+    for (const oscillator of this.#ringing) oscillator.stop();
     this.#ringing = [];
   }
 
