@@ -37,9 +37,9 @@ test('local links and images in the documentation exist', async () => {
   }
 });
 
-test('the README describes every module', async () => {
-  const readme = await readFile(path.join(root, 'README.md'), 'utf8');
-  const table = readme.split('\n').filter((line) => line.startsWith('| `'));
+test('the architecture page describes every module', async () => {
+  const page = await readFile(path.join(root, 'docs/explanation/architecture.md'), 'utf8');
+  const table = page.split('\n').filter((line) => line.startsWith('| `'));
   const documented = table.flatMap((line) => line.split('|')[1].match(/[\w-]+\.js/g));
   assert.deepEqual(documented.sort(), (await readdir(path.join(root, 'public/js'))).sort());
 });

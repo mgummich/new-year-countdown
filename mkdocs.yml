@@ -1,0 +1,64 @@
+# Documentation, published below the countdown at docs/. Preview: just docs
+site_name: Silvester-Countdown
+site_description: Documentation of the New Year's Eve countdown for families
+site_url: https://mgummich.github.io/silvester-countdown/docs/
+edit_uri: https://github.com/mgummich/silvester-countdown/edit/main/docs/
+strict: true
+exclude_docs: requirements.txt
+
+theme:
+  name: material
+  font: false # No requests to other servers, not even for fonts.
+  logo: assets/icon.svg
+  favicon: assets/icon.svg
+  features: [navigation.sections, navigation.footer, content.code.copy]
+  palette:
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Switch to dark mode }
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Switch to light mode }
+
+extra_css: [stylesheets/print.css]
+extra:
+  generator: false
+  # A plain link. Setting repo_url would make every visitor's browser ask GitHub for star counts.
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mgummich/silvester-countdown
+      name: Source code on GitHub
+
+plugins:
+  - search
+  - privacy # Downloads Mermaid while building, so that visitors do not load it from a CDN.
+
+markdown_extensions:
+  - admonition
+  - toc: { permalink: true }
+  - pymdownx.snippets: { check_paths: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Tutorial:
+      - Getting started: tutorials/getting-started.md
+  - Guides:
+      - Hosting: guides/hosting.md
+      - Add a language or city: guides/add-a-language-or-city.md
+      - Troubleshooting: guides/troubleshooting.md
+  - Reference:
+      - Configuration: reference/configuration.md
+  - Explanation:
+      - Architecture: explanation/architecture.md
+      - Decisions:
+          - '1: Static site without a build step': adr/0001-current-architecture.md
+          - Template: adr/0000-template.md

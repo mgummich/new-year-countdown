@@ -188,3 +188,8 @@ test('activation deletes only outdated caches of this app', async () => {
   await worker.dispatch('activate');
   assert.deepEqual([...worker.stores.keys()], ['silvester-countdown-v1', 'other-project']);
 });
+
+test('the documentation below the site is left to the browser', async () => {
+  const worker = await loadServiceWorker();
+  assert.equal(await worker.get('docs/guides/hosting/'), undefined);
+});

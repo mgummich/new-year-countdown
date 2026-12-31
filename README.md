@@ -5,105 +5,67 @@
   </picture>
 </h1>
 
-<p align="center"><strong>Ein Silvester-Countdown für Familien: Mitternacht ist, wann du willst.</strong></p>
+<p align="center"><strong>A New Year's Eve countdown for families: midnight is whenever you say it is.</strong></p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-0c6470?style=flat-square" alt="Lizenz: MIT" /></a>
-  <img src="https://img.shields.io/badge/Laufzeit--Abh%C3%A4ngigkeiten-keine-0c6470?style=flat-square" alt="Laufzeit-Abhängigkeiten: keine" />
-  <img src="https://img.shields.io/badge/Tracking-keins-0c6470?style=flat-square" alt="Tracking: keins" />
+  <a href="https://github.com/mgummich/silvester-countdown/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mgummich/silvester-countdown/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-c8321f?style=flat-square" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/runtime_dependencies-none-c8321f?style=flat-square" alt="Runtime dependencies: none" />
+  <img src="https://img.shields.io/badge/tracking-none-c8321f?style=flat-square" alt="Tracking: none" />
 </p>
 
 <p align="center">
-  <a href="#schnellstart">Schnellstart</a> ·
-  <a href="#auf-github-pages-veröffentlichen">Veröffentlichen</a> ·
-  <a href="#entwickeln">Entwickeln</a> ·
-  <a href="CHANGELOG.md">Änderungen</a>
+  <a href="https://mgummich.github.io/silvester-countdown/"><strong>Open the countdown</strong></a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="https://mgummich.github.io/silvester-countdown/docs/">Docs</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshot.png" alt="Verschneites Dorf mit Feuerwerk und dem Schriftzug: Frohes neues Jahr! 2027" width="720" />
+  <img src="docs/assets/screenshot.png" alt="Village with a clock tower and fireworks, printed in red on cream paper, with the greeting: Frohes neues Jahr! 2027" width="720" />
 </p>
 
-Turmuhr und Digitaluhr laufen passend auf 0 Uhr zu, danach gibt es Feuerwerk und Glocken. So feiern auch kleine Kinder Neujahr und liegen trotzdem rechtzeitig im Bett.
+A tower clock and a digital clock run towards twelve, then fireworks and bells begin. So small children can celebrate New Year and still be in bed on time.
 
-*A New Year's Eve countdown for families: midnight is whenever you say it is. The interface is available in ten languages, including English. Run `docker compose up -d`, or serve the `public/` folder with any web server.*
+## Quickstart
 
-## Schnellstart
+[Open the countdown](https://mgummich.github.io/silvester-countdown/) and tap **Rehearsal**: New Year is 15 seconds away.
+
+To run your own copy:
 
 ```sh
+git clone https://github.com/mgummich/silvester-countdown.git
+cd silvester-countdown
 docker compose up -d  # http://localhost:8080
 ```
 
-Tippe auf **Probelauf**, dann ist in 15 Sekunden Neujahr. Ohne Docker geht es auch: siehe [Selbst hosten](#selbst-hosten).
-
-## Funktionen
-
-- Start in 1 bis 60 Minuten oder zu einer festen Uhrzeit, dazu ein Probelauf mit 15 Sekunden
-- Echtes Neujahr in 17 Städten von Kiritimati bis Honolulu, jeweils mit eigener Kulisse, passender Zeitzone und in der Landessprache; um Mitternacht steht der Gruß zusätzlich in deiner Sprache
-- Oberfläche in zehn Sprachen: Deutsch, Englisch, Arabisch, Bengalisch, Chinesisch, Griechisch, Japanisch, Portugiesisch, Thailändisch und Türkisch
-- Feuerwerk zum Mitmachen: Jedes Tippen startet eine Rakete
-- Läuft nach dem Neuladen weiter und hält den Bildschirm wach, wenn der Browser das erlaubt
-- Funktioniert nach dem ersten Besuch auch offline und lässt sich als App installieren (über HTTPS oder `localhost`)
-- Kein Tracking, keine Cookies, keine Anfragen an fremde Server
-
-## Auf GitHub Pages veröffentlichen
-
-1. Lege auf GitHub ein leeres Repository an und schiebe das Projekt hinein:
-
-   ```sh
-   git init -b main
-   git add .
-   git commit -m "Initial commit"
-   git remote add origin https://github.com/DEIN-NAME/silvester-countdown.git
-   git push -u origin main
-   ```
-
-2. Wähle unter **Settings → Pages → Source** den Eintrag **GitHub Actions**.
-3. Starte unter **Actions → CI and deploy** den Workflow neu, falls er vor Schritt 2 fehlgeschlagen ist.
-
-Die Seite liegt dann unter `https://DEIN-NAME.github.io/silvester-countdown/`. Jeder weitere Push auf `main` testet und veröffentlicht automatisch.
-
-## Selbst hosten
-
-**Mit Docker:**
-
-```sh
-docker compose up -d            # http://localhost:8080
-PORT=9000 docker compose up -d  # anderer Port
-```
-
-**Ohne Docker:** Kopiere den Inhalt von `public/` auf einen beliebigen Webserver. Es gibt keinen Build-Schritt, und Unterverzeichnisse funktionieren auch.
+Without Docker, copy the contents of `public/` to any web server. There is no build step.
 
 > [!IMPORTANT]
-> Offline-Modus, App-Installation und das Wachhalten des Bildschirms brauchen HTTPS, zum Beispiel über einen Reverse Proxy. Der Countdown selbst läuft auch über einfaches HTTP im Heimnetz.
+> Offline mode, installing the site as an app and keeping the screen on need HTTPS or `localhost`. See [Hosting](docs/guides/hosting.md).
 
-## Entwickeln
+## Features
 
-Du brauchst Node.js ab Version 22 und am besten [just](https://just.systems).
+- **Your midnight:** start in 1 to 60 minutes, at a fixed time, or with a 15-second rehearsal
+- **The real New Year** in 17 cities from Kiritimati to Honolulu, each with its own landmarks and in its own language
+- **Ten languages:** Arabic, Bengali, Chinese, English, German, Greek, Japanese, Portuguese, Thai and Turkish
+- **Made for children:** every tap launches a rocket, and cancelling needs a second tap
+- **Reliable:** survives a reload, works offline after the first visit, and keeps the screen on where the browser allows it
+- **Private:** no tracking, no cookies, no requests to other servers
 
-```sh
-just setup  # oder: npm ci
-just dev    # oder: npm start, dann http://localhost:8080
-just check  # oder: npm run check
-```
+## Documentation
 
-| Datei in `public/js/` | Aufgabe |
-| --- | --- |
-| `main.js` | verbindet alle Teile |
-| `cities.js`, `landmarks.js` | Städte mit Zeitzone, Sprache und Kulisse; alle Zeichnungen |
-| `config.js` | Einstellungen, z. B. Minuten-Knöpfe und Lautstärke |
-| `time.js` | reine Zeitberechnungen |
-| `countdown.js` | Zustandsautomat des Countdowns |
-| `view.js` | Bedienoberfläche |
-| `sky.js`, `town.js` | Himmel mit Feuerwerk, Dorf mit Turmuhr |
-| `sound.js` | erzeugt alle Töne im Browser |
-| `browser.js` | Speicher, Bildschirmsperre, Vollbild, Offline-Modus |
-| `i18n.js` | Übersetzungen |
+- [Getting started](docs/tutorials/getting-started.md)
+- [Hosting on GitHub Pages, with Docker or on your own server](docs/guides/hosting.md)
+- [Add a language or city](docs/guides/add-a-language-or-city.md)
+- [Troubleshooting](docs/guides/troubleshooting.md)
+- [Configuration](docs/reference/configuration.md)
+- [Architecture](docs/explanation/architecture.md)
 
-## Mitmachen
+## Contributing
 
-Issues und Pull Requests sind willkommen. Wie du eine Sprache ergänzt und was sonst zu beachten ist, steht in [CONTRIBUTING.md](.github/CONTRIBUTING.md). Sicherheitslücken meldest du bitte [vertraulich](.github/SECURITY.md).
+Issues and pull requests are welcome. [CONTRIBUTING.md](.github/CONTRIBUTING.md) explains the setup. Please report vulnerabilities [privately](.github/SECURITY.md).
 
-## Lizenz
+## License
 
-Der Code steht unter der [MIT-Lizenz](LICENSE). Die Schriften Lilita One und Nunito stehen unter der SIL Open Font License; die Lizenztexte liegen in `public/fonts/`.
+The code is available under the [MIT License](LICENSE). The fonts Lilita One and Nunito are available under the SIL Open Font License; their license texts are in `public/fonts/`.

@@ -1,15 +1,16 @@
-# Änderungen
+# Changelog
 
-Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unveröffentlicht
+## Unreleased
 
-Erste Version:
+First version:
 
-- Countdown mit Turmuhr, Digitaluhr, Feuerwerk und Glocken
-- Start in 1 bis 60 Minuten, zu einer festen Uhrzeit oder als Probelauf
-- Echter Countdown bis Neujahr in einer von 17 Städten, jede mit eigener Kulisse und in der Landessprache
-- Zehn Sprachen
-- Gestaltung wie ein Druck mit einer Farbe auf Papier
-- Offline-Modus, der auch bei stockendem WLAN nach 3 Sekunden einspringt
-- Veröffentlichung über GitHub Pages oder Docker
+- Countdown with tower clock, digital clock, fireworks and bells
+- Start in 1 to 60 minutes, at a fixed time, or as a rehearsal
+- Real countdown to New Year in one of 17 cities, each with its own scenery and in its own language
+- Ten languages
+- Look of a print with one ink on paper
+- Offline mode that also steps in after 3 seconds on a stalled connection
+- Publishing through GitHub Pages or Docker
+- English documentation at `docs/`, built with MkDocs

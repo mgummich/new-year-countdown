@@ -1,0 +1,48 @@
+# Architecture
+
+The countdown is a static site: plain JavaScript modules, CSS and HTML, without a build step or runtime dependencies. `public/` is published exactly as it is in the repository.
+
+## Data flow
+
+```mermaid
+flowchart LR
+  user([Family]) -->|taps| view[view.js]
+  view -->|start, reset| main[main.js]
+  main -->|target time| countdown[countdown.js]
+  countdown -->|phase, remaining| main
+  main --> view
+  main --> town[town.js]
+  main --> sky[sky.js]
+  main --> sound[sound.js]
+  main <-->|saved target, screen lock| browser[browser.js]
+  worker[sw.js] -.->|files when offline| user
+```
+
+`Countdown` is a state machine with four phases: idle, counting, final seconds and celebrating. It reports every change through `onChange({ phase, remaining, targetMs })`, and `main.js` passes that on.
+
+## Modules
+
+| Module in `public/js/` | Task |
+| --- | --- |
+| `main.js` | entry point; the only module that wires others together |
+| `config.js` | settings such as minute buttons and volume |
+| `countdown.js` | state machine of the countdown; no DOM |
+| `time.js` | pure time calculations, including time zones; no DOM |
+| `cities.js` | cities with time zone, language and scenery |
+| `landmarks.js` | all drawings, as SVG markup |
+| `town.js` | scenery and tower clock |
+| `sky.js` | stars, snow and fireworks on a canvas |
+| `view.js` | texts, buttons and dialog |
+| `i18n.js` | translations |
+| `sound.js` | synthesises all sounds in the browser |
+| `browser.js` | storage, screen lock, full screen and offline registration |
+
+## Offline mode
+
+`public/sw.js` asks the network first, so a new version shows up on the next visit. It answers from its copy when the network fails or stalls for 3 seconds. A test makes sure it lists every file of the site. It ignores this documentation, which is published below the site at `docs/`.
+
+## Languages and places
+
+A pretend countdown shows a village in the visitor's language. A real one shows a city and speaks its language; at midnight the greeting is repeated in the visitor's own. `showPlace()` in `main.js` switches both.
+
+The reasons behind this design are in [decision 1](../adr/0001-current-architecture.md).

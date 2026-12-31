@@ -1,0 +1,16 @@
+/* The two colours of the countdown: red ink on cream paper. */
+[data-md-color-primary='custom'] {
+  --md-primary-fg-color: #c8321f;
+  --md-primary-bg-color: #faf6ea;
+  --md-accent-fg-color: #c8321f;
+}
+
+[data-md-color-scheme='default'] {
+  --md-default-bg-color: #faf6ea;
+  --md-typeset-a-color: #c8321f;
+}
+
+[data-md-color-scheme='slate'] {
+  --md-typeset-a-color: #ed8a78;
+  --md-accent-fg-color: #ed8a78;
+}

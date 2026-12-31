@@ -4,6 +4,8 @@
  */
 const CACHE_PREFIX = 'silvester-countdown-';
 const CACHE_NAME = `${CACHE_PREFIX}v1`;
+/** The documentation is published below the site, but does not belong into the offline copy. */
+const DOCS_PATH = new URL('docs/', self.location).pathname;
 /** On weak Wi-Fi, a possibly older offline copy beats a page that does not load. */
 const NETWORK_TIMEOUT_MS = 3000;
 /**
@@ -51,6 +53,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { origin, pathname } = new URL(event.request.url);
   if (event.request.method !== 'GET' || origin !== self.location.origin) return;
+  if (pathname.startsWith(DOCS_PATH)) return;
   const network = fetch(event.request);
   const onAnswer = (response) => {
     networkStalled = false;

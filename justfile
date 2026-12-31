@@ -32,6 +32,12 @@ check:
 build:
     docker compose build
 
-# Check links and the module table in the docs
+
+# Preview the documentation on http://localhost:8000
+docs:
+    uv run --no-project --with-requirements docs/requirements.txt mkdocs serve
+
+# Check documentation links and build the documentation strictly
 docs-check:
     node --test tests/docs.test.js
+    uv run --no-project --with-requirements docs/requirements.txt mkdocs build
