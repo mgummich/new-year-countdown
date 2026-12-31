@@ -19,7 +19,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Same as `just check`: formatting, linter and tests, including the documentation links.
       - run: npm run check
+      - run: docker compose build
 
   deploy:
     needs: check
