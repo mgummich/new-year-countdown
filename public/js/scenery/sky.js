@@ -65,12 +65,25 @@ export class Sky {
 
   #resize() {
     const ratio = Math.min(devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const scaleX = innerWidth / this.#width;
+    const scaleY = innerHeight / this.#height;
+    const hadSize = this.#width > 0 && this.#height > 0;
     this.#width = innerWidth;
     this.#height = innerHeight;
     this.#canvas.width = this.#width * ratio;
     this.#canvas.height = this.#height * ratio;
     this.#context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
+    if (hadSize) {
+      for (const item of [...this.#stars, ...this.#snow]) {
+        item.x *= scaleX;
+        item.y *= scaleY;
+      }
+    } else this.#scatter();
+    if (this.#reducedMotion) this.#drawStill();
+  }
+
+  #scatter() {
     this.#stars = Array.from({ length: STAR_COUNT }, () => ({
       x: randomBetween(0, this.#width),
       y: randomBetween(0, this.#height * 0.45),
@@ -81,7 +94,6 @@ export class Sky {
       y: randomBetween(0, this.#height),
       radius: randomBetween(1.5, 5),
     }));
-    if (this.#reducedMotion) this.#drawStill();
   }
 
   #frame(time) {
