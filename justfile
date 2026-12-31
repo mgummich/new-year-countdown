@@ -32,7 +32,6 @@ check:
 build:
     docker compose build
 
-
 # Preview the documentation on http://localhost:8000
 docs:
     uv run --no-project --with-requirements docs/requirements.txt mkdocs serve

@@ -1,7 +1,8 @@
 # Documentation, published below the countdown at docs/. Preview: just docs
 site_name: Silvester-Countdown
 site_description: Documentation of the New Year's Eve countdown for families
-site_url: https://mgummich.github.io/silvester-countdown/docs/
+# CI sets the address, so that forks load their scripts from their own site.
+site_url: !ENV [DOCS_URL, "https://mgummich.github.io/silvester-countdown/docs/"]
 edit_uri: https://github.com/mgummich/silvester-countdown/edit/main/docs/
 strict: true
 exclude_docs: requirements.txt
