@@ -1,0 +1,279 @@
+@font-face {
+  font-family: 'Lilita One';
+  src: url('../fonts/lilita-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  font-weight: 600;
+  src: url('../fonts/nunito-latin-600-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  font-weight: 800;
+  src: url('../fonts/nunito-latin-800-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --night-top: #042730;
+  --night-bottom: #0c6470;
+  --deep: #05303a;
+  --snow: #f3fbfa;
+  --ice: #cfe8ea;
+  --pine: #0d5661;
+  --pink: #ff5d8f;
+  --berry: #b51f54;
+  --font-body: Nunito, system-ui, sans-serif;
+  --font-display: 'Lilita One', Impact, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* Author styles such as display:grid would otherwise override the attribute. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--night-top) linear-gradient(var(--night-top), var(--night-bottom));
+  color: var(--snow);
+  font: 600 17px/1.5 var(--font-body);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+h1,
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+button,
+input {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  font: 800 17px var(--font-body);
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* --- Scenery --- */
+.town,
+.sky {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+.town {
+  height: 60%;
+}
+.sky {
+  height: 100%;
+  pointer-events: none;
+}
+.moon {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: inset -10px -6px 0 #ead9a0;
+}
+
+/* --- Toolbar --- */
+/* Stays usable while the setup dialog covers the screen. */
+.toolbar {
+  position: fixed;
+  z-index: 1;
+  top: 20px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+}
+.toolbar button {
+  padding: 0 10px;
+  background: #0006;
+  color: var(--snow);
+  font-size: 15px;
+}
+
+/* --- Countdown and celebration --- */
+.stage {
+  position: fixed;
+  inset: 88px 16px auto;
+  text-align: center;
+}
+.stage h1 {
+  font-size: clamp(24px, 5vw, 40px);
+}
+.stage p {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+.clock {
+  display: flex;
+  justify-content: center;
+  font-size: clamp(60px, 17vw, 150px);
+}
+/* Fixed cells keep the clock from jittering: the display font has no tabular figures. */
+.clock span {
+  width: 0.58em;
+  text-align: center;
+}
+.clock .separator {
+  width: 0.3em;
+}
+.final-seconds {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: min(70vw, 70vh);
+  pointer-events: none;
+  -webkit-text-stroke: 6px var(--deep);
+  paint-order: stroke fill;
+}
+.final-seconds span {
+  animation: pop 1s both;
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.3);
+  }
+  25% {
+    transform: scale(1.1);
+  }
+  40%,
+  100% {
+    transform: scale(1);
+  }
+}
+.celebration {
+  pointer-events: none;
+  text-shadow: 0 4px 0 var(--deep);
+}
+.celebration h1 {
+  font-size: clamp(38px, 9vw, 92px);
+}
+.year {
+  color: var(--pink);
+  font-size: clamp(100px, 30vw, 270px);
+  line-height: 0.95;
+}
+
+/* --- Setup dialog --- */
+.setup {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 84px 16px 16px;
+  overflow: auto;
+  background: #042730a6;
+}
+.setup form {
+  width: min(100%, 440px);
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--snow);
+  color: var(--deep);
+}
+.setup h1 {
+  font-size: 32px;
+}
+.setup p {
+  margin: 8px 0 14px;
+}
+.setup .hint {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.presets button {
+  background: var(--ice);
+  color: var(--deep);
+}
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.time-row input {
+  flex: 1;
+  padding: 0 12px;
+  border: 2px solid var(--pine);
+  background: #fff;
+  color: var(--deep);
+  color-scheme: light;
+  font-size: 18px;
+}
+.time-row button {
+  padding: 0 20px;
+  background: var(--berry);
+  color: #fff;
+}
+.secondary {
+  width: 100%;
+  margin-top: 14px;
+  border: 2px solid var(--pine);
+  background: none;
+  color: var(--deep);
+}
+
+/* Low landscape phones: move the stage up beside the toolbar and shrink the digits to fit. */
+@media (max-height: 480px) {
+  .stage {
+    inset-block-start: 24px;
+  }
+  .clock {
+    font-size: 72px;
+  }
+  .year {
+    font-size: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

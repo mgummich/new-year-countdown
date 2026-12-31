@@ -1,0 +1,7 @@
+services:
+  silvester-countdown:
+    build: .
+    image: silvester-countdown
+    ports:
+      - '${PORT:-8080}:8080'
+    restart: unless-stopped

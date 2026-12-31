@@ -1,0 +1,85 @@
+/** Thin wrappers around optional browser features. Each one fails softly. */
+
+/** Remembers the target so that an accidental reload does not end the party. */
+export function createTargetStore(key, getStorage = () => globalThis.localStorage) {
+  // Even reading `localStorage` can throw (blocked cookies), hence the getter and the try blocks.
+  return {
+    load() {
+      try {
+        const value = Number(getStorage().getItem(key));
+        return Number.isFinite(value) && value > 0 ? value : null;
+      } catch {
+        return null;
+      }
+    },
+    save(targetMs) {
+      try {
+        if (targetMs === null) getStorage().removeItem(key);
+        else getStorage().setItem(key, String(targetMs));
+      } catch {
+        // Without storage the countdown still works; it just cannot survive a reload.
+      }
+    },
+  };
+}
+
+/** Keeps the screen on while enabled. */
+export function createScreenWakeLock() {
+  let wanted = false;
+  let lock = null;
+
+  async function acquire() {
+    if (!wanted || document.hidden || !navigator.wakeLock) return;
+    try {
+      const acquired = await navigator.wakeLock.request('screen');
+      // Requests can overlap: keep one lock only, or disable() would miss the others.
+      if (wanted && (lock === null || lock.released)) lock = acquired;
+      else await acquired.release();
+    } catch {
+      // Refused, for example in battery saver mode.
+    }
+  }
+
+  // The browser drops the lock whenever the page is hidden.
+  document.addEventListener('visibilitychange', acquire);
+
+  return {
+    enable() {
+      wanted = true;
+      return acquire();
+    },
+    disable() {
+      wanted = false;
+      lock?.release().catch(() => {});
+      lock = null;
+    },
+  };
+}
+
+export function setUpFullscreenButton(button) {
+  const root = document.documentElement;
+  // Older Safari versions only know the prefixed names; iPhones may support neither.
+  const request = root.requestFullscreen ?? root.webkitRequestFullscreen;
+  const exit = document.exitFullscreen ?? document.webkitExitFullscreen;
+  if (!request) {
+    button.hidden = true;
+    return;
+  }
+  button.addEventListener('click', async () => {
+    const isFullscreen = document.fullscreenElement ?? document.webkitFullscreenElement;
+    try {
+      await (isFullscreen ? exit.call(document) : request.call(root));
+    } catch {
+      button.hidden = true;
+    }
+  });
+}
+
+export async function registerServiceWorker(url) {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    await navigator.serviceWorker.register(url);
+  } catch (error) {
+    console.warn('Offline mode is not available:', error);
+  }
+}

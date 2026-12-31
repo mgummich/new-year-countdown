@@ -1,0 +1,23 @@
+{
+  "name": "silvester-countdown",
+  "version": "1.0.0",
+  "description": "Silvester-Countdown für Familien: Mitternacht ist, wann du willst.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "http-server public -p 8080 -c-1",
+    "lint": "eslint .",
+    "test": "node --test",
+    "check": "npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "http-server": "^14.1.1"
+  }
+}
