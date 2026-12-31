@@ -26,7 +26,7 @@
 
 Turmuhr und Digitaluhr laufen passend auf 0 Uhr zu, danach gibt es Feuerwerk und Glocken. So feiern auch kleine Kinder Neujahr und liegen trotzdem rechtzeitig im Bett.
 
-*A New Year's Eve countdown for families: midnight is whenever you say it is. The interface is available in German and English. Run `docker compose up -d`, or serve the `public/` folder with any web server.*
+*A New Year's Eve countdown for families: midnight is whenever you say it is. The interface is available in ten languages, including English. Run `docker compose up -d`, or serve the `public/` folder with any web server.*
 
 ## Schnellstart
 
@@ -39,6 +39,8 @@ Tippe auf **Probelauf**, dann ist in 15 Sekunden Neujahr. Ohne Docker geht es au
 ## Funktionen
 
 - Start in 1 bis 60 Minuten oder zu einer festen Uhrzeit, dazu ein Probelauf mit 15 Sekunden
+- Echtes Neujahr in 17 Städten von Kiritimati bis Honolulu, jeweils mit eigener Kulisse, passender Zeitzone und in der Landessprache; um Mitternacht steht der Gruß zusätzlich in deiner Sprache
+- Oberfläche in zehn Sprachen: Deutsch, Englisch, Arabisch, Bengalisch, Chinesisch, Griechisch, Japanisch, Portugiesisch, Thailändisch und Türkisch
 - Feuerwerk zum Mitmachen: Jedes Tippen startet eine Rakete
 - Läuft nach dem Neuladen weiter und hält den Bildschirm wach, wenn der Browser das erlaubt
 - Funktioniert nach dem ersten Besuch auch offline und lässt sich als App installieren (über HTTPS oder `localhost`)
@@ -88,6 +90,7 @@ just check  # oder: npm run check
 | Datei in `public/js/` | Aufgabe |
 | --- | --- |
 | `main.js` | verbindet alle Teile |
+| `cities.js`, `landmarks.js` | Städte mit Zeitzone, Sprache und Kulisse; alle Zeichnungen |
 | `config.js` | Einstellungen, z. B. Minuten-Knöpfe und Lautstärke |
 | `time.js` | reine Zeitberechnungen |
 | `countdown.js` | Zustandsautomat des Countdowns |

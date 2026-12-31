@@ -22,10 +22,13 @@ test('pickLanguage respects the order and falls back to English', () => {
   assert.equal(pickLanguage([null, 'de-AT', 'en']), 'de');
   assert.equal(pickLanguage(['fr', 'en-GB']), 'en');
   assert.equal(pickLanguage(['constructor']), 'en');
+  assert.equal(pickLanguage(['pt-BR']), 'pt');
 });
 
 test('describeTimeLeft picks fitting units', () => {
   const translate = createTranslator('de');
+  assert.equal(describeTimeLeft(50 * 3600, translate), 'Noch 2 Tage 2 Std');
+  assert.equal(describeTimeLeft(47 * 3600, translate), 'Noch 47 Std 0 Min');
   assert.equal(describeTimeLeft(3660, translate), 'Noch 1 Std 1 Min');
   assert.equal(describeTimeLeft(3600, translate), 'Noch 1 Std 0 Min');
   assert.equal(describeTimeLeft(61, translate), 'Noch 1 Min 1 Sek');

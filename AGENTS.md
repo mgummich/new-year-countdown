@@ -29,11 +29,13 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on. The recipe
 - `countdown.js` (state machine) and `time.js` (pure functions) hold the logic and touch no DOM.
 - `view.js`, `sky.js` and `town.js` draw; `sound.js` and `browser.js` wrap browser features.
 - Flow: `Countdown` → `onChange({ phase, remaining, targetMs })` in `main.js` → view, town, sky and sound.
+- `cities.js` holds the data of the real countdowns, `landmarks.js` the drawings; `showPlace()` in `main.js` switches scenes.
 - `sw.js` serves network first, and the offline copy when the network fails or stalls for 3 seconds.
 
 ## Decisions
 
 - **No build step:** anyone can host the site by copying `public/`. Keep tests outside it, or they get published.
+- **One ink on paper:** all drawings and controls use only `--ink` and `--paper` from `style.css`; `sky.js`, `icon.svg`, the manifest and `theme-color` repeat them.
 - **Wall clock, not ticks:** remaining time is always derived from the target time, so throttled background tabs and sleeping phones cannot drift.
 - **Synthesised sound:** no audio files to ship or license.
 - **Optional browser features fail softly:** storage, wake lock, fullscreen, audio and offline mode may all be missing.

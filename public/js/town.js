@@ -1,47 +1,45 @@
+import { officeBlock, palms, village, villageTower } from './landmarks.js';
 import { clockHandAngles } from './time.js';
 
 const CLOCK_CENTER = '400 200';
-const TREES = [
-  [40, 430],
-  [110, 450],
-  [285, 440],
-  [520, 440],
-  [700, 430],
-  [765, 450],
-];
-const HOUSES = [
-  { x: 60, y: 430, width: 110, color: '#e0785a' },
-  { x: 190, y: 455, width: 110, color: '#3aa3a0' },
-  { x: 500, y: 450, width: 110, color: '#e9a13f' },
-  { x: 640, y: 425, width: 120, color: '#c95375' },
-];
-
-const treeMarkup = ([x, y]) => `
-  <path d="M${x} ${y - 90}l38 110h-76Z" fill="#0a454f"/>
-  <path d="M${x} ${y - 90}l14 40q-14 10-28 0Z" fill="#f3fbfa"/>`;
-
-const houseMarkup = ({ x, y, width, color }) => `
-  <path d="M${x} ${y}h${width}v150h${-width}Z" fill="${color}"/>
-  <path d="M${x + width * 0.7} ${y}h${width * 0.3}v150h${-width * 0.3}Z" fill="#0003"/>
-  <path d="M${x - 12} ${y + 4}L${x + width / 2} ${y - 58}L${x + width + 12} ${y + 4}Z" fill="#f3fbfa"/>
-  <path d="M${x + 18} ${y + 24}h24v28h-24ZM${x + width - 44} ${y + 24}h24v28h-24Z" fill="#ffe08a"/>`;
+/** Scenery repeats to both sides, because wide screens show more than the 800 units in the middle. */
+const VILLAGE_OFFSETS = [-1520, -760, 0, 760, 1520];
+const BACKDROP_POSITIONS = Array.from({ length: 46 }, (_, index) => -1200 + index * 70);
 
 const clockMarkMarkup = (_, hour) => `<path d="M400 152v8" transform="rotate(${hour * 30} ${CLOCK_CENTER})"/>`;
 
-/** The village below the sky, including the tower clock. */
+const villageMarkup = VILLAGE_OFFSETS.map((offset) => `<g transform="translate(${offset})">${village}</g>`).join('');
+
+const BACKDROPS = {
+  /** Uneven heights without randomness, so that a city always looks the same. */
+  skyline: (x, index) => officeBlock(x, 400 + ((index * 53) % 9) * 11),
+  palms: (x, index) => (index % 3 === 0 ? `<g transform="translate(${x} 530)" opacity="0.4">${palms}</g>` : ''),
+};
+
+const cityMarkup = ({ backdrop, landmarks: [left, right] }) => `
+  ${BACKDROP_POSITIONS.map(BACKDROPS[backdrop]).join('')}
+  <g transform="translate(242 522)">${left}</g>
+  <g transform="translate(562 536)">${right}</g>`;
+
+/** The scenery below the sky, including the tower clock: a village, or a city from cities.js. */
 export class Town {
   #hands;
 
   constructor() {
-    // innerHTML is safe here: the markup is built from the constants above only.
-    document.getElementById('trees').innerHTML = TREES.map(treeMarkup).join('');
-    document.getElementById('houses').innerHTML = HOUSES.map(houseMarkup).join('');
     document.getElementById('clock-marks').innerHTML = Array.from({ length: 12 }, clockMarkMarkup).join('');
     this.#hands = {
       hour: document.getElementById('hour-hand'),
       minute: document.getElementById('minute-hand'),
       second: document.getElementById('second-hand'),
     };
+  }
+
+  /** @param {object|null} city an entry of cities.js, or null for the village */
+  showPlace(city) {
+    // innerHTML is safe here: the markup is built from constants only.
+    document.getElementById('scenery').innerHTML = city ? cityMarkup(city) : villageMarkup;
+    document.getElementById('tower-body').innerHTML = city ? city.tower : villageTower;
+    document.getElementById('ground-texture').setAttribute('fill', `url(#${city?.ground ?? 'snow'})`);
   }
 
   showTime(secondOfDay) {

@@ -38,6 +38,33 @@ export function nextOccurrence(time, now) {
   return candidate.getTime();
 }
 
+/**
+ * Next real New Year in a time zone such as "Asia/Tokyo".
+ * @returns {number} epoch milliseconds
+ */
+export function nextNewYear(timeZone, now) {
+  const midnightInUtc = Date.UTC(new Date(wallClockMs(timeZone, now)).getUTCFullYear() + 1, 0, 1);
+  // Use the offset at New Year, not today's: summer time may make them differ.
+  const offsetMs = wallClockMs(timeZone, midnightInUtc) - midnightInUtc;
+  return midnightInUtc - offsetMs;
+}
+
+/** What a wall clock in the time zone shows, read as if it were UTC. */
+function wallClockMs(timeZone, moment) {
+  const format = new Intl.DateTimeFormat('en', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  });
+  const part = Object.fromEntries(format.formatToParts(moment).map(({ type, value }) => [type, Number(value)]));
+  return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute, part.second);
+}
+
 /** The year to celebrate: next year in the second half of a year, otherwise the current one. */
 export function yearToCelebrate(date) {
   return date.getFullYear() + (date.getMonth() >= 6 ? 1 : 0);

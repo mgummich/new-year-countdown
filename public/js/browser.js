@@ -4,18 +4,21 @@
 export function createTargetStore(key, getStorage = () => globalThis.localStorage) {
   // Even reading `localStorage` can throw (blocked cookies), hence the getter and the try blocks.
   return {
+    /** @returns {{targetMs: number, timeZone: string|null}|null} */
     load() {
       try {
-        const value = Number(getStorage().getItem(key));
-        return Number.isFinite(value) && value > 0 ? value : null;
+        const saved = JSON.parse(getStorage().getItem(key));
+        // Earlier versions saved the plain number.
+        const { targetMs, timeZone = null } = typeof saved === 'number' ? { targetMs: saved } : saved;
+        return Number.isFinite(targetMs) && targetMs > 0 ? { targetMs, timeZone } : null;
       } catch {
         return null;
       }
     },
-    save(targetMs) {
+    save(targetMs, timeZone = null) {
       try {
         if (targetMs === null) getStorage().removeItem(key);
-        else getStorage().setItem(key, String(targetMs));
+        else getStorage().setItem(key, JSON.stringify({ targetMs, timeZone }));
       } catch {
         // Without storage the countdown still works; it just cannot survive a reload.
       }

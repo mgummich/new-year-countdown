@@ -26,3 +26,11 @@ Wie der Code aufgebaut ist und welche Regeln gelten, steht in [AGENTS.md](../AGE
 ## Neue Sprache
 
 Kopiere in `public/js/i18n.js` einen Block und übersetze ihn. Mit `?lang=en` in der Adresse testest du eine Sprache gezielt.
+
+## Neue Stadt
+
+1. Trage die Stadt in `public/js/cities.js` ein: Zeitzone, Sprache, Boden, Turm und zwei Wahrzeichen.
+2. Zeichne neue Wahrzeichen in `public/js/landmarks.js`, wie ein Druck mit einer Farbe: Umrisse, volle Flächen, Punktraster und feine Linien.
+3. Ergänze den Namen in jeder Sprache in `public/js/i18n.js`.
+
+Tests prüfen, ob etwas fehlt und ob die Reihenfolge stimmt.

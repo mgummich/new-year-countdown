@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   clockHandAngles,
   formatClock,
+  nextNewYear,
   nextOccurrence,
   pretendSecondOfDay,
   secondsUntil,
@@ -32,6 +33,23 @@ test('nextOccurrence picks today or tomorrow', () => {
   assert.equal(nextOccurrence('22:00', now), new Date(2026, 11, 31, 22, 0).getTime());
   assert.equal(nextOccurrence('21:30', now), new Date(2027, 0, 1, 21, 30).getTime());
   assert.equal(nextOccurrence('00:00', now), new Date(2027, 0, 1).getTime());
+});
+
+test('nextNewYear finds midnight on 1 January in the given time zone', () => {
+  const nextIn = (timeZone, now) => new Date(nextNewYear(timeZone, new Date(now))).toISOString();
+  const lateOnNewYearsEve = '2026-12-31T22:40:00Z';
+  assert.equal(nextIn('Europe/Berlin', lateOnNewYearsEve), '2026-12-31T23:00:00.000Z');
+  assert.equal(nextIn('America/New_York', lateOnNewYearsEve), '2027-01-01T05:00:00.000Z');
+  assert.equal(nextIn('Asia/Tokyo', lateOnNewYearsEve), '2027-12-31T15:00:00.000Z', 'already 2027 there');
+  assert.equal(nextIn('Europe/Berlin', '2026-12-31T23:00:00Z'), '2027-12-31T23:00:00.000Z', 'exactly at midnight');
+});
+
+test('nextNewYear handles summer time and half-hour offsets', () => {
+  const nextIn = (timeZone) => new Date(nextNewYear(timeZone, new Date('2026-07-01T12:00:00Z'))).toISOString();
+  assert.equal(nextIn('Europe/Berlin'), '2026-12-31T23:00:00.000Z');
+  assert.equal(nextIn('Australia/Sydney'), '2026-12-31T13:00:00.000Z');
+  assert.equal(nextIn('Asia/Kolkata'), '2026-12-31T18:30:00.000Z');
+  assert.equal(nextIn('Pacific/Kiritimati'), '2026-12-31T10:00:00.000Z');
 });
 
 test('yearToCelebrate is right before and after the real midnight', () => {

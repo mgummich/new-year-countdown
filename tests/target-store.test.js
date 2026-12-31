@@ -16,15 +16,25 @@ test('saves, loads and clears the target', () => {
   const store = createTargetStore('target', () => storage);
   assert.equal(store.load(), null);
   store.save(1234);
-  assert.equal(store.load(), 1234);
+  assert.deepEqual(store.load(), { targetMs: 1234, timeZone: null });
+  store.save(5678, 'Asia/Tokyo');
+  assert.deepEqual(store.load(), { targetMs: 5678, timeZone: 'Asia/Tokyo' });
   store.save(null);
   assert.equal(store.load(), null);
 });
 
 test('ignores damaged values', () => {
   const storage = createFakeStorage();
-  storage.setItem('target', 'garbage');
-  assert.equal(createTargetStore('target', () => storage).load(), null);
+  for (const damaged of ['garbage', '{}', '{"targetMs":"soon"}', 'null', '-5']) {
+    storage.setItem('target', damaged);
+    assert.equal(createTargetStore('target', () => storage).load(), null, damaged);
+  }
+});
+
+test('still reads the plain number that earlier versions saved', () => {
+  const storage = createFakeStorage();
+  storage.setItem('target', '1234');
+  assert.deepEqual(createTargetStore('target', () => storage).load(), { targetMs: 1234, timeZone: null });
 });
 
 test('survives blocked storage', () => {

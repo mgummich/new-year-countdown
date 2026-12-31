@@ -1,6 +1,6 @@
 import { Phase } from './countdown.js';
-import { describeTimeLeft } from './i18n.js';
-import { formatClock, pretendSecondOfDay, yearToCelebrate } from './time.js';
+import { createTranslator, describeTimeLeft, textDirection } from './i18n.js';
+import { formatClock, nextNewYear, pretendSecondOfDay, yearToCelebrate } from './time.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -18,21 +18,34 @@ export class View {
   #soundButton = byId('sound');
   #resetTimer = null;
 
-  constructor({ translate, config }) {
-    this.#translate = translate;
+  /** @param {{language: string, config: object, timeZones: string[]}} options `timeZones` fills the city picker */
+  constructor({ language, config, timeZones }) {
     this.#config = config;
-    this.#translatePage();
     this.#renderPresets();
+    this.#renderCities(timeZones);
+    this.setLanguage(language);
+  }
+
+  /** Translates every element with a `data-i18n` key; its other data attributes fill the placeholders. */
+  setLanguage(language) {
+    this.#translate = createTranslator(language);
+    document.documentElement.lang = language;
+    document.documentElement.dir = textDirection(language);
+    document.title = this.#translate('title');
+    for (const element of document.querySelectorAll('[data-i18n]')) {
+      element.textContent = this.#translate(element.dataset.i18n, element.dataset);
+    }
   }
 
   /**
    * @param {object} handlers
    * @param {(seconds: number) => void} handlers.onStartIn
    * @param {(time: string) => void} handlers.onStartAt receives "HH:MM"
+   * @param {(timeZone: string) => void} handlers.onStartCity
    * @param {() => void} handlers.onReset
    * @param {() => boolean} handlers.onToggleSound returns the new state
    */
-  bind({ onStartIn, onStartAt, onReset, onToggleSound }) {
+  bind({ onStartIn, onStartAt, onStartCity, onReset, onToggleSound }) {
     byId('presets').addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (button) onStartIn(Number(button.dataset.minutes) * 60);
@@ -42,12 +55,28 @@ export class View {
       event.preventDefault();
       onStartAt(byId('start-time').value);
     });
+    byId('start-city').addEventListener('click', () => onStartCity(byId('city').value));
     this.#resetButton.addEventListener('click', () => this.#handleResetClick(onReset));
     this.#soundButton.addEventListener('click', () => {
       const enabled = onToggleSound();
-      this.#soundButton.textContent = this.#translate(enabled ? 'soundOn' : 'soundOff');
+      this.#soundButton.dataset.i18n = enabled ? 'soundOn' : 'soundOff';
+      this.#soundButton.textContent = this.#translate(this.#soundButton.dataset.i18n);
       this.#soundButton.setAttribute('aria-pressed', String(enabled));
     });
+  }
+
+  /**
+   * @param {string|null} timeZone null for a pretend New Year
+   * @param {string|null} secondLanguage repeats the greeting at midnight in this language
+   */
+  setCity(timeZone, secondLanguage) {
+    const greeting = byId('second-greeting');
+    greeting.hidden = secondLanguage === null;
+    greeting.lang = secondLanguage ?? '';
+    greeting.textContent = secondLanguage ? createTranslator(secondLanguage)('happyNewYear') : '';
+    byId('countdown-title').textContent = timeZone
+      ? this.#translate('newYearIn', { city: this.#translate(timeZone) })
+      : this.#translate('almostNewYear');
   }
 
   render({ phase, remaining, targetMs }) {
@@ -94,22 +123,29 @@ export class View {
     this.#resetButton.textContent = this.#translate('reset');
   }
 
-  #translatePage() {
-    document.title = this.#translate('title');
-    const params = { seconds: this.#config.rehearsalSeconds };
-    for (const element of document.querySelectorAll('[data-i18n]')) {
-      element.textContent = this.#translate(element.dataset.i18n, params);
-    }
-  }
-
+  /** Rendered without text: setLanguage() fills it in. */
   #renderPresets() {
+    byId('rehearsal').dataset.seconds = this.#config.rehearsalSeconds;
     const buttons = this.#config.presetMinutes.map((minutes) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.minutes = minutes;
-      button.textContent = this.#translate('presetMinutes', { minutes });
+      button.dataset.i18n = 'presetMinutes';
       return button;
     });
     byId('presets').replaceChildren(...buttons);
+  }
+
+  /** Preselects the city that celebrates together with this device. Rendered without text, like the presets. */
+  #renderCities(timeZones) {
+    const now = new Date();
+    const localNewYear = new Date(now.getFullYear() + 1, 0, 1).getTime();
+    const options = timeZones.map((timeZone) => {
+      const isLocal = nextNewYear(timeZone, now) === localNewYear;
+      const option = new Option('', timeZone, isLocal, isLocal);
+      option.dataset.i18n = timeZone;
+      return option;
+    });
+    byId('city').replaceChildren(...options);
   }
 }

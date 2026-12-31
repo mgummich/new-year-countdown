@@ -1,6 +1,9 @@
-const COLORS = ['#ff5d8f', '#ffe08a', '#7ff0e4', '#ffffff', '#ff9a5c', '#a7f27a'];
-const STAR_COUNT = 70;
-const SNOWFLAKE_COUNT = 60;
+/** The two colours of style.css, and lighter tints of the ink for the fireworks. */
+const PAPER = '#faf6ea';
+const INK = '#c8321f';
+const COLORS = [INK, '#e0503c', '#e8705d'];
+const STAR_COUNT = 24;
+const SNOWFLAKE_COUNT = 45;
 const SPARKS_PER_BURST = 60;
 /** Upper bound that keeps old phones smooth when children tap a lot. */
 const MAX_SPARKS = 900;
@@ -26,6 +29,7 @@ export class Sky {
   #rockets = [];
   #sparks = [];
   #celebrating = false;
+  #snowing = true;
   #nextLaunchAt = 0;
   #previousFrameAt = 0;
 
@@ -49,6 +53,11 @@ export class Sky {
     if (this.#reducedMotion) this.#drawStill();
   }
 
+  setSnowing(snowing) {
+    this.#snowing = snowing;
+    if (this.#reducedMotion) this.#drawStill();
+  }
+
   /** Sends a rocket straight up from the ground; it bursts at (x, y). */
   launchRocket(x, y) {
     if (!this.#reducedMotion) this.#rockets.push({ x, y: this.#height, burstY: y });
@@ -65,12 +74,12 @@ export class Sky {
     this.#stars = Array.from({ length: STAR_COUNT }, () => ({
       x: randomBetween(0, this.#width),
       y: randomBetween(0, this.#height * 0.45),
-      size: randomBetween(0.5, 2),
+      size: randomBetween(2, 7),
     }));
     this.#snow = Array.from({ length: SNOWFLAKE_COUNT }, () => ({
       x: randomBetween(0, this.#width),
       y: randomBetween(0, this.#height),
-      radius: randomBetween(1, 3.5),
+      radius: randomBetween(1.5, 5),
     }));
     if (this.#reducedMotion) this.#drawStill();
   }
@@ -142,33 +151,52 @@ export class Sky {
     const context = this.#context;
     context.clearRect(0, 0, this.#width, this.#height);
 
-    context.fillStyle = '#d8f3f1';
-    for (const star of this.#stars) context.fillRect(star.x, star.y, star.size, star.size);
+    context.fillStyle = INK;
+    for (const star of this.#stars) this.#sparkle(star);
+    if (this.#snowing) for (const flake of this.#snow) this.#snowflake(flake);
 
-    context.fillStyle = '#fff';
-    for (const flake of this.#snow) {
-      context.beginPath();
-      context.arc(flake.x, flake.y, flake.radius, 0, FULL_CIRCLE);
-      context.fill();
-    }
-
-    context.fillStyle = '#ffe08a';
     for (const rocket of this.#rockets) context.fillRect(rocket.x - 2, rocket.y, 4, 16);
 
-    context.lineWidth = 3;
+    context.lineWidth = 4;
     for (const spark of this.#sparks) {
-      context.globalAlpha = spark.life;
+      // Fades late: pale ink is hard to see on paper.
+      context.globalAlpha = Math.sqrt(spark.life);
       this.#line(spark.color, spark.x, spark.y, spark.x - spark.vx * 0.06, spark.y - spark.vy * 0.06);
     }
     context.globalAlpha = 1;
+  }
+
+  /** Star with four points. */
+  #sparkle({ x, y, size }) {
+    const context = this.#context;
+    context.beginPath();
+    context.moveTo(x, y - size);
+    context.quadraticCurveTo(x, y, x + size, y);
+    context.quadraticCurveTo(x, y, x, y + size);
+    context.quadraticCurveTo(x, y, x - size, y);
+    context.quadraticCurveTo(x, y, x, y - size);
+    context.fill();
+  }
+
+  /** Paper with an ink outline, so that snow stays visible on paper and on solid ink. */
+  #snowflake({ x, y, radius }) {
+    const context = this.#context;
+    context.beginPath();
+    context.arc(x, y, radius, 0, FULL_CIRCLE);
+    context.lineWidth = 1.5;
+    context.strokeStyle = INK;
+    context.fillStyle = PAPER;
+    context.fill();
+    context.stroke();
+    context.fillStyle = INK;
   }
 
   #drawStill() {
     this.#draw();
     if (!this.#celebrating) return;
     this.#context.lineWidth = 3;
-    COLORS.forEach((color, index) => {
-      const x = ((index + 0.5) / COLORS.length) * this.#width;
+    [...COLORS, ...COLORS].forEach((color, index, bursts) => {
+      const x = ((index + 0.5) / bursts.length) * this.#width;
       const y = this.#height * randomBetween(0.12, 0.42);
       for (let ray = 0; ray < 16; ray++) {
         const dx = Math.cos((ray / 16) * FULL_CIRCLE);

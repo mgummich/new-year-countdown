@@ -1,11 +1,12 @@
 /** Composition root: creates the parts and wires them together. */
 import { createScreenWakeLock, createTargetStore, registerServiceWorker, setUpFullscreenButton } from './browser.js';
+import { cities } from './cities.js';
 import { config } from './config.js';
 import { Countdown, Phase } from './countdown.js';
-import { createTranslator, pickLanguage } from './i18n.js';
+import { pickLanguage } from './i18n.js';
 import { Sky } from './sky.js';
 import { SoundEngine } from './sound.js';
-import { nextOccurrence, pretendSecondOfDay } from './time.js';
+import { nextNewYear, nextOccurrence, pretendSecondOfDay } from './time.js';
 import { Town } from './town.js';
 import { View } from './view.js';
 
@@ -13,8 +14,7 @@ import { View } from './view.js';
 const IDLE_REMAINING_SECONDS = 300;
 
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
-const language = pickLanguage([requestedLanguage, ...navigator.languages]);
-document.documentElement.lang = language;
+const ownLanguage = pickLanguage([requestedLanguage, ...navigator.languages]);
 
 const sound = new SoundEngine({ volume: config.volume });
 const sky = new Sky(document.getElementById('sky'), {
@@ -22,7 +22,7 @@ const sky = new Sky(document.getElementById('sky'), {
   onBurst: () => sound.bang(),
 });
 const town = new Town();
-const view = new View({ translate: createTranslator(language), config });
+const view = new View({ language: ownLanguage, config, timeZones: Object.keys(cities) });
 const wakeLock = createScreenWakeLock();
 const targetStore = createTargetStore(config.storageKey);
 
@@ -45,8 +45,20 @@ const countdown = new Countdown({
   },
 });
 
-function begin(targetMs) {
-  targetStore.save(targetMs);
+/** Shows a city with its scenery, weather and language, or the village in the own language if `timeZone` is null. */
+function showPlace(timeZone) {
+  const city = timeZone === null ? null : cities[timeZone];
+  const language = city?.language ?? ownLanguage;
+  town.showPlace(city);
+  sky.setSnowing(city?.snows ?? true);
+  view.setLanguage(language);
+  view.setCity(timeZone, language === ownLanguage ? null : ownLanguage);
+}
+
+/** `timeZone` is set for a real New Year and null for a pretend one. */
+function begin(targetMs, timeZone = null) {
+  targetStore.save(targetMs, timeZone);
+  showPlace(timeZone);
   wakeLock.enable();
   countdown.start(targetMs);
 }
@@ -55,6 +67,7 @@ function reset() {
   targetStore.save(null);
   wakeLock.disable();
   sound.stopBells();
+  showPlace(null);
   countdown.stop();
 }
 
@@ -66,6 +79,10 @@ view.bind({
   onStartAt(time) {
     sound.unlock();
     begin(nextOccurrence(time, new Date()));
+  },
+  onStartCity(timeZone) {
+    sound.unlock();
+    begin(nextNewYear(timeZone, new Date()), timeZone);
   },
   onReset: reset,
   onToggleSound() {
@@ -87,8 +104,10 @@ document.addEventListener('pointerup', (event) => {
 setUpFullscreenButton(document.getElementById('fullscreen'));
 sky.start();
 
-const savedTarget = targetStore.load();
-if (savedTarget !== null && savedTarget > Date.now() - config.resumeWindowMs) begin(savedTarget);
-else reset();
+const saved = targetStore.load();
+if (saved !== null && saved.targetMs > Date.now() - config.resumeWindowMs) {
+  // The city may be gone from the list since it was saved.
+  begin(saved.targetMs, Object.hasOwn(cities, saved.timeZone) ? saved.timeZone : null);
+} else reset();
 
 registerServiceWorker('sw.js');
