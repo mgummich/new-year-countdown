@@ -1,8 +1,40 @@
-# Silvester-Countdown
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
+    <img src="docs/assets/logo-light.svg" alt="Silvester-Countdown" width="480" />
+  </picture>
+</h1>
 
-Ein Silvester-Countdown für Familien: **Mitternacht ist, wann du willst.** Turmuhr und Digitaluhr laufen passend auf 0 Uhr zu, danach gibt es Feuerwerk und Glocken. So feiern auch kleine Kinder Neujahr und liegen trotzdem rechtzeitig im Bett.
+<p align="center"><strong>Ein Silvester-Countdown für Familien: Mitternacht ist, wann du willst.</strong></p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-0c6470?style=flat-square" alt="Lizenz: MIT" /></a>
+  <img src="https://img.shields.io/badge/Laufzeit--Abh%C3%A4ngigkeiten-keine-0c6470?style=flat-square" alt="Laufzeit-Abhängigkeiten: keine" />
+  <img src="https://img.shields.io/badge/Tracking-keins-0c6470?style=flat-square" alt="Tracking: keins" />
+</p>
+
+<p align="center">
+  <a href="#schnellstart">Schnellstart</a> ·
+  <a href="#auf-github-pages-veröffentlichen">Veröffentlichen</a> ·
+  <a href="#entwickeln">Entwickeln</a> ·
+  <a href="CHANGELOG.md">Änderungen</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/screenshot.png" alt="Verschneites Dorf mit Feuerwerk und dem Schriftzug: Frohes neues Jahr! 2027" width="720" />
+</p>
+
+Turmuhr und Digitaluhr laufen passend auf 0 Uhr zu, danach gibt es Feuerwerk und Glocken. So feiern auch kleine Kinder Neujahr und liegen trotzdem rechtzeitig im Bett.
 
 *A New Year's Eve countdown for families: midnight is whenever you say it is. The interface is available in German and English. Run `docker compose up -d`, or serve the `public/` folder with any web server.*
+
+## Schnellstart
+
+```sh
+docker compose up -d  # http://localhost:8080
+```
+
+Tippe auf **Probelauf**, dann ist in 15 Sekunden Neujahr. Ohne Docker geht es auch: siehe [Selbst hosten](#selbst-hosten).
 
 ## Funktionen
 
@@ -40,16 +72,17 @@ PORT=9000 docker compose up -d  # anderer Port
 
 **Ohne Docker:** Kopiere den Inhalt von `public/` auf einen beliebigen Webserver. Es gibt keinen Build-Schritt, und Unterverzeichnisse funktionieren auch.
 
-Offline-Modus, App-Installation und das Wachhalten des Bildschirms brauchen HTTPS, zum Beispiel über einen Reverse Proxy. Der Countdown selbst läuft auch über einfaches HTTP im Heimnetz.
+> [!IMPORTANT]
+> Offline-Modus, App-Installation und das Wachhalten des Bildschirms brauchen HTTPS, zum Beispiel über einen Reverse Proxy. Der Countdown selbst läuft auch über einfaches HTTP im Heimnetz.
 
 ## Entwickeln
 
-Du brauchst Node.js ab Version 22.
+Du brauchst Node.js ab Version 22 und am besten [just](https://just.systems).
 
 ```sh
-npm ci
-npm start      # http://localhost:8080
-npm run check  # Linter und Tests
+just setup  # oder: npm ci
+just dev    # oder: npm start, dann http://localhost:8080
+just check  # oder: npm run check
 ```
 
 | Datei in `public/js/` | Aufgabe |
@@ -64,13 +97,9 @@ npm run check  # Linter und Tests
 | `browser.js` | Speicher, Bildschirmsperre, Vollbild, Offline-Modus |
 | `i18n.js` | Übersetzungen |
 
-**Neue Sprache:** Kopiere in `i18n.js` einen Block und übersetze ihn. Mit `?lang=en` in der Adresse testest du eine Sprache gezielt.
-
-**Neue Datei in `public/`:** Trage sie auch in `public/sw.js` ein. Ein Test erinnert dich daran.
-
 ## Mitmachen
 
-Issues und Pull Requests sind willkommen. Bitte lass vorher `npm run check` laufen.
+Issues und Pull Requests sind willkommen. Wie du eine Sprache ergänzt und was sonst zu beachten ist, steht in [CONTRIBUTING.md](.github/CONTRIBUTING.md). Sicherheitslücken meldest du bitte [vertraulich](.github/SECURITY.md).
 
 ## Lizenz
 
