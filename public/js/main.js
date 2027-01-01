@@ -159,6 +159,9 @@ async function chooseDesign(name) {
   town.showScene(drawPlace(currentTimeZone));
 }
 
+/** Where a tap is heard: -1 on the left, 1 on the right. */
+const sideOf = ({ clientX }) => (clientX / innerWidth) * 2 - 1;
+
 /** Something to do while waiting. The first match reacts, so the sky comes last: it takes every other tap. */
 const toys = [
   {
@@ -178,17 +181,17 @@ const toys = [
   {
     // Animals in the scenes of the doodle.
     selector: '[data-toy]',
-    react({ target, clientX }) {
-      const figure = target.closest('[data-toy]');
+    react(event) {
+      const figure = event.target.closest('[data-toy]');
       town.hop(figure);
-      sound.playVoice(figure.dataset.toy, { side: (clientX / innerWidth) * 2 - 1 });
+      sound.playVoice(figure.dataset.toy, { side: sideOf(event) });
     },
   },
   {
     selector: '*',
-    react({ clientX, clientY }) {
-      sky.scatterStars(clientX, clientY);
-      sound.playNote(1 - clientY / innerHeight);
+    react(event) {
+      sky.scatterStars(event.clientX, event.clientY);
+      sound.playNote(1 - event.clientY / innerHeight, { side: sideOf(event) });
     },
   },
 ];

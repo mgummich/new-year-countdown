@@ -71,7 +71,7 @@ A kind of firework only says where its sparks come to rest. `sparkAt()` calculat
 
 ## Play during the countdown
 
-The list `toys` in `main.js` says what a tap does while the clock runs: on the moon, on the tower clock, on an animal of the doodle or, everywhere else, on the sky. `toy()` in `pen.js` marks the animals and names their voice, which comes from the side where they stand. To add a toy, put its selector and reaction before the sky. The notes are pentatonic, so any tapping sounds like a tune. In the final seconds taps do nothing. With reduced motion, only the sounds remain.
+The list `toys` in `main.js` says what a tap does while the clock runs: on the moon, on the tower clock, on an animal of the doodle or, everywhere else, on the sky. `toy()` in `pen.js` marks the animals and names their voice, which comes from the side where they stand. To add a toy, put its selector and reaction before the sky. The notes are pentatonic, so any tapping sounds like a tune, and come from the side that was tapped. In the final seconds taps do nothing. With reduced motion, only the sounds remain.
 
 ## Designs
 

@@ -67,11 +67,15 @@ export class SoundEngine {
     this.#ringing.clear();
   }
 
-  /** @param {number} height from 0 at the bottom of the page to 1 at the top; higher sounds higher */
-  playNote(height) {
+  /**
+   * @param {number} height from 0 at the bottom of the page to 1 at the top; higher sounds higher
+   * @param {object} [position]
+   * @param {number} [position.side] from -1 on the left to 1 on the right
+   */
+  playNote(height, { side = 0 } = {}) {
     if (!this.#isRunning()) return;
     const index = Math.min(Math.max(Math.floor(height * TAP_NOTES_HZ.length), 0), TAP_NOTES_HZ.length - 1);
-    this.#playTone(TAP_NOTES_HZ[index], this.#context.currentTime, 0.7, 0.25);
+    this.#playTone(TAP_NOTES_HZ[index], this.#context.currentTime, 0.7, 0.25, { output: this.#outputAt(side) });
   }
 
   giggle() {

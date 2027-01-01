@@ -31,6 +31,16 @@ test.describe('playing while waiting', () => {
     expect(await savedTarget(page)).toEqual(target);
   });
 
+  test('the sky sounds from the side that was tapped', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    const { width, height } = page.viewportSize();
+    await page.mouse.click(width * 0.1, height * 0.9); // Low, because buttons can reach far down on the right.
+    await page.mouse.click(width * 0.9, height * 0.9);
+    const [left, right] = await page.evaluate(() => window.fakeAudio.sides);
+    expect(left).toBeLessThan(0);
+    expect(right).toBeCloseTo(-left);
+  });
+
   test('the tower clock strikes once', async ({ page }) => {
     await page.locator('#presets button[data-minutes="5"]').click();
     const { x, y, width, height } = await page.locator('#tower-clock').boundingBox();
