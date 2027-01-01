@@ -1,6 +1,9 @@
 export default {
   title: 'Odliczanie do Nowego Roku',
   language: 'Język',
+  design: 'Styl',
+  designPrint: 'Czerwony druk',
+  designDoodle: 'Kolorowy rysunek',
   reset: 'Wróć',
   resetConfirm: 'Na pewno?',
   soundOn: 'Dźwięk wł.',

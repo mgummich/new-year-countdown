@@ -1,6 +1,9 @@
 export default {
   title: 'Aftellen naar Nieuwjaar',
   language: 'Taal',
+  design: 'Stijl',
+  designPrint: 'Rode druk',
+  designDoodle: 'Kleurige tekening',
   reset: 'Terug',
   resetConfirm: 'Zeker?',
   soundOn: 'Geluid aan',

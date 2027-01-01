@@ -14,6 +14,13 @@ Start the site with `just dev` and run `just check` and `just test-browser` when
 
 1. Add the city to `public/js/scenery/cities.js`: time zone, language, weather, ground, tower and two landmarks. Cities are listed in the order in which New Year reaches them.
 2. Add its name to every file in `public/js/interface/languages/`. The key is the time zone, for example `Europe/Berlin`.
-3. Draw new landmarks in `public/js/scenery/landmarks.js`.
+3. Draw its two landmarks for the print in `public/js/scenery/landmarks.js`.
+4. Add a scene for the doodle to `public/js/scenery/doodle/scenes.js`: the sights left and right of the tower, and in front two things people know the city for, such as an animal, a vehicle or food.
+
+### Drawing for the print
 
 A landmark stands on the origin, grows upwards into negative `y`, and is at most 160 units wide. Draw it like a print with a single ink: outlines, solid areas, stippled shade and fine lines. The helpers at the top of the file do this for you.
+
+### Drawing for the doodle
+
+Sights are at most 200 units wide and things in the foreground about 120. Write exact shapes: `paint(color, path)` fills them and `pen(path)` draws lines, both with an unsteady hand. Use the colours in `doodle/pen.js`. Look at the city on a phone-sized window, where the edges are cut off.

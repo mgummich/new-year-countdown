@@ -1,6 +1,9 @@
 export default {
   title: 'Відлік до Нового року',
   language: 'Мова',
+  design: 'Стиль',
+  designPrint: 'Червона гравюра',
+  designDoodle: 'Кольоровий малюнок',
   reset: 'Назад',
   resetConfirm: 'Точно?',
   soundOn: 'Звук увімк.',

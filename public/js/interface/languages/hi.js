@@ -1,6 +1,9 @@
 export default {
   title: 'नए साल की उलटी गिनती',
   language: 'भाषा',
+  design: 'शैली',
+  designPrint: 'लाल छपाई',
+  designDoodle: 'रंगीन चित्र',
   reset: 'रीसेट',
   resetConfirm: 'पक्का?',
   soundOn: 'आवाज़ चालू',

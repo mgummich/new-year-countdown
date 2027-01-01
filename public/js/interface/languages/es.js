@@ -1,6 +1,9 @@
 export default {
   title: 'Cuenta atrás de Año Nuevo',
   language: 'Idioma',
+  design: 'Estilo',
+  designPrint: 'Estampa roja',
+  designDoodle: 'Dibujo de colores',
   reset: 'Volver',
   resetConfirm: '¿Seguro?',
   soundOn: 'Sonido sí',

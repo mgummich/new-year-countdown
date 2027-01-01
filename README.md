@@ -48,6 +48,7 @@ Without Docker, copy the contents of `public/` to any web server. There is no bu
 
 - **Your midnight:** start in 1 to 60 minutes, at a fixed time, or with a 15-second rehearsal
 - **The real New Year** in 39 cities, at least one for every whole-hour time zone from UTC+14 to UTC−11, each with its own landmarks and in its own language
+- **Two designs:** a red print, or a colourful doodle with the sights, animals and food of every city
 - **21 languages,** chosen from your browser or on the page: Arabic, Bengali, Chinese, Dutch, English, French, German, Greek, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swahili, Thai, Turkish and Ukrainian
 - **Made for children:** every tap launches a rocket, and cancelling needs a second tap
 - **Reliable:** survives a reload, works offline after the first visit, and keeps the screen on where the browser allows it

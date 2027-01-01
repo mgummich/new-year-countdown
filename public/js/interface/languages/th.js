@@ -1,6 +1,9 @@
 export default {
   title: 'นับถอยหลังปีใหม่',
   language: 'ภาษา',
+  design: 'สไตล์',
+  designPrint: 'ภาพพิมพ์สีแดง',
+  designDoodle: 'ภาพวาดหลากสี',
   reset: 'รีเซ็ต',
   resetConfirm: 'แน่ใจไหม?',
   soundOn: 'เปิดเสียง',

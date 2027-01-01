@@ -1,6 +1,9 @@
 export default {
   title: 'Hitung mundur Tahun Baru',
   language: 'Bahasa',
+  design: 'Gaya',
+  designPrint: 'Cetakan merah',
+  designDoodle: 'Gambar berwarna',
   reset: 'Kembali',
   resetConfirm: 'Yakin?',
   soundOn: 'Suara hidup',

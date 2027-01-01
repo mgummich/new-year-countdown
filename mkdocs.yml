@@ -62,4 +62,5 @@ nav:
       - Architecture: explanation/architecture.md
       - Decisions:
           - '1: Static site without a build step': adr/0001-current-architecture.md
+          - '2: A second design in colour': adr/0002-second-design.md
           - Template: adr/0000-template.md

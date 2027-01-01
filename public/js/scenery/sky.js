@@ -1,7 +1,3 @@
-/** The two colours of style.css, and lighter tints of the ink for the fireworks. */
-const PAPER = '#faf6ea';
-const INK = '#c8321f';
-const COLORS = [INK, '#e0503c', '#e8705d'];
 const STAR_COUNT = 24;
 const SNOWFLAKE_COUNT = 45;
 const SPARKS_PER_BURST = 60;
@@ -14,7 +10,7 @@ const GRAVITY = 70;
 const FULL_CIRCLE = Math.PI * 2;
 
 const randomBetween = (min, max) => min + Math.random() * (max - min);
-const randomColor = () => COLORS[Math.floor(Math.random() * COLORS.length)];
+const randomItem = (items) => items[Math.floor(Math.random() * items.length)];
 
 /** Draws stars, snow and fireworks. With reduced motion it shows a still picture instead. */
 export class Sky {
@@ -22,6 +18,7 @@ export class Sky {
   #context;
   #reducedMotion;
   #onBurst;
+  #colors = { paper: '#fff', ink: '#000', star: '#000', sparks: ['#000'] };
   #width = 0;
   #height = 0;
   #stars = [];
@@ -50,6 +47,12 @@ export class Sky {
     this.#celebrating = celebrating;
     this.#rockets = [];
     this.#sparks = [];
+    if (this.#reducedMotion) this.#drawStill();
+  }
+
+  /** @param {{paper: string, ink: string, star: string, sparks: string[]}} colors */
+  setColors(colors) {
+    this.#colors = colors;
     if (this.#reducedMotion) this.#drawStill();
   }
 
@@ -142,8 +145,8 @@ export class Sky {
     this.#onBurst();
     if (this.#sparks.length + SPARKS_PER_BURST > MAX_SPARKS) return;
     const speed = Math.min(this.#width, this.#height) * randomBetween(0.2, 0.4);
-    const outerColor = randomColor();
-    const innerColor = randomColor();
+    const outerColor = randomItem(this.#colors.sparks);
+    const innerColor = randomItem(this.#colors.sparks);
     for (let i = 0; i < SPARKS_PER_BURST; i++) {
       const angle = (i / SPARKS_PER_BURST) * FULL_CIRCLE;
       const isOuter = i % 2 === 0;
@@ -163,10 +166,11 @@ export class Sky {
     const context = this.#context;
     context.clearRect(0, 0, this.#width, this.#height);
 
-    context.fillStyle = INK;
+    context.fillStyle = this.#colors.star;
     for (const star of this.#stars) this.#sparkle(star);
     if (this.#snowing) for (const flake of this.#snow) this.#snowflake(flake);
 
+    context.fillStyle = this.#colors.ink;
     for (const rocket of this.#rockets) context.fillRect(rocket.x - 2, rocket.y, 4, 16);
 
     context.lineWidth = 4;
@@ -196,18 +200,18 @@ export class Sky {
     context.beginPath();
     context.arc(x, y, radius, 0, FULL_CIRCLE);
     context.lineWidth = 1.5;
-    context.strokeStyle = INK;
-    context.fillStyle = PAPER;
+    context.strokeStyle = this.#colors.ink;
+    context.fillStyle = this.#colors.paper;
     context.fill();
     context.stroke();
-    context.fillStyle = INK;
   }
 
   #drawStill() {
     this.#draw();
     if (!this.#celebrating) return;
     this.#context.lineWidth = 3;
-    [...COLORS, ...COLORS].forEach((color, index, bursts) => {
+    const { sparks } = this.#colors;
+    [...sparks, ...sparks].forEach((color, index, bursts) => {
       const x = ((index + 0.5) / bursts.length) * this.#width;
       const y = this.#height * randomBetween(0.12, 0.42);
       for (let ray = 0; ray < 16; ray++) {

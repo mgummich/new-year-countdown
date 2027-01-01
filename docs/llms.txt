@@ -21,4 +21,5 @@
 
 - [Architecture](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/explanation/architecture.md): modules and data flow
 - [Decision 1](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/adr/0001-current-architecture.md): why there is no build step
+- [Decision 2](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/adr/0002-second-design.md): why there are two designs
 - [AGENTS.md](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/AGENTS.md): commands and rules for changes

@@ -1,6 +1,9 @@
 export default {
   title: '新年倒计时',
   language: '语言',
+  design: '风格',
+  designPrint: '红色版画',
+  designDoodle: '彩色涂鸦',
   reset: '重置',
   resetConfirm: '确定？',
   soundOn: '声音开',

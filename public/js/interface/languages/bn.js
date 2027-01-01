@@ -1,6 +1,9 @@
 export default {
   title: 'নববর্ষের কাউন্টডাউন',
   language: 'ভাষা',
+  design: 'নকশা',
+  designPrint: 'লাল ছাপা',
+  designDoodle: 'রঙিন আঁকা',
   reset: 'রিসেট',
   resetConfirm: 'নিশ্চিত?',
   soundOn: 'শব্দ চালু',

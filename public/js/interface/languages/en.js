@@ -1,6 +1,9 @@
 export default {
   title: "New Year's Eve countdown",
   language: 'Language',
+  design: 'Style',
+  designPrint: 'Red print',
+  designDoodle: 'Colourful doodle',
   reset: 'Reset',
   resetConfirm: 'Sure?',
   soundOn: 'Sound on',

@@ -30,6 +30,8 @@ Tap **Reset** twice. The second tap confirms, so children cannot cancel the coun
 - **At a fixed time:** enter a time, for example 19:30, and tap **Go**. The clocks then reach twelve at half past seven.
 - **At the real New Year:** choose one of 39 cities and tap **Go**. The page shows that city and speaks its language until you reset it.
 
+Under **Style** you can swap the red print for a colourful doodle. The page remembers your choice.
+
 ## 5. Prepare the device
 
 Open the page once while you are online. After that it also works without internet. The countdown survives a reload, and so does the celebration for its first 5 minutes. The screen stays on where the browser allows it.

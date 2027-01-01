@@ -1,6 +1,9 @@
 export default {
   title: '年越しカウントダウン',
   language: '言語',
+  design: 'デザイン',
+  designPrint: '赤い版画',
+  designDoodle: 'カラフルな落書き',
   reset: 'リセット',
   resetConfirm: '本当に？',
   soundOn: '音オン',

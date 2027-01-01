@@ -1,6 +1,9 @@
 export default {
   title: 'Yılbaşı geri sayımı',
   language: 'Dil',
+  design: 'Stil',
+  designPrint: 'Kırmızı baskı',
+  designDoodle: 'Renkli çizim',
   reset: 'Sıfırla',
   resetConfirm: 'Emin misin?',
   soundOn: 'Ses açık',

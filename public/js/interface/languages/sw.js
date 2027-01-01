@@ -1,6 +1,9 @@
 export default {
   title: 'Kuhesabu kuelekea Mwaka Mpya',
   language: 'Lugha',
+  design: 'Mtindo',
+  designPrint: 'Chapa nyekundu',
+  designDoodle: 'Mchoro wa rangi',
   reset: 'Rudi',
   resetConfirm: 'Hakika?',
   soundOn: 'Sauti ipo',
