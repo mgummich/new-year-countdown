@@ -110,6 +110,20 @@ test.describe('the game', () => {
     await expect(page.locator('#stop-game')).toBeHidden();
   });
 
+  for (const button of ['#sound', '#reset']) {
+    test(`after a click on ${button}, the space bar starts the game instead of clicking again`, async ({ page }) => {
+      await page.locator('#presets button[data-minutes="5"]').click();
+      await expect(page.locator('body')).toBeFocused();
+      await page.locator(button).click();
+      const label = await page.locator(button).textContent();
+      await page.keyboard.press('Space');
+      await expect(page.locator(button)).toHaveText(label);
+      await expect(page.locator('#countdown')).toBeVisible();
+      for (let count = 1; count < presses; count++) await page.keyboard.press('Space');
+      await expect(page.locator('#stop-game')).toBeVisible();
+    });
+  }
+
   test('a tap and the keys jump, and the animal of the city is heard', async ({ page }) => {
     await startCity(page, 'Pacific/Auckland');
     await startGame(page);
