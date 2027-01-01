@@ -14,7 +14,8 @@
     "lint": "biome lint --error-on-warnings",
     "test": "node --test",
     "check": "biome format && npm run lint && npm test",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:image": "node --test tests/image/image.js"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
