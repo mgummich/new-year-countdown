@@ -110,19 +110,39 @@ test.describe('the game', () => {
     await expect(page.locator('#stop-game')).toBeHidden();
   });
 
-  for (const button of ['#sound', '#reset']) {
+  for (const button of ['#reset', '#sound', '#fullscreen', '#share']) {
     test(`after a click on ${button}, the space bar starts the game instead of clicking again`, async ({ page }) => {
       await page.locator('#presets button[data-minutes="5"]').click();
       await expect(page.locator('body')).toBeFocused();
+      await page.locator(button).evaluate((element) => {
+        window.clickCount = 0;
+        element.addEventListener('click', () => window.clickCount++);
+      });
       await page.locator(button).click();
-      const label = await page.locator(button).textContent();
-      await page.keyboard.press('Space');
-      await expect(page.locator(button)).toHaveText(label);
-      await expect(page.locator('#countdown')).toBeVisible();
-      for (let count = 1; count < presses; count++) await page.keyboard.press('Space');
+      for (let count = 0; count < presses; count++) await page.keyboard.press('Space');
       await expect(page.locator('#stop-game')).toBeVisible();
+      expect(await page.evaluate(() => window.clickCount)).toBe(1);
     });
   }
+
+  test('after a look at the QR code, the space bar starts the game', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await expect(page.locator('body')).toBeFocused();
+    await page.locator('#show-qr-code').click();
+    await page.locator('#qr-dialog button').click();
+    await expect(page.locator('#qr-dialog')).toBeHidden();
+    await startGame(page);
+  });
+
+  test('with the keyboard, the focus returns to the button of the QR code', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await page.locator('#show-qr-code').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#qr-dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#qr-dialog')).toBeHidden();
+    await expect(page.locator('#show-qr-code')).toBeFocused();
+  });
 
   test('a tap and the keys jump, and the animal of the city is heard', async ({ page }) => {
     await startCity(page, 'Pacific/Auckland');

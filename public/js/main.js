@@ -386,7 +386,9 @@ document.addEventListener('pointerup', (event) => {
 });
 
 // A clicked button would take the focus, and with it the space bar from the game. Safari never gives it the focus.
-document.querySelector('.toolbar').addEventListener('mousedown', (event) => event.preventDefault());
+for (const buttons of document.querySelectorAll('.toolbar, .share')) {
+  buttons.addEventListener('mousedown', (event) => event.preventDefault());
+}
 
 document.addEventListener('keydown', (event) => {
   if (currentPhase !== Phase.COUNTING || game?.isOpen || !isPlayKey(event)) return;
