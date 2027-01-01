@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Elige una hora. El reloj de la torre avanza hasta la medianoche y entonces empiezan los fuegos y las campanadas, incluso a las 7 de la tarde.',
   aboutReal: 'O elige una ciudad y celebra allí el Año Nuevo real.',
+  aboutGame: 'Mientras esperas, toca rápido varias veces para empezar un juego.',
   aboutPrivacy: 'Gratis, sin anuncios ni rastreo. Tras la primera visita también funciona sin internet.',
   sourceCode: 'Código fuente en GitHub',
   leftDays: 'Faltan {days} días {hours} h',
@@ -39,4 +40,14 @@ export default {
   qrCodeHint: 'Escanéalo con la cámara de otro dispositivo.',
   close: 'Cerrar',
   replaceCountdown: 'Ya hay una cuenta atrás en este dispositivo. ¿Reemplazarla por la del enlace?',
+  gameHint: 'Sigue para empezar el juego: {count}',
+  stopGame: 'Parar',
+  playAgain: 'Otra vez',
+  points: 'Puntos',
+  bestScore: 'Récord',
+  animal: 'Animal',
+  level: 'Nivel',
+  levelEasy: 'Fácil',
+  levelNormal: 'Normal',
+  jumpHint: 'Toca o pulsa la barra espaciadora para saltar.',
 };

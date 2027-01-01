@@ -1,8 +1,9 @@
+import { config } from '../../public/js/config.js';
 import { languages, textDirection } from '../../public/js/interface/i18n.js';
 import { cities } from '../../public/js/scenery/cities.js';
 import { translations } from '../translations.js';
-import { dialogProblems, setupProblems, stageProblems, toolbarProblems } from './layout.js';
-import { celebrate, expect, NOW, openSite, startCity, test, wrongTexts } from './site.js';
+import { dialogProblems, gameProblems, hintProblems, setupProblems, stageProblems, toolbarProblems } from './layout.js';
+import { celebrate, expect, NOW, openSite, pressKey, startCity, startGame, test, wrongTexts } from './site.js';
 import { offerOnlyCopying, useWideSystemFonts } from './stand-ins.js';
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(NOW));
@@ -21,6 +22,13 @@ for (const language of languages) {
     await expect(page.locator('#countdown')).toBeVisible();
     expect(await stageProblems(page, 'countdown')).toEqual([]);
     expect(await toolbarProblems(page)).toEqual([]);
+
+    await pressKey(page, 'Space', config.gameStart.hintFromPress);
+    expect(await hintProblems(page)).toEqual([]);
+    await startGame(page);
+    expect(await gameProblems(page)).toEqual([]);
+    expect(await toolbarProblems(page)).toEqual([]);
+    await page.locator('#stop-game').click();
 
     // These two labels are often longer than the usual ones.
     await page.locator('#sound').click();

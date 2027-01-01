@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Kies een tijd. De torenklok loopt naar middernacht, daarna beginnen het vuurwerk en de klokken, zelfs om 7 uur ’s avonds.',
   aboutReal: 'Of kies een stad en vier daar het echte Nieuwjaar.',
+  aboutGame: 'Tik tijdens het wachten een paar keer snel achter elkaar om een spel te starten.',
   aboutPrivacy: 'Gratis, zonder reclame en zonder tracking. Na het eerste bezoek werkt het ook zonder internet.',
   sourceCode: 'Broncode op GitHub',
   leftDays: 'Nog {days} dagen {hours} u',
@@ -39,4 +40,14 @@ export default {
   qrCodeHint: 'Scan deze met de camera van een ander apparaat.',
   close: 'Sluiten',
   replaceCountdown: 'Op dit apparaat loopt al een countdown. Vervangen door die van de link?',
+  gameHint: 'Ga door om het spel te starten: {count}',
+  stopGame: 'Stoppen',
+  playAgain: 'Nog eens',
+  points: 'Punten',
+  bestScore: 'Record',
+  animal: 'Dier',
+  level: 'Niveau',
+  levelEasy: 'Makkelijk',
+  levelNormal: 'Normaal',
+  jumpHint: 'Tik of druk op de spatiebalk om te springen.',
 };

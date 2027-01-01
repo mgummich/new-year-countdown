@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Bir saat seç. Kule saati gece yarısına ilerler, sonra havai fişekler ve çanlar başlar, akşam yedide bile.',
   aboutReal: 'Ya da bir şehir seç ve oradaki gerçek yılbaşını kutla.',
+  aboutGame: 'Beklerken arka arkaya hızlıca birkaç kez dokun, bir oyun başlar.',
   aboutPrivacy: 'Ücretsiz, reklamsız ve takipsiz. İlk ziyaretten sonra internetsiz de çalışır.',
   sourceCode: "GitHub'daki kaynak kodu",
   leftDays: '{days} gün {hours} sa kaldı',
@@ -39,4 +40,14 @@ export default {
   qrCodeHint: 'Başka bir cihazın kamerasıyla tarayın.',
   close: 'Kapat',
   replaceCountdown: 'Bu cihazda zaten bir geri sayım var. Bağlantıdakiyle değiştirilsin mi?',
+  gameHint: 'Oyunu başlatmak için devam et: {count}',
+  stopGame: 'Bitir',
+  playAgain: 'Tekrar',
+  points: 'Puan',
+  bestScore: 'Rekor',
+  animal: 'Hayvan',
+  level: 'Seviye',
+  levelEasy: 'Kolay',
+  levelNormal: 'Normal',
+  jumpHint: 'Zıplamak için dokun veya boşluk tuşuna bas.',
 };

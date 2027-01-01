@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Chagua wakati. Saa ya mnara inaelekea usiku wa manane, kisha fataki na kengele zinaanza, hata mapema jioni.',
   aboutReal: 'Au chagua mji na usherehekee Mwaka Mpya halisi wa huko.',
+  aboutGame: 'Unaposubiri, gusa haraka mara kadhaa ili kuanza mchezo.',
   aboutPrivacy:
     'Bure, bila matangazo wala ufuatiliaji. Baada ya kufungua mara ya kwanza, hufanya kazi hata bila intaneti.',
   sourceCode: 'Msimbo chanzo kwenye GitHub',
@@ -40,4 +41,14 @@ export default {
   qrCodeHint: 'Changanua kwa kamera ya kifaa kingine.',
   close: 'Funga',
   replaceCountdown: 'Tayari kuna hesabu inayoendelea kwenye kifaa hiki. Ibadilishe na ile ya kiungo?',
+  gameHint: 'Endelea ili kuanza mchezo: {count}',
+  stopGame: 'Acha',
+  playAgain: 'Tena',
+  points: 'Pointi',
+  bestScore: 'Bora',
+  animal: 'Mnyama',
+  level: 'Kiwango',
+  levelEasy: 'Rahisi',
+  levelNormal: 'Kawaida',
+  jumpHint: 'Gusa au bonyeza kitufe cha nafasi ili kuruka.',
 };

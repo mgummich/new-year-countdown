@@ -26,6 +26,8 @@ export function createTargetStore(key, getStorage = () => globalThis.localStorag
   };
 }
 
+/** @typedef {ReturnType<typeof createChoiceStore>} ChoiceStore */
+
 /** Remembers one text, such as the chosen language or design. */
 export function createChoiceStore(key, getStorage = () => globalThis.localStorage) {
   // Even reading `localStorage` can throw (blocked cookies), hence the getter and the try blocks.

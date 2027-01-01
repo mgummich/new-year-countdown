@@ -4,11 +4,13 @@ import * as draw from './landmarks.js';
 /**
  * Cities with a real countdown, by time zone, in the order in which New Year reaches them.
  * At midnight the greeting is repeated in the city's `language`; the names are in interface/city-names/.
+ * `country` is an ISO 3166 code and decides which animal runs in the game, see game/runners.js.
  * Use zone names that older browsers know too: `Europe/Kiev`, because `Europe/Kyiv` makes them fail.
  * `ground` names a texture of index.html, `landmarks` the drawings left and right of the tower.
  */
 export const cities = {
   'Pacific/Kiritimati': {
+    country: 'KI',
     language: 'en',
     snows: false,
     backdrop: 'palms',
@@ -17,6 +19,7 @@ export const cities = {
     landmarks: [draw.palms, draw.beachHut],
   },
   'Pacific/Auckland': {
+    country: 'NZ',
     language: 'en',
     snows: false,
     backdrop: 'skyline',
@@ -25,6 +28,7 @@ export const cities = {
     landmarks: [draw.sailingBoat, draw.skyTower],
   },
   'Pacific/Fiji': {
+    country: 'FJ',
     language: 'en',
     snows: false,
     backdrop: 'palms',
@@ -33,6 +37,7 @@ export const cities = {
     landmarks: [draw.palms, draw.bure],
   },
   'Australia/Sydney': {
+    country: 'AU',
     language: 'en',
     snows: false,
     backdrop: 'skyline',
@@ -41,6 +46,7 @@ export const cities = {
     landmarks: [draw.operaHouse, draw.archBridge],
   },
   'Australia/Brisbane': {
+    country: 'AU',
     language: 'en',
     snows: false,
     backdrop: 'skyline',
@@ -49,6 +55,7 @@ export const cities = {
     landmarks: [draw.steelBridge, draw.koalaTree],
   },
   'Asia/Seoul': {
+    country: 'KR',
     language: 'ko',
     snows: true,
     backdrop: 'skyline',
@@ -57,6 +64,7 @@ export const cities = {
     landmarks: [draw.seoulTower, draw.palaceGate],
   },
   'Asia/Tokyo': {
+    country: 'JP',
     language: 'ja',
     snows: true,
     backdrop: 'skyline',
@@ -65,6 +73,7 @@ export const cities = {
     landmarks: [draw.tokyoTower, draw.torii],
   },
   'Asia/Shanghai': {
+    country: 'CN',
     language: 'zh',
     snows: false,
     backdrop: 'skyline',
@@ -73,6 +82,7 @@ export const cities = {
     landmarks: [draw.pearlTower, draw.bottleOpener],
   },
   'Asia/Bangkok': {
+    country: 'TH',
     language: 'th',
     snows: false,
     backdrop: 'skyline',
@@ -81,6 +91,7 @@ export const cities = {
     landmarks: [draw.watArun, draw.goldenStupa],
   },
   'Asia/Jakarta': {
+    country: 'ID',
     language: 'id',
     snows: false,
     backdrop: 'skyline',
@@ -89,6 +100,7 @@ export const cities = {
     landmarks: [draw.monas, draw.gadangHouse],
   },
   'Asia/Dhaka': {
+    country: 'BD',
     language: 'bn',
     snows: false,
     backdrop: 'skyline',
@@ -97,6 +109,7 @@ export const cities = {
     landmarks: [draw.shaheedMinar, draw.parliamentOfDhaka],
   },
   'Asia/Kolkata': {
+    country: 'IN',
     language: 'bn',
     snows: false,
     backdrop: 'skyline',
@@ -105,6 +118,7 @@ export const cities = {
     landmarks: [draw.steelBridge, draw.victoriaMemorial],
   },
   'Asia/Almaty': {
+    country: 'KZ',
     language: 'ru',
     snows: true,
     backdrop: 'skyline',
@@ -113,6 +127,7 @@ export const cities = {
     landmarks: [draw.snowyMountains, draw.ascensionCathedral],
   },
   'Asia/Dubai': {
+    country: 'AE',
     language: 'ar',
     snows: false,
     backdrop: 'skyline',
@@ -121,6 +136,7 @@ export const cities = {
     landmarks: [draw.burjKhalifa, draw.burjAlArab],
   },
   'Europe/Istanbul': {
+    country: 'TR',
     language: 'tr',
     snows: true,
     backdrop: 'skyline',
@@ -129,6 +145,7 @@ export const cities = {
     landmarks: [draw.blueMosque, draw.galataTower],
   },
   'Africa/Nairobi': {
+    country: 'KE',
     language: 'sw',
     snows: false,
     backdrop: 'skyline',
@@ -137,6 +154,7 @@ export const cities = {
     landmarks: [draw.kicc, draw.acaciaAndGiraffe],
   },
   'Europe/Athens': {
+    country: 'GR',
     language: 'el',
     snows: false,
     backdrop: 'skyline',
@@ -145,6 +163,7 @@ export const cities = {
     landmarks: [draw.parthenon, draw.cypressesAndHouse],
   },
   'Africa/Cairo': {
+    country: 'EG',
     language: 'ar',
     snows: false,
     backdrop: 'skyline',
@@ -153,6 +172,7 @@ export const cities = {
     landmarks: [draw.pyramids, draw.cairoTower],
   },
   'Europe/Kiev': {
+    country: 'UA',
     language: 'uk',
     snows: true,
     backdrop: 'skyline',
@@ -161,6 +181,7 @@ export const cities = {
     landmarks: [draw.goldenDomes, draw.independenceColumn],
   },
   'Europe/Berlin': {
+    country: 'DE',
     language: 'de',
     snows: true,
     backdrop: 'skyline',
@@ -169,6 +190,7 @@ export const cities = {
     landmarks: [draw.brandenburgGate, draw.berlinTvTower],
   },
   'Europe/Paris': {
+    country: 'FR',
     language: 'fr',
     snows: true,
     backdrop: 'skyline',
@@ -177,6 +199,7 @@ export const cities = {
     landmarks: [draw.eiffelTower, draw.arcDeTriomphe],
   },
   'Europe/Madrid': {
+    country: 'ES',
     language: 'es',
     snows: false,
     backdrop: 'skyline',
@@ -185,6 +208,7 @@ export const cities = {
     landmarks: [draw.puertaDeAlcala, draw.leaningTowers],
   },
   'Europe/Rome': {
+    country: 'IT',
     language: 'it',
     snows: false,
     backdrop: 'skyline',
@@ -193,6 +217,7 @@ export const cities = {
     landmarks: [draw.colosseum, draw.stPeters],
   },
   'Europe/Amsterdam': {
+    country: 'NL',
     language: 'nl',
     snows: true,
     backdrop: 'skyline',
@@ -201,6 +226,7 @@ export const cities = {
     landmarks: [draw.canalHouses, draw.windmill],
   },
   'Europe/Warsaw': {
+    country: 'PL',
     language: 'pl',
     snows: true,
     backdrop: 'skyline',
@@ -209,6 +235,7 @@ export const cities = {
     landmarks: [draw.palaceOfCulture, draw.sigismundColumn],
   },
   'Europe/London': {
+    country: 'GB',
     language: 'en',
     snows: true,
     backdrop: 'skyline',
@@ -217,6 +244,7 @@ export const cities = {
     landmarks: [draw.londonEye, draw.towerBridge],
   },
   'Atlantic/Azores': {
+    country: 'PT',
     language: 'pt',
     snows: false,
     backdrop: 'palms',
@@ -225,6 +253,7 @@ export const cities = {
     landmarks: [draw.cityGates, draw.lighthouse],
   },
   'America/Noronha': {
+    country: 'BR',
     language: 'pt',
     snows: false,
     backdrop: 'palms',
@@ -233,6 +262,7 @@ export const cities = {
     landmarks: [draw.morroDoPico, draw.palms],
   },
   'America/Sao_Paulo': {
+    country: 'BR',
     language: 'pt',
     snows: false,
     backdrop: 'skyline',
@@ -241,6 +271,7 @@ export const cities = {
     landmarks: [draw.altinoArantes, draw.cableBridge],
   },
   'America/Argentina/Buenos_Aires': {
+    country: 'AR',
     language: 'es',
     snows: false,
     backdrop: 'skyline',
@@ -249,6 +280,7 @@ export const cities = {
     landmarks: [draw.obelisk, draw.womansBridge],
   },
   'America/Puerto_Rico': {
+    country: 'PR',
     language: 'es',
     snows: false,
     backdrop: 'palms',
@@ -257,6 +289,7 @@ export const cities = {
     landmarks: [draw.sentryBox, draw.palms],
   },
   'America/New_York': {
+    country: 'US',
     language: 'en',
     snows: true,
     backdrop: 'skyline',
@@ -265,6 +298,7 @@ export const cities = {
     landmarks: [draw.empireStateBuilding, draw.statueOfLiberty],
   },
   'America/Chicago': {
+    country: 'US',
     language: 'en',
     snows: true,
     backdrop: 'skyline',
@@ -273,6 +307,7 @@ export const cities = {
     landmarks: [draw.willisTower, draw.cloudGate],
   },
   'America/Mexico_City': {
+    country: 'MX',
     language: 'es',
     snows: false,
     backdrop: 'skyline',
@@ -281,6 +316,7 @@ export const cities = {
     landmarks: [draw.angelOfIndependence, draw.sunPyramid],
   },
   'America/Denver': {
+    country: 'US',
     language: 'en',
     snows: true,
     backdrop: 'skyline',
@@ -289,6 +325,7 @@ export const cities = {
     landmarks: [draw.snowyMountains, draw.capitol],
   },
   'America/Los_Angeles': {
+    country: 'US',
     language: 'en',
     snows: false,
     backdrop: 'skyline',
@@ -297,6 +334,7 @@ export const cities = {
     landmarks: [draw.palms, draw.observatory],
   },
   'America/Anchorage': {
+    country: 'US',
     language: 'en',
     snows: true,
     backdrop: 'skyline',
@@ -305,6 +343,7 @@ export const cities = {
     landmarks: [draw.logCabin, draw.snowyMountains],
   },
   'Pacific/Honolulu': {
+    country: 'US',
     language: 'en',
     snows: false,
     backdrop: 'palms',
@@ -313,6 +352,7 @@ export const cities = {
     landmarks: [draw.palms, draw.diamondHead],
   },
   'Pacific/Pago_Pago': {
+    country: 'AS',
     language: 'en',
     snows: false,
     backdrop: 'palms',

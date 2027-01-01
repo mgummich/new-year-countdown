@@ -29,9 +29,9 @@ import {
   YELLOW,
 } from './pen.js';
 
-const eye = (x, y, radius = 2.6) => tint(BLACK, disc(x, y, radius));
+export const eye = (x, y, radius = 2.6) => tint(BLACK, disc(x, y, radius));
 const eyes = (distance, y, radius) => eye(-distance, y, radius) + eye(distance, y, radius);
-const legs = (color, positions, height, width = 9) =>
+export const legs = (color, positions, height, width = 9) =>
   paint(
     color,
     repeat(positions, (x) => box(x - width / 2, -height, width, height)),
@@ -147,7 +147,7 @@ export const elephant = toy(
     pen('M-35 -68H5M-28 -58v8M-16 -58v8M-4 -58v8', 3, GOLD),
 );
 
-export const giraffe = toy(
+const giraffe = toy(
   'boing',
   legs(YELLOW, [-26, -14, 14, 26], 62, 8) +
     paint(

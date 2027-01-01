@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Wähle eine Zeit. Die Turmuhr läuft auf Mitternacht zu, dann gibt es Feuerwerk und Glockenschläge, auch schon um 19 Uhr.',
   aboutReal: 'Oder wähle eine Stadt und feiere das echte Neujahr dort.',
+  aboutGame: 'Tippe beim Warten mehrmals schnell hintereinander, dann startet ein Spiel.',
   aboutPrivacy: 'Kostenlos, ohne Werbung und ohne Tracking. Nach dem ersten Besuch geht es auch ohne Internet.',
   sourceCode: 'Quellcode auf GitHub',
   leftDays: 'Noch {days} Tage {hours} Std',
@@ -39,4 +40,14 @@ export default {
   qrCodeHint: 'Mit der Kamera eines anderen Geräts scannen.',
   close: 'Schließen',
   replaceCountdown: 'Auf diesem Gerät läuft schon ein Countdown. Durch den aus dem Link ersetzen?',
+  gameHint: 'Weiter so, gleich startet das Spiel: {count}',
+  stopGame: 'Beenden',
+  playAgain: 'Noch mal',
+  points: 'Punkte',
+  bestScore: 'Rekord',
+  animal: 'Tier',
+  level: 'Stufe',
+  levelEasy: 'Leicht',
+  levelNormal: 'Normal',
+  jumpHint: 'Zum Springen tippen oder die Leertaste drücken.',
 };

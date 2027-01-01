@@ -41,6 +41,7 @@ export const builtInTexts = {
   leftMinutes: '{minutes} min {seconds} s left',
   leftSeconds: '{seconds} seconds left',
   fireworksAt: 'Fireworks at {time}',
+  gameHint: 'Keep going to start the game: {count}',
   reset: 'Reset',
   resetConfirm: 'Sure?',
   soundOn: 'Sound on',

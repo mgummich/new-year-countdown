@@ -14,6 +14,8 @@ import {
   shareLink,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
+import { isPlayKey } from './game/keys.js';
+import { StartSignal } from './game/start-signal.js';
 import { languages, loadLanguage } from './interface/i18n.js';
 import { languageStore, ownLanguageLoaded, visitorLanguage } from './interface/own-language.js';
 import { View } from './interface/view.js';
@@ -44,16 +46,18 @@ const sky = new Sky(document.getElementById('sky'), {
   onSound: (name, position) => sound.playFirework(name, position),
 });
 const town = new Town({ reducedMotion });
+/** The city of the visitor, or the closest one. */
+const suggestedTimeZone = suggestCity({
+  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  language: visitorLanguage.current,
+  now: new Date(),
+});
 const view = new View({
   language: visitorLanguage.current,
   config,
   languages,
   timeZones: Object.keys(cities),
-  suggestedTimeZone: suggestCity({
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    language: visitorLanguage.current,
-    now: new Date(),
-  }),
+  suggestedTimeZone,
   canShare: canShareLinks(),
 });
 const wakeLock = createScreenWakeLock();
@@ -71,6 +75,9 @@ let currentTargetMs = null;
 let currentTimeZone = null;
 /** The latest choice in the design picker; earlier ones may still be loading. */
 let chosenDesign = null;
+/** Null until somebody plays for the first time: most of its code loads only then. */
+let game = null;
+const startSignal = new StartSignal(config.gameStart);
 /** Draws places in the current design; useDesign() sets it. Somebody may start before the saved one has loaded. */
 let { draw: drawPlace } = await loadDesign(DEFAULT_DESIGN);
 
@@ -80,6 +87,7 @@ const countdown = new Countdown({
     const { phase, remaining } = state;
     if (phase !== currentPhase) sky.setCelebrating(phase === Phase.CELEBRATING);
     currentPhase = phase;
+    if (phase !== Phase.COUNTING) game?.close(); // The final seconds belong to counting down together.
 
     view.render(state);
     town.showTime(pretendSecondOfDay(phase === Phase.IDLE ? IDLE_REMAINING_SECONDS : Math.max(remaining, 0)));
@@ -114,6 +122,7 @@ async function greetInLanguageOf(city) {
 
 /** `timeZone` is set for a real New Year and null for a pretend one. */
 function begin(targetMs, timeZone = null) {
+  game?.close(); // A host may start another countdown while a guest plays.
   targetStore.save(targetMs, timeZone, session.followedId);
   showPlace(timeZone);
   wakeLock.enable();
@@ -296,6 +305,43 @@ function play(event) {
   toys.find(({ selector }) => event.target.closest(selector)).react(event);
 }
 
+const loadGameCode = () => import('./game/game.js');
+
+/** Taps and keys count together. */
+function countTowardsGame() {
+  const { presses, hintFromPress } = config.gameStart;
+  const missing = startSignal.press(performance.now());
+  if (missing === 0) {
+    view.hideGameHint();
+    playGame();
+  } else if (missing <= presses - hintFromPress) {
+    view.showGameHint(missing);
+    // A head start on slow connections. If it fails, playGame() tries again and reports it.
+    loadGameCode().catch(() => {});
+  } else view.hideGameHint();
+}
+
+async function playGame() {
+  sound.unlock();
+  try {
+    const { Game } = await loadGameCode();
+    game ??= new Game({
+      levels: config.gameLevels,
+      animalStore: createChoiceStore(config.gameAnimalStorageKey),
+      levelStore: createChoiceStore(config.gameLevelStorageKey),
+      town,
+      reducedMotion,
+      onJump: (voice) => sound.playVoice(voice),
+      onCrash: () => sound.playNote(0),
+    });
+  } catch (error) {
+    console.warn('Game not loaded:', error);
+    return;
+  }
+  // The countdown may have moved on while the game was loading.
+  if (currentPhase === Phase.COUNTING) game.open(cities[currentTimeZone ?? suggestedTimeZone].country);
+}
+
 view.bind({
   onChooseLanguage: chooseLanguage,
   onChooseDesign: chooseDesign,
@@ -327,12 +373,27 @@ view.bind({
 document.addEventListener('pointerup', (event) => {
   if (currentPhase === Phase.IDLE) return;
   sound.unlock(); // Needed after a reload, when no start button was pressed.
+  if (game?.isOpen) return; // It has its own controls.
   if (!(event.target instanceof Element) || event.target.closest('button, dialog')) return;
   // Not in the final seconds: they belong to counting down together.
-  if (currentPhase === Phase.COUNTING) play(event);
+  if (currentPhase === Phase.COUNTING) {
+    play(event);
+    countTowardsGame();
+  }
   if (currentPhase === Phase.CELEBRATING) {
     sky.launchRocket(event.clientX, Math.min(event.clientY, innerHeight * 0.7));
   }
+});
+
+// A clicked button would take the focus, and with it the space bar from the game. Safari never gives it the focus.
+for (const buttons of document.querySelectorAll('[data-no-focus-on-click]')) {
+  buttons.addEventListener('mousedown', (event) => event.preventDefault());
+}
+
+document.addEventListener('keydown', (event) => {
+  if (currentPhase !== Phase.COUNTING || game?.isOpen || !isPlayKey(event)) return;
+  event.preventDefault();
+  countTowardsGame();
 });
 
 await useDesign(firstDesign);

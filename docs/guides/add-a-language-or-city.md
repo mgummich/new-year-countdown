@@ -12,10 +12,11 @@ Start the site with `just dev` and run `just check` and `just test-browser` when
 
 ## A city
 
-1. Add the city to `public/js/scenery/cities.js`: time zone, language, weather, ground, tower and two landmarks. Cities are listed in the order in which New Year reaches them.
+1. Add the city to `public/js/scenery/cities.js`: country, time zone, language, weather, ground, tower and two landmarks. Cities are listed in the order in which New Year reaches them.
 2. Add its name to every file in `public/js/interface/city-names/`. The key is the time zone, for example `Europe/Berlin`.
 3. Draw its two landmarks for the print in `public/js/scenery/landmarks.js`.
 4. Add a scene for the doodle to `public/js/scenery/doodle/scenes.js`: the sights left and right of the tower, and in front two things people know the city for, such as an animal, a vehicle or food.
+5. If the country is new, choose its animal for the game in `public/js/game/runners.js`. Draw new ones in `public/js/scenery/doodle/wildlife.js`, looking to the right; the game scales them to the same size.
 
 ### Drawing for the print
 

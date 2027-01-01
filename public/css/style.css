@@ -204,6 +204,78 @@ button {
   padding: 0 16px;
   pointer-events: auto;
 }
+
+/* --- Game --- */
+/* While somebody plays, the town belongs to the animal; the rest is back as soon as they stop. */
+#game-scene,
+.game-status {
+  display: none;
+}
+[data-game] #game-scene {
+  display: inline;
+}
+[data-game] .game-status {
+  display: block;
+}
+[data-game] :is(#countdown-title, #fireworks-at, .share, #foreground, #reset, #fullscreen) {
+  display: none;
+}
+[data-game] body {
+  touch-action: none; /* No scrolling or zooming between two jumps. */
+}
+/* In front of the tower, where it moves nothing; taps go through. */
+.stage .game-hint {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  text-shadow: none;
+  transform: translateX(-50%);
+}
+.game-hint:empty {
+  display: none;
+}
+.game-panel {
+  position: fixed;
+  z-index: 1;
+  bottom: 90px; /* Above the animal, so that everybody sees whom they choose. */
+  left: 50%;
+  width: min(360px, 100% - 32px);
+  padding: 4px 16px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  text-align: center;
+  transform: translateX(-50%);
+}
+.game-panel p {
+  margin: 8px 0;
+}
+/* The longest level names just fit beside the button. */
+#game-level {
+  padding: 0 6px;
+  font-size: 16px;
+}
+#game-again {
+  padding: 0 8px;
+}
+/* The animals are drawn in colour; the print has a single ink. Black areas are solid, all others paper. */
+:root:not([data-design='doodle']) #game-scene [fill^='#'] {
+  fill: var(--paper);
+}
+:root:not([data-design='doodle']) #game-scene [fill='#37302f'] {
+  fill: var(--ink);
+}
+:root:not([data-design='doodle']) #game-scene [stroke^='#'] {
+  stroke: var(--ink);
+}
+
 .qr-dialog {
   width: min(360px, 100% - 32px);
   max-height: calc(100% - 16px);
@@ -472,6 +544,20 @@ button {
     left: auto;
     justify-items: end;
     transform: none;
+  }
+  [data-game] .game-status {
+    display: inline-block;
+    margin-inline: 8px;
+    font-size: 15px;
+  }
+  /* Otherwise the animals would be tiny. */
+  [data-game] .town {
+    height: 80%;
+  }
+  /* Beside the animal: there is no room above it. */
+  .game-panel {
+    bottom: 8px;
+    width: 300px;
   }
   /* Long titles wrap beside the buttons. */
   .stage h1 {

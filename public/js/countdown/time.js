@@ -52,14 +52,19 @@ export function suggestStartTime(preferredTime, now) {
  * @returns {number} epoch milliseconds
  */
 export function nextNewYear(timeZone, now) {
-  const midnightInUtc = Date.UTC(new Date(wallClockMs(timeZone, now)).getUTCFullYear() + 1, 0, 1);
+  const wallClockMs = createWallClock(timeZone);
+  const midnightInUtc = Date.UTC(new Date(wallClockMs(now)).getUTCFullYear() + 1, 0, 1);
   // Use the offset at New Year, not today's: summer time may make them differ.
-  const offsetMs = wallClockMs(timeZone, midnightInUtc) - midnightInUtc;
+  const offsetMs = wallClockMs(midnightInUtc) - midnightInUtc;
   return midnightInUtc - offsetMs;
 }
 
-/** What a wall clock in the time zone shows, read as if it were UTC. Without a time zone, the one of the device. */
-function wallClockMs(timeZone, moment) {
+/**
+ * Creating the format takes much longer than using it, and suggestCity() asks for every city.
+ * @param {string} [timeZone] by default the one of the device
+ * @returns {(moment: Date|number) => number} what a wall clock in the time zone shows, read as if it were UTC
+ */
+function createWallClock(timeZone) {
   const format = new Intl.DateTimeFormat('en', {
     timeZone,
     hourCycle: 'h23',
@@ -70,8 +75,10 @@ function wallClockMs(timeZone, moment) {
     minute: 'numeric',
     second: 'numeric',
   });
-  const part = Object.fromEntries(format.formatToParts(moment).map(({ type, value }) => [type, Number(value)]));
-  return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute, part.second);
+  return (moment) => {
+    const part = Object.fromEntries(format.formatToParts(moment).map(({ type, value }) => [type, Number(value)]));
+    return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute, part.second);
+  };
 }
 
 /**
@@ -81,5 +88,5 @@ function wallClockMs(timeZone, moment) {
  * @param {string|null} [timeZone] of a real New Year; null for a pretend one, which follows the device
  */
 export function yearToCelebrate(targetMs, timeZone = null) {
-  return new Date(wallClockMs(timeZone ?? undefined, targetMs - 1)).getUTCFullYear() + 1;
+  return new Date(createWallClock(timeZone ?? undefined)(targetMs - 1)).getUTCFullYear() + 1;
 }

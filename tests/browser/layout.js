@@ -58,6 +58,55 @@ export function dialogProblems(page) {
   });
 }
 
+export function hintProblems(page) {
+  return page.evaluate(() => {
+    const problems = [];
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const hint = box('#game-hint');
+    const overlaps = ({ left, right, top, bottom }) =>
+      hint.left < right && left < hint.right && hint.top < bottom && top < hint.bottom;
+    if (hint.width === 0) problems.push('no hint');
+    if (hint.left < 0 || hint.right > innerWidth) problems.push('hint cut off');
+    for (const selector of ['.toolbar', '#clock', '#time-left', '#fireworks-at', '.share']) {
+      if (overlaps(box(selector))) problems.push(`hint covers ${selector}`);
+    }
+    return problems;
+  });
+}
+
+/** Also checks the panel that follows a run, without waiting for it. */
+export function gameProblems(page) {
+  return page.evaluate(() => {
+    const problems = [];
+    const panel = document.getElementById('game-panel');
+    const wasHidden = panel.hidden;
+    panel.hidden = false;
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const [card, status, runner] = [box('#game-panel'), box('.game-status'), box('#game-runner')];
+    if (card.left < 0 || card.right > innerWidth || card.bottom > innerHeight) problems.push('panel cut off');
+    if (panel.scrollWidth > panel.clientWidth) problems.push('panel scrolls sideways');
+    // Browsers do not report a cut-off choice, so measure it. The arrow takes up to 20 pixels.
+    const level = document.getElementById('game-level');
+    const style = getComputedStyle(level);
+    const context = document.createElement('canvas').getContext('2d');
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const room = level.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
+    for (const { text } of level.options) {
+      if (context.measureText(text).width > room) problems.push(`choice cut off: ${text}`);
+    }
+    const again = document.getElementById('game-again');
+    if (again.scrollWidth > again.clientWidth || again.scrollHeight > again.clientHeight)
+      problems.push('button cut off');
+    if (overlap(card, status)) problems.push('panel covers the score');
+    if (overlap(card, box('.toolbar'))) problems.push('panel covers the buttons');
+    if (overlap(card, runner)) problems.push('panel covers the animal');
+    if (runner.left < 0 || runner.bottom > innerHeight) problems.push('animal cut off');
+    panel.hidden = wasHidden;
+    return problems;
+  });
+}
+
 /** For the countdown and the celebration, by the id of their section. */
 export function stageProblems(page, sectionId) {
   return page.evaluate(async (id) => {
