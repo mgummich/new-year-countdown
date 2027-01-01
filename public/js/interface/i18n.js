@@ -29,6 +29,27 @@ const loadedMessages = new Map();
 const RIGHT_TO_LEFT_LANGUAGES = ['ar'];
 export const FALLBACK_LANGUAGE = 'en';
 
+/**
+ * For when not even English could be loaded: the texts that the script writes itself. index.html has all others.
+ * Tests check that they are complete and match languages/en.js.
+ */
+export const builtInTexts = {
+  almostNewYear: "It's almost New Year!",
+  newYearIn: 'New Year in {city}',
+  leftDays: '{days} days {hours} h left',
+  leftHours: '{hours} h {minutes} min left',
+  leftMinutes: '{minutes} min {seconds} s left',
+  leftSeconds: '{seconds} seconds left',
+  fireworksAt: 'Fireworks at {time}',
+  reset: 'Reset',
+  resetConfirm: 'Sure?',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
+  shareLink: 'Share link',
+  linkCopied: 'Link copied',
+  replaceCountdown: 'A countdown is already running on this device. Replace it with the one from the link?',
+};
+
 export const isLoaded = (language) => loadedMessages.has(language);
 
 /** @returns {Promise<boolean>} whether the language can be used now; loading may fail on a bad connection */
@@ -54,10 +75,13 @@ export function textDirection(language) {
   return RIGHT_TO_LEFT_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
 }
 
-/** The language must be loaded. @returns {(key: string, params?: Record<string, string|number>) => string} */
+/**
+ * Uses the built-in texts if the language is not loaded. Cities then go by the names of their time zones.
+ * @returns {(key: string, params?: Record<string, string|number>) => string}
+ */
 export function createTranslator(language) {
-  const messages = loadedMessages.get(language);
-  return (key, params = {}) => messages[key].replace(/\{(\w+)\}/g, (_, name) => String(params[name]));
+  const messages = loadedMessages.get(language) ?? builtInTexts;
+  return (key, params = {}) => (messages[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => String(params[name]));
 }
 
 export function describeTimeLeft(remaining, translate) {

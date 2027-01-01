@@ -1,6 +1,6 @@
 import { Phase } from '../countdown/countdown.js';
 import { formatClock, pretendSecondOfDay, yearToCelebrate } from '../countdown/time.js';
-import { createTranslator, describeTimeLeft, formatTimeOfDay, textDirection } from './i18n.js';
+import { createTranslator, describeTimeLeft, formatTimeOfDay, isLoaded, textDirection } from './i18n.js';
 
 /** Scanners need this many light modules around a QR code. */
 const QUIET_ZONE = 4;
@@ -58,12 +58,16 @@ export class View {
     this.#translate = createTranslator(language);
     document.documentElement.lang = language;
     document.documentElement.dir = textDirection(language);
-    document.title = this.#translate('title');
     byId('language').value = language;
+    if (isLoaded(language)) this.#translatePage(); // Otherwise the English texts of index.html stay.
+    if (this.#remaining !== null) this.#renderTimeLeft();
+  }
+
+  #translatePage() {
+    document.title = this.#translate('title');
     for (const element of document.querySelectorAll('[data-i18n]')) {
       element.textContent = this.#translate(element.dataset.i18n, element.dataset);
     }
-    if (this.#remaining !== null) this.#renderTimeLeft();
   }
 
   /** As the default value it never replaces a time that the visitor has entered. */
@@ -227,7 +231,7 @@ export class View {
     this.#label(this.#resetButton, 'reset');
   }
 
-  /** Rendered without text: setLanguage() fills it in. */
+  /** In English, like index.html: setLanguage() translates it. */
   #renderPresets() {
     byId('rehearsal').dataset.seconds = this.#config.rehearsalSeconds;
     const buttons = this.#config.presetMinutes.map((minutes) => {
@@ -235,6 +239,7 @@ export class View {
       button.type = 'button';
       button.dataset.minutes = minutes;
       button.dataset.i18n = 'presetMinutes';
+      button.textContent = `${minutes} min`;
       return button;
     });
     byId('presets').replaceChildren(...buttons);
@@ -251,11 +256,11 @@ export class View {
     byId('language').replaceChildren(...options);
   }
 
-  /** Rendered without text, like the presets. */
+  /** With the names of the time zones until setLanguage() translates them. */
   #renderCities(timeZones, suggestedTimeZone) {
     const options = timeZones.map((timeZone) => {
       const isSuggested = timeZone === suggestedTimeZone;
-      const option = new Option('', timeZone, isSuggested, isSuggested);
+      const option = new Option(timeZone, timeZone, isSuggested, isSuggested);
       option.dataset.i18n = timeZone;
       return option;
     });

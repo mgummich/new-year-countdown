@@ -55,12 +55,13 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `interface/view.js` | texts, buttons and dialog |
 | `interface/i18n.js` | loads languages and translates |
 | `interface/own-language.js` | finds and loads the visitor's language; starts before `main.js` |
+| `interface/visitor-language.js` | decides which language the page speaks, also when one loads late or not at all |
 | `device/sound.js` | synthesises and plays all sounds in the browser |
 | `device/animal-voices.js` | the voices of the animals, as data |
 | `device/firework-sounds.js` | the sounds of the fireworks, as recipes |
 | `device/browser.js` | storage, screen lock, full screen, sharing, installing and offline registration |
 
-The texts are in `interface/languages/` and the names of the cities in `interface/city-names/`, one file per language each. The page loads the visitor's language first and the one of a city when its countdown starts. It needs the second one only for a greeting at midnight, so a slow connection never delays a countdown.
+The texts are in `interface/languages/` and the names of the cities in `interface/city-names/`, one file per language each. The page loads the visitor's language first and the one of a city when its countdown starts. It needs the second one only for a greeting at midnight, so a slow connection never delays a countdown. If not even English can be loaded, the page keeps the English texts of `index.html`, `i18n.js` has the few that the script writes itself, and the countdown still works. The page tries again to load the visitor's language every 30 seconds, and as soon as the browser reports a connection.
 
 ## Slow connections and devices
 

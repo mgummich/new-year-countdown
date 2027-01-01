@@ -1,7 +1,7 @@
 import { config } from '../../public/js/config.js';
 import { translations } from '../translations.js';
 import { expect, openSite, savedTarget, startCity, test } from './site.js';
-import { offerShareSheet } from './stand-ins.js';
+import { installFakeAudio, offerShareSheet } from './stand-ins.js';
 
 /** Like compose.yaml: the page learns that the session server is there. playwright.config.js starts a real one. */
 const offerLiveSessions = (context) =>
@@ -83,6 +83,27 @@ test('a first tap on reset does not count for the next countdown of the host', a
   await reset.click();
   await expect(reset).toHaveText(translations.en.resetConfirm);
   await expect(clock(guest)).toBeVisible();
+  await device.close();
+});
+
+test('the bells of a guest stop when the host starts the next countdown', async ({ page, browser, baseURL }) => {
+  const { host, guest, device } = await shareWithGuest({ page, browser, baseURL });
+  const { midnight } = await savedTarget(guest);
+  await installFakeAudio(guest);
+  await guest.clock.setFixedTime(new Date());
+  await guest.reload();
+  await expect(clock(guest)).toBeVisible();
+  await guest.mouse.click(10, 300); // Unlocks the sound.
+  await guest.clock.setFixedTime(Date.parse(midnight) + 1000);
+  await expect(guest.locator('#celebration')).toBeVisible();
+  // The first tone is the note of the tap, which fades by itself.
+  const silencedBells = () => guest.evaluate(() => window.fakeAudio.tones.slice(1).map(({ silenced }) => silenced));
+  expect(await silencedBells()).toContain(false);
+
+  await host.locator('#reset').dblclick();
+  await start(host, 60);
+  await expect(clock(guest)).toBeVisible();
+  expect(await silencedBells()).not.toContain(false);
   await device.close();
 });
 

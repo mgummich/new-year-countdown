@@ -18,6 +18,8 @@ export const config = Object.freeze({
   resetConfirmMs: 3000,
   /** How long the share button says that the link was copied. */
   linkCopiedMs: 3000,
+  /** How often the page tries again to load the visitor's language if that failed at the start. */
+  languageRetryMs: 30_000,
   volume: 0.6,
   storageKey: 'silvester-countdown:target',
   languageStorageKey: 'silvester-countdown:language',

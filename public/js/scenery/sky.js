@@ -26,6 +26,8 @@ export class Sky {
   #celebrating = false;
   #snowing = true;
   #previousFrameAt = 0;
+  /** Whether the canvas shows an earlier state although nothing moves. */
+  #isOutdated = true;
   #averageFrame = 0;
   #maxPixelRatio = MAX_PIXEL_RATIO;
 
@@ -53,19 +55,19 @@ export class Sky {
     this.#celebrating = celebrating;
     if (celebrating && !this.#reducedMotion) this.#fireworks.start();
     else this.#fireworks.stop();
-    if (this.#reducedMotion) this.#drawStill();
+    this.#refresh();
   }
 
   /** @param {{paper: string, ink: string, star: string, sparks: string[]}} colors */
   setColors(colors) {
     this.#colors = colors;
     this.#fireworks.setColors(colors);
-    if (this.#reducedMotion) this.#drawStill();
+    this.#refresh();
   }
 
   setSnowing(snowing) {
     this.#snowing = snowing;
-    if (this.#reducedMotion) this.#drawStill();
+    this.#refresh();
   }
 
   /** Sends a rocket straight up from the ground; it bursts at (x, y). */
@@ -95,7 +97,7 @@ export class Sky {
         item.y *= scaleY;
       }
     } else this.#scatter();
-    if (this.#reducedMotion) this.#drawStill();
+    this.#refresh();
   }
 
   #scatter() {
@@ -116,9 +118,13 @@ export class Sky {
     const elapsed = Math.min((time - this.#previousFrameAt) / 1000, MAX_FRAME_S);
     this.#previousFrameAt = time;
     this.#adaptSharpness(elapsed);
-    this.#letItSnow(elapsed);
+    // Asked before the update, so that the frame after the last spark still removes it.
+    const isMoving = this.#snowing || this.#fireworks.isActive;
+    if (this.#snowing) this.#letItSnow(elapsed);
     this.#fireworks.update(elapsed);
-    this.#draw();
+    // Most of the time nothing moves above a city without snow: that saves the battery.
+    if (isMoving || this.#isOutdated) this.#draw();
+    this.#isOutdated = false;
     requestAnimationFrame((next) => this.#frame(next));
   }
 
@@ -163,6 +169,12 @@ export class Sky {
     context.fillStyle = this.#colors.paper;
     context.fill();
     context.stroke();
+  }
+
+  /** Shows a change even if nothing moves: at once with reduced motion, otherwise in the next frame. */
+  #refresh() {
+    if (this.#reducedMotion) this.#drawStill();
+    else this.#isOutdated = true;
   }
 
   #drawStill() {

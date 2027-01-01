@@ -93,6 +93,14 @@ test('invalid requests are refused', async () => {
   assert.equal((await fetch(new URL('/', site))).status, 404);
 });
 
+test('the refusal of a large upload arrives', { timeout: 5000 }, async () => {
+  const host = await createIdentity();
+  // Hanging up early loses the answer only most of the time, hence several attempts.
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    assert.equal((await publish(host, 'x'.repeat(1_000_000))).status, 413);
+  }
+});
+
 test('the site and the server accept the same session ids', { timeout: 5000 }, async () => {
   const { id } = await createIdentity();
   const ids = [id, '-_'.repeat(22).slice(1), '', 'abc', id.slice(1), `${id}a`, `${id.slice(1)}!`, `${id.slice(1)}é`];

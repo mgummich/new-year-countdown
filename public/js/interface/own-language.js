@@ -1,19 +1,18 @@
 import { config } from '../config.js';
 import { createChoiceStore } from '../device/browser.js';
-import { FALLBACK_LANGUAGE, loadLanguage, pickLanguage } from './i18n.js';
+import { pickLanguage } from './i18n.js';
+import { VisitorLanguage } from './visitor-language.js';
 
 export const languageStore = createChoiceStore(config.languageStorageKey);
 
-async function loadOwnLanguage() {
-  const requested = new URLSearchParams(location.search).get('lang');
-  const language = pickLanguage([requested, languageStore.load(), ...navigator.languages]);
-  if (await loadLanguage(language)) return language;
-  await loadLanguage(FALLBACK_LANGUAGE);
-  return FALLBACK_LANGUAGE;
-}
+const requested = new URLSearchParams(location.search).get('lang');
+/** The page always speaks it, whatever city is on display. */
+export const visitorLanguage = new VisitorLanguage(
+  pickLanguage([requested, languageStore.load(), ...navigator.languages]),
+);
 
 /**
- * Resolves to the visitor's language once its texts are there. index.html also runs this module as a script
+ * Resolves once the texts are there, or could not be loaded. index.html also runs this module as a script
  * of its own: main.js runs only after all its imports have arrived, and the texts should not wait for those.
  */
-export const ownLanguageLoaded = loadOwnLanguage();
+export const ownLanguageLoaded = visitorLanguage.start();

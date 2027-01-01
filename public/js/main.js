@@ -15,7 +15,7 @@ import {
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
 import { languages, loadLanguage } from './interface/i18n.js';
-import { languageStore, ownLanguageLoaded } from './interface/own-language.js';
+import { languageStore, ownLanguageLoaded, visitorLanguage } from './interface/own-language.js';
 import { View } from './interface/view.js';
 import { cities, suggestCity } from './scenery/cities.js';
 import { DEFAULT_DESIGN, loadDesign } from './scenery/designs.js';
@@ -35,8 +35,7 @@ const designStore = createChoiceStore(config.designStorageKey);
 const firstDesign = designStore.load() ?? DEFAULT_DESIGN;
 // Only a head start, while the texts are still loading: useDesign() below waits for it.
 loadDesign(firstDesign);
-/** The visitor's language. The page always speaks it, whatever city is on display. */
-let ownLanguage = await ownLanguageLoaded;
+await ownLanguageLoaded;
 
 const sound = new SoundEngine({ volume: config.volume });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,13 +45,13 @@ const sky = new Sky(document.getElementById('sky'), {
 });
 const town = new Town({ reducedMotion });
 const view = new View({
-  language: ownLanguage,
+  language: visitorLanguage.current,
   config,
   languages,
   timeZones: Object.keys(cities),
   suggestedTimeZone: suggestCity({
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    language: ownLanguage,
+    language: visitorLanguage.current,
     now: new Date(),
   }),
   canShare: canShareLinks(),
@@ -70,10 +69,7 @@ let currentPhase = Phase.IDLE;
 let currentTargetMs = null;
 /** The city on display, or null for the village. */
 let currentTimeZone = null;
-/** The latest choice in the language picker; earlier ones may still be loading. */
-let chosenLanguage = null;
-
-/** The latest choice in the design picker, for the same reason. */
+/** The latest choice in the design picker; earlier ones may still be loading. */
 let chosenDesign = null;
 /** Draws places in the current design; useDesign() sets it. Somebody may start before the saved one has loaded. */
 let { draw: drawPlace } = await loadDesign(DEFAULT_DESIGN);
@@ -101,7 +97,7 @@ function showPlace(timeZone) {
   currentTimeZone = timeZone;
   town.showScene(drawPlace(timeZone));
   sky.setSnowing(city?.snows ?? true);
-  view.setLanguage(ownLanguage);
+  view.setLanguage(visitorLanguage.current);
   view.setCity(timeZone);
   greetInLanguageOf(city);
 }
@@ -109,11 +105,11 @@ function showPlace(timeZone) {
 /** At midnight a city greets in its own language too. That language may arrive late or never: nothing waits for it. */
 async function greetInLanguageOf(city) {
   const timeZone = currentTimeZone;
-  const language = city?.language ?? ownLanguage;
+  const language = city?.language ?? visitorLanguage.current;
   view.setSecondGreeting(null);
-  if (language === ownLanguage || !(await loadLanguage(language))) return;
+  if (language === visitorLanguage.current || !(await loadLanguage(language))) return;
   // The place and the visitor's language may have changed in the meantime.
-  if (timeZone === currentTimeZone && language !== ownLanguage) view.setSecondGreeting(language);
+  if (timeZone === currentTimeZone && language !== visitorLanguage.current) view.setSecondGreeting(language);
 }
 
 /** `timeZone` is set for a real New Year and null for a pretend one. */
@@ -121,6 +117,7 @@ function begin(targetMs, timeZone = null) {
   targetStore.save(targetMs, timeZone, session.followedId);
   showPlace(timeZone);
   wakeLock.enable();
+  sound.stopBells(); // A host may start the next countdown while guests still celebrate.
   countdown.start(targetMs);
   announceCountdown(targetMs);
 }
@@ -224,17 +221,18 @@ function mayReplace(saved, linked) {
 }
 
 async function chooseLanguage(language) {
-  chosenLanguage = language;
-  const canSpeak = await loadLanguage(language);
-  if (language !== chosenLanguage) return;
-  if (canSpeak) {
-    ownLanguage = language;
+  if (!(await visitorLanguage.choose(language))) return;
+  if (visitorLanguage.current === language) {
     languageStore.save(language);
     // Otherwise a `?lang=` in the address would win again after a reload.
     changeAddress({ lang: null });
   }
   // Also after a failure, to reset the picker. A countdown may have started in the meantime.
   showPlace(currentTimeZone);
+}
+
+async function retryLanguage() {
+  if (await visitorLanguage.retry()) showPlace(currentTimeZone);
 }
 
 async function useDesign(name) {
@@ -343,5 +341,8 @@ sky.start();
 
 await session.prepare();
 openCountdown();
+addEventListener('online', retryLanguage);
+// A single request can fail without the browser ever going offline. Does nothing once the language is there.
+setInterval(retryLanguage, config.languageRetryMs);
 
 registerServiceWorker('sw.js');

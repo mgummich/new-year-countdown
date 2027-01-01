@@ -1,7 +1,7 @@
 /**
  * The sounds of the fireworks as recipes, without Web Audio. Bursts name the one they make.
  *
- * - `samples()` calculates a recording that is `seconds` long, with values from -1 to 1
+ * - `samples()` calculates the recording, with values from -1 to 1
  * - `loudness`: balances the sounds; high ones carry further than deep ones
  * - `lowPassHz`: muffles the recording; a new value between these two each time
  */
@@ -22,21 +22,18 @@ const CHIME_INTERVAL_S = 0.09;
 
 export const FIREWORK_SOUNDS = {
   bang: {
-    seconds: 0.7,
     loudness: 1,
     lowPassHz: [300, 1000],
     samples: record(0.7, (time) => noise() * fade(time, 0.7, 4)),
   },
   /** Deep, with a long echo. */
   boom: {
-    seconds: 1.8,
     loudness: 1.2,
     lowPassHz: [220, 420],
     samples: record(1.8, (time) => noise() * (0.75 * fade(time, 1.8, 7) + 0.25 * fade(time, 1.8, 2))),
   },
   /** Four rising notes, like a music box. */
   chime: {
-    seconds: 1.3,
     loudness: 0.3,
     samples: record(1.3, (time) =>
       CHIME_NOTES_HZ.reduce((sum, hertz, index) => {
@@ -47,7 +44,6 @@ export const FIREWORK_SOUNDS = {
   },
   /** A whistle that winds upwards. */
   swirl: {
-    seconds: 1,
     loudness: 0.25,
     samples: record(1, (time) => {
       const wobble = 6 * Math.sin(FULL_CIRCLE * 7 * time);
@@ -57,7 +53,6 @@ export const FIREWORK_SOUNDS = {
   },
   /** Many tiny pops. */
   crackle: {
-    seconds: 1.2,
     loudness: 0.4,
     samples: (sampleRate) => {
       const pops = Array.from({ length: 45 }, () => ({
