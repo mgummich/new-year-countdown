@@ -32,6 +32,6 @@ Tap **Reset** twice. The second tap confirms, so children cannot cancel the coun
 
 ## 5. Prepare the device
 
-Open the page once while you are online. After that it also works without internet. The countdown survives a reload, and the screen stays on where the browser allows it.
+Open the page once while you are online. After that it also works without internet. The countdown survives a reload, and so does the celebration for its first 5 minutes. The screen stays on where the browser allows it.
 
 Next: [host it yourself](../guides/hosting.md) or [add your own city](../guides/add-a-language-or-city.md).
