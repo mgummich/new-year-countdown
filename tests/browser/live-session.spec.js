@@ -1,3 +1,5 @@
+import { config } from '../../public/js/config.js';
+import { translations } from '../translations.js';
 import { expect, openSite, savedTarget, startCity, test } from './site.js';
 import { offerShareSheet } from './stand-ins.js';
 
@@ -70,6 +72,20 @@ test('guests cannot change the countdown of the host, only leave', async ({ page
   await device.close();
 });
 
+test('a first tap on reset does not count for the next countdown of the host', async ({ page, browser, baseURL }) => {
+  const { host, guest, device } = await shareWithGuest({ page, browser, baseURL });
+  const reset = guest.locator('#reset');
+  await reset.click();
+  await host.locator('#reset').dblclick();
+  await start(host, 5);
+  await sameCountdown(guest, host);
+
+  await reset.click();
+  await expect(reset).toHaveText(translations.en.resetConfirm);
+  await expect(clock(guest)).toBeVisible();
+  await device.close();
+});
+
 test('a link with the same countdown but another session does not take over the host unasked', async ({
   page,
   browser,
@@ -113,6 +129,19 @@ test('without the session server, the link still leads to the countdown', async 
   await sameCountdown(guest, host);
   await late.close();
   await device.close();
+});
+
+test('a malformed session saved by an earlier version is dropped', async ({ page }) => {
+  await offerLiveSessions(page.context());
+  await openSite(page, 'de');
+  const saved = JSON.stringify({ targetMs: Date.now() + 30 * 60_000, timeZone: null, sessionId: 'nonsense' });
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [config.storageKey, saved]);
+  const requests = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.reload();
+  await expect(clock(page)).toBeVisible();
+  await expect(page).not.toHaveURL(/session/);
+  expect(requests.filter((url) => url.includes('/api/'))).toEqual([]);
 });
 
 test('a copy without a session server never asks for one', async ({ page }) => {

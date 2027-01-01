@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { after, before, test } from 'node:test';
+import { isSessionId } from '../public/js/sharing/countdown-link.js';
 import { createIdentity } from '../public/js/sharing/live-session.js';
 import { createSessionServer, parseCountdown, writeToGuest } from '../server/server.js';
 
@@ -90,6 +91,16 @@ test('invalid requests are refused', async () => {
   assert.equal((await fetch(site + host.id)).status, 405);
   assert.equal((await fetch(`${site}short/events`)).status, 404);
   assert.equal((await fetch(new URL('/', site))).status, 404);
+});
+
+test('the site and the server accept the same session ids', { timeout: 5000 }, async () => {
+  const { id } = await createIdentity();
+  const ids = [id, '-_'.repeat(22).slice(1), '', 'abc', id.slice(1), `${id}a`, `${id.slice(1)}!`, `${id.slice(1)}é`];
+  for (const candidate of ids) {
+    const { response } = await join(encodeURIComponent(candidate));
+    assert.equal(response.status === 200, isSessionId(candidate), candidate);
+  }
+  assert.equal(ids.filter(isSessionId).length, 2);
 });
 
 test('only valid countdowns pass, without anything else', () => {

@@ -25,7 +25,7 @@ test('saves, loads and clears the target', () => {
 
 test('ignores damaged values', () => {
   const storage = createFakeStorage();
-  for (const damaged of ['garbage', '{}', '{"targetMs":"soon"}', 'null', '-5']) {
+  for (const damaged of ['garbage', '{}', '{"targetMs":"soon"}', 'null', '-5', '8640000000000001']) {
     storage.setItem('target', damaged);
     assert.equal(createTargetStore('target', () => storage).load(), null, damaged);
   }

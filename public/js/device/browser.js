@@ -1,34 +1,34 @@
 /** Thin wrappers around optional browser features. Each one fails softly. */
 
+/** Later moments do not fit into a Date. */
+const LATEST_DATE_MS = 8.64e15;
+
 /** Remembers the target so that an accidental reload does not end the party. */
 export function createTargetStore(key, getStorage = () => globalThis.localStorage) {
-  // Even reading `localStorage` can throw (blocked cookies), hence the getter and the try blocks.
+  const store = createChoiceStore(key, getStorage);
   return {
     /** @returns {{targetMs: number, timeZone: string|null, sessionId: string|null}|null} */
     load() {
       try {
-        const saved = JSON.parse(getStorage().getItem(key));
+        const saved = JSON.parse(store.load());
         // Earlier versions saved the plain number.
         const { targetMs, timeZone = null, sessionId = null } = typeof saved === 'number' ? { targetMs: saved } : saved;
-        return Number.isFinite(targetMs) && targetMs > 0 ? { targetMs, timeZone, sessionId } : null;
+        const isTarget = Number.isFinite(targetMs) && targetMs > 0 && targetMs <= LATEST_DATE_MS;
+        return isTarget ? { targetMs, timeZone, sessionId } : null;
       } catch {
         return null;
       }
     },
     /** `sessionId` names the live session that the countdown follows. */
     save(targetMs, timeZone = null, sessionId = null) {
-      try {
-        if (targetMs === null) getStorage().removeItem(key);
-        else getStorage().setItem(key, JSON.stringify({ targetMs, timeZone, sessionId }));
-      } catch {
-        // Without storage the countdown still works; it just cannot survive a reload.
-      }
+      store.save(targetMs === null ? null : JSON.stringify({ targetMs, timeZone, sessionId }));
     },
   };
 }
 
 /** Remembers one text, such as the chosen language or design. */
 export function createChoiceStore(key, getStorage = () => globalThis.localStorage) {
+  // Even reading `localStorage` can throw (blocked cookies), hence the getter and the try blocks.
   return {
     /** @returns {string|null} */
     load() {
@@ -44,7 +44,7 @@ export function createChoiceStore(key, getStorage = () => globalThis.localStorag
         if (choice === null) getStorage().removeItem(key);
         else getStorage().setItem(key, choice);
       } catch {
-        // Without storage the choice lasts until the next reload.
+        // Without storage everything still works; it just cannot survive a reload.
       }
     },
   };

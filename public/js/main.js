@@ -20,7 +20,7 @@ import { cities, suggestCity } from './scenery/cities.js';
 import { DEFAULT_DESIGN, loadDesign } from './scenery/designs.js';
 import { Sky } from './scenery/sky.js';
 import { Town } from './scenery/town.js';
-import { countdownParameters, readCountdownLink, withParameters } from './sharing/countdown-link.js';
+import { countdownParameters, isSessionId, readCountdownLink, withParameters } from './sharing/countdown-link.js';
 import { LiveSession } from './sharing/live-session.js';
 import { createQrCode } from './sharing/qr-code.js';
 
@@ -185,8 +185,13 @@ function followHost({ targetMs, timeZone }) {
 function loadSavedCountdown() {
   const saved = targetStore.load();
   if (saved === null || saved.targetMs <= earliestTargetMs()) return null;
-  // The city may be gone from the list since it was saved.
-  return { ...saved, timeZone: isCity(saved.timeZone) ? saved.timeZone : null };
+  return {
+    ...saved,
+    // The city may be gone from the list since it was saved.
+    timeZone: isCity(saved.timeZone) ? saved.timeZone : null,
+    // Earlier versions also saved malformed ones from links.
+    sessionId: isSessionId(saved.sessionId) ? saved.sessionId : null,
+  };
 }
 
 /** Opens a link or resumes the countdown of this device. A link replaces another countdown only after a question. */

@@ -1,6 +1,9 @@
 /** Countdowns as parameters of an address. No DOM, so everything is unit-testable. */
 import { nextNewYear } from '../countdown/time.js';
 
+/** A SHA-256 hash in base64url. The server accepts nothing else; tests check that both agree. */
+export const isSessionId = (id) => /^[\w-]{43}$/.test(id);
+
 /** @param {Record<string, string|null>} parameters null removes one */
 export function withParameters(address, parameters) {
   const url = new URL(address);
@@ -33,7 +36,8 @@ export function countdownParameters({ targetMs, timeZone, sessionId }) {
  */
 export function readCountdownLink(address, { isCity, earliestMs, canFollow }) {
   const { searchParams } = new URL(address);
-  const sessionId = canFollow ? searchParams.get('session') : null;
+  const session = searchParams.get('session');
+  const sessionId = canFollow && isSessionId(session) ? session : null;
   const city = searchParams.get('city');
   const timeZone = city !== null && isCity(city) ? city : null;
   let targetMs = Date.parse(searchParams.get('at'));

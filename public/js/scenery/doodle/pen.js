@@ -90,8 +90,8 @@ export const paint = (color, path) => `<path d="${wobble(path)}" fill="${color}"
 /** A colour without an outline, for shade and patterns. */
 export const tint = (color, path) => `<path d="${wobble(path)}" fill="${color}" stroke="none"/>`;
 /** Lines only. */
-export const pen = (path, width = 2.2, color = 'currentColor') =>
-  `<path d="${wobble(path)}" fill="none" stroke="${color === 'currentColor' ? 'var(--ink)' : color}" stroke-width="${width}"/>`;
+export const pen = (path, width = 2.2, color = 'var(--ink)') =>
+  `<path d="${wobble(path)}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
 
 /** The outline's width, as in style.css. */
 const OUTLINE = 3.6;
@@ -120,7 +120,7 @@ const LETTERS = {
   X: 'M0 0L10 14M10 0L0 14',
   Y: 'M0 0L5 7L10 0M5 7V14',
 };
-export const lettering = (word, x, y, scale, width = 2.4, color = undefined) =>
+export const lettering = (word, x, y, scale, width = 2.4, color) =>
   [...word]
     .map((letter, index) => place(x + index * 14 * scale, y, pen(LETTERS[letter], width, color), scale))
     .join('');

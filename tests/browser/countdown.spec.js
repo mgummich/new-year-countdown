@@ -78,8 +78,9 @@ test.describe('a visitor in Berlin celebrates New York', () => {
   test.use({ timezoneId: 'Europe/Berlin' });
 
   test('the year is the one that begins there, and the greeting comes in both languages', async ({ page }) => {
-    await page.clock.install({ time: new Date('2027-01-01T04:59:58Z') }); // Already 2027 in Berlin.
+    await page.clock.install({ time: new Date('2027-01-01T04:00:00Z') }); // Already 2027 in Berlin.
     await openSite(page, 'de');
+    await page.clock.pauseAt(new Date('2027-01-01T04:59:58Z')); // A slow start must not miss midnight.
     await startCity(page, 'America/New_York');
     await page.clock.runFor(3000);
     await expect(page.locator('#year')).toHaveText('2027');
