@@ -32,7 +32,7 @@ Tap **Reset** twice. The second tap confirms, so children cannot cancel the coun
 
 While you wait, tap around: the sky plays notes, higher ones further up, the moon giggles and the tower clock strikes. In the colourful doodle, animals and the snowman hop, and many animals have a voice of their own. Only the last ten seconds are for counting.
 
-To run through the town with an animal, tap five times quickly, or press the space bar, Enter or an arrow key five times. After the third time, the page says how many are missing. In the game, one tap or key press jumps over the gifts and snowballs. After a run you can pick the animal of another country, or the easy level for small children. **Stop** brings back the other buttons; in the last ten seconds the game stops by itself.
+To run through the town with an animal, tap five times quickly, or press the space bar, Enter or an arrow key five times. After the third time, the page says how many are missing. In the game, one tap or key press jumps over the gifts and snowballs. After a run you can pick the animal of another country, or the easy level for small children; the page remembers your choice. **Stop** brings back the other buttons; in the last ten seconds the game stops by itself.
 
 To celebrate with family elsewhere, tap **Share link** at the bottom of the page. The link opens the same countdown, in the language of each guest. Where the device has no share menu, the button copies the link. Somebody in the same room can scan the **QR code** instead.
 

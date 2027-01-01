@@ -60,7 +60,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 **ASK FIRST**
 
 - Before adding a dependency, or a build step for `public/`.
-- Before changing `storageKey`, `languageStorageKey`, `designStorageKey` or `sessionStorageKey`, cache names, ports or the `docker compose` usage.
+- Before changing `storageKey`, `languageStorageKey`, `designStorageKey`, `sessionStorageKey`, `gameAnimalStorageKey` or `gameLevelStorageKey`, cache names, ports or the `docker compose` usage.
 
 **NEVER**
 

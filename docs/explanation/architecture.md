@@ -53,7 +53,8 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `scenery/fireworks/fireworks.js` | rockets and sparks: when they fly and how they are drawn |
 | `scenery/fireworks/bursts.js` | the kinds of fireworks, as data |
 | `scenery/fireworks/shows.js` | the shows that take turns, as data |
-| `game/game.js` | the game in front of the town: controls, animal picker and drawing; loads when somebody plays |
+| `game/game.js` | the course of a game: controls, frames, score and the panel after a run |
+| `game/game-scene.js` | draws a run: the animal, the obstacles and the scrolling town |
 | `game/keys.js` | which keys start the game and jump |
 | `game/start-signal.js` | counts the taps and key presses that start the game; no DOM |
 | `game/run.js` | rules of the game: speed, jumps, obstacles and score; no DOM |
@@ -118,7 +119,7 @@ The list `toys` in `main.js` says what a tap does while the clock runs: on the m
 
 ### The game
 
-Five taps in quick succession start a jump-and-run game through the town on display, and so do five presses of the space bar, Enter or an arrow key. From the third on, a hint says how many are missing. `gameStart` in `config.js` has the numbers. The code of the game starts to load with the hint, so that it is ready for the fifth tap. The animal comes from the country of the city or, for a pretend New Year, from the city suggested to the visitor; after a run, children can pick any other, and an easy level. The best score of each level lasts until the page is closed.
+Five taps in quick succession start a jump-and-run game through the town on display, and so do five presses of the space bar, Enter or an arrow key. From the third on, a hint says how many are missing. `gameStart` in `config.js` has the numbers. The code of the game starts to load with the hint, so that it is ready for the fifth tap. The animal comes from the country of the city or, for a pretend New Year, from the city suggested to the visitor; after a run, children can pick any other, and an easy level; the page remembers both. The best score of each level lasts until the page is closed.
 
 - **Rules apart from drawing:** `Run` in `run.js` moves the animal in seconds and units of the SVG, so a run does not depend on the frame rate or the size of the screen. Tests play it without a browser. `gameLevels` in `config.js` says how hard each level is: speed, jumps and gaps.
 - **The town repeats:** `town.js` lines up copies of the scene. Each design names a `lap`, a stretch whose two ends look the same, so that no seam shows.

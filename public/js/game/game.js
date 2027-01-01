@@ -1,15 +1,8 @@
+import { GameScene } from './game-scene.js';
 import { isPlayKey } from './keys.js';
-import { obstacles } from './obstacles.js';
 import { Run } from './run.js';
 import { runners } from './runners.js';
 
-/** In units of the page's SVG: where the animals run, and the box that each of them fills. */
-const PATH_Y = 575;
-const MAX_RUNNER_WIDTH = 110;
-const MAX_RUNNER_HEIGHT = 84;
-/** From the left edge of the screen to the animal: a part of the view, but not too far in on wide screens. */
-const RUNNER_POSITION = 0.2;
-const MAX_RUNNER_OFFSET = 260;
 /** After a pause, such as in a hidden tab, the run goes on where it was. */
 const MAX_FRAME_S = 0.05;
 /** Children still tap when they have just crashed: the button to play again must not appear under the finger. */
@@ -18,13 +11,12 @@ const CRASH_PAUSE_MS = 700;
 const byId = (id) => document.getElementById(id);
 
 /**
- * The jump-and-run game in front of the town. Owns its part of the DOM and the controls while it is open;
+ * The jump-and-run game in front of the town. Owns the controls and the panel while it is open, GameScene draws;
  * `data-game` on the root element lets style.css hide everything that would be in the way.
  */
 export class Game {
   #levels;
-  #town;
-  #reducedMotion;
+  #scene;
   #onJump;
   #onCrash;
   #run = null;
@@ -35,33 +27,34 @@ export class Game {
   #previousTime = null;
   /** The best score of each level, by its name. */
   #best = new Map();
-  #country = null;
-  #wasChosen = false;
-  /** The visible part of the SVG: its left edge and width. */
-  #view = { left: 0, width: 800 };
-  #runnerX = 0;
-  /** The elements of the obstacles on display. */
-  #obstacleElements = new Map();
+  /** Whose animal the visitor has chosen, or null. */
+  #chosenCountry = null;
 
   /**
    * @param {object} options
    * @param {typeof import('../config.js').config.gameLevels} options.levels
+   * @param {ReturnType<typeof import('../device/browser.js').createChoiceStore>} options.animalStore keeps the chosen country
+   * @param {ReturnType<typeof import('../device/browser.js').createChoiceStore>} options.levelStore keeps the chosen level
    * @param {import('../scenery/town.js').Town} options.town scrolls by while the animal runs
    * @param {boolean} options.reducedMotion keeps the town still; only the obstacles move
    * @param {(voice: string) => void} options.onJump receives the animal's voice from device/animal-voices.js
    * @param {() => void} options.onCrash
    */
-  constructor({ levels, town, reducedMotion, onJump, onCrash }) {
+  constructor({ levels, animalStore, levelStore, town, reducedMotion, onJump, onCrash }) {
     this.#levels = levels;
-    this.#town = town;
-    this.#reducedMotion = reducedMotion;
+    this.#scene = new GameScene({ town, reducedMotion });
     this.#onJump = onJump;
     this.#onCrash = onCrash;
+    this.#restoreChoices(animalStore.load(), levelStore.load());
     byId('game-animal').addEventListener('change', (event) => {
-      this.#wasChosen = true;
-      this.#showRunner(event.target.value);
+      this.#chosenCountry = event.target.value;
+      animalStore.save(this.#chosenCountry);
+      this.#showRunner(this.#chosenCountry);
     });
-    byId('game-level').addEventListener('change', () => this.#renderScore());
+    byId('game-level').addEventListener('change', () => {
+      levelStore.save(this.#level);
+      this.#renderScore();
+    });
     byId('game-again').addEventListener('click', () => this.#start());
     byId('stop-game').addEventListener('click', () => this.close());
   }
@@ -86,12 +79,12 @@ export class Game {
     const { signal } = this.#session;
     document.addEventListener('pointerdown', (event) => this.#handleTap(event), { signal });
     document.addEventListener('keydown', (event) => this.#handleKey(event), { signal });
-    addEventListener('resize', () => this.#measure(), { signal });
+    addEventListener('resize', () => this.#fitToWindow(), { signal });
 
     document.documentElement.dataset.game = 'open'; // First, because hidden drawings have no size.
     byId('stop-game').hidden = false;
     this.#listCountries();
-    this.#showRunner(this.#wasChosen ? this.#country : country);
+    this.#showRunner(this.#chosenCountry ?? country);
     this.#start();
   }
 
@@ -104,24 +97,27 @@ export class Game {
     delete document.documentElement.dataset.game;
     byId('game-panel').hidden = true;
     byId('stop-game').hidden = true;
-    this.#town.stopScrolling();
+    this.#scene.leave();
+  }
+
+  /** Ignores what this version does not know, such as a level that no longer exists. */
+  #restoreChoices(country, level) {
+    if (Object.hasOwn(runners, country)) this.#chosenCountry = country;
+    if (Object.hasOwn(this.#levels, level)) byId('game-level').value = level;
   }
 
   #start() {
     byId('game-panel').hidden = true;
-    byId('game-obstacles').replaceChildren();
-    this.#obstacleElements.clear();
     this.#run = new Run(this.#levels[this.#level]);
     this.#previousTime = null;
-    this.#measure();
+    this.#fitToWindow();
     this.#frame = requestAnimationFrame((time) => this.#nextFrame(time));
   }
 
   #nextFrame(time) {
     const seconds = Math.min((time - (this.#previousTime ?? time)) / 1000, MAX_FRAME_S);
     this.#previousTime = time;
-    const behind = this.#runnerX - this.#view.left;
-    this.#run.advance(seconds, { behind, ahead: this.#view.width - behind });
+    this.#run.advance(seconds, this.#scene.sight);
     this.#render();
     if (this.#run.isOver) this.#end();
     else this.#frame = requestAnimationFrame((next) => this.#nextFrame(next));
@@ -151,50 +147,18 @@ export class Game {
 
   #jump() {
     if (this.#run.isOver) return;
-    if (this.#run.isOnGround) this.#onJump(byId('game-runner').querySelector('[data-toy]').dataset.toy);
+    if (this.#run.isOnGround) this.#onJump(this.#scene.voice);
     this.#run.jump();
   }
 
-  /** The town is scaled by height, so narrow screens show less of it. */
-  #measure() {
-    const { width, height } = byId('town').viewBox.baseVal;
-    const visibleWidth = (innerWidth / byId('town').clientHeight) * height;
-    this.#view = { left: (width - visibleWidth) / 2, width: visibleWidth };
-    this.#runnerX = this.#view.left + Math.min(visibleWidth * RUNNER_POSITION, MAX_RUNNER_OFFSET);
-    if (!this.#reducedMotion) this.#town.startScrolling(this.#view);
+  #fitToWindow() {
+    this.#scene.fitToWindow();
     this.#render();
   }
 
   #render() {
-    const { distance, height, isOnGround, isOver } = this.#run;
-    const isTrotting = isOnGround && !isOver && !this.#reducedMotion;
-    const bounce = isTrotting ? Math.abs(Math.sin(distance / 22)) * 5 : 0;
-    const tilt = isTrotting ? Math.sin(distance / 22) * 3 : 0;
-    const y = PATH_Y - height - bounce;
-    byId('game-runner').setAttribute('transform', `translate(${this.#runnerX} ${y}) rotate(${tilt})`);
-    if (!this.#reducedMotion) this.#town.scrollTo(distance);
-    this.#renderObstacles();
+    this.#scene.render(this.#run);
     this.#renderScore();
-  }
-
-  #renderObstacles() {
-    const { distance } = this.#run;
-    const layer = byId('game-obstacles');
-    layer.setAttribute('transform', `translate(${this.#runnerX - distance} ${PATH_Y})`);
-    const current = new Set(this.#run.obstacles);
-    for (const [obstacle, element] of this.#obstacleElements) {
-      if (current.has(obstacle)) continue;
-      element.remove();
-      this.#obstacleElements.delete(obstacle);
-    }
-    for (const obstacle of current) {
-      if (this.#obstacleElements.has(obstacle)) continue;
-      const element = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      element.setAttribute('transform', `translate(${obstacle.at})`);
-      element.innerHTML = obstacles[obstacle.kind]; // Safe: the markup is built from constants only.
-      layer.append(element);
-      this.#obstacleElements.set(obstacle, element);
-    }
   }
 
   #renderScore() {
@@ -202,15 +166,9 @@ export class Game {
     byId('game-best').textContent = this.#bestScore;
   }
 
-  /** Scales every animal to the same size, with its feet on the path. */
   #showRunner(country) {
-    this.#country = country;
     byId('game-animal').value = country;
-    const drawing = byId('game-drawing');
-    drawing.innerHTML = runners[country]; // Safe: the markup is built from constants only.
-    const { x, y, width, height } = drawing.getBBox();
-    const scale = Math.min(MAX_RUNNER_WIDTH / width, MAX_RUNNER_HEIGHT / height);
-    drawing.setAttribute('transform', `scale(${scale}) translate(${-x - width / 2} ${-y - height})`);
+    this.#scene.showRunner(country);
   }
 
   /** In the language of the page. Browsers know the names of all countries. */

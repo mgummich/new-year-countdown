@@ -59,4 +59,6 @@ export const config = Object.freeze({
   languageStorageKey: 'silvester-countdown:language',
   designStorageKey: 'silvester-countdown:design',
   sessionStorageKey: 'silvester-countdown:session',
+  gameAnimalStorageKey: 'silvester-countdown:game-animal',
+  gameLevelStorageKey: 'silvester-countdown:game-level',
 });

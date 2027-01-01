@@ -327,6 +327,8 @@ async function playGame() {
     const { Game } = await loadGameCode();
     game ??= new Game({
       levels: config.gameLevels,
+      animalStore: createChoiceStore(config.gameAnimalStorageKey),
+      levelStore: createChoiceStore(config.gameLevelStorageKey),
       town,
       reducedMotion,
       onJump: (voice) => sound.playVoice(voice),

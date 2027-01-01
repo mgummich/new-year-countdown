@@ -188,6 +188,32 @@ test.describe('the game', () => {
     await expect(best).toHaveText(normalBest);
   });
 
+  test('the chosen animal and level survive a reload', async ({ page }) => {
+    await startCity(page, 'Pacific/Auckland');
+    await startGame(page);
+    await page.clock.runFor(UNTIL_PANEL_MS);
+    await page.locator('#game-animal').selectOption('FR');
+    await page.locator('#game-level').selectOption('easy');
+
+    await page.reload();
+    await startGame(page);
+    await expect(page.locator('#game-animal')).toHaveValue('FR');
+    await expect(page.locator('#game-level')).toHaveValue('easy');
+  });
+
+  test('unknown saved choices are ignored', async ({ page }) => {
+    await page.evaluate(
+      (keys) => {
+        for (const key of keys) localStorage.setItem(key, 'toString');
+      },
+      [config.gameAnimalStorageKey, config.gameLevelStorageKey],
+    );
+    await startCity(page, 'Pacific/Auckland');
+    await startGame(page);
+    await expect(page.locator('#game-animal')).toHaveValue('NZ');
+    await expect(page.locator('#game-level')).toHaveValue('normal');
+  });
+
   test('the final seconds end the game', async ({ page }) => {
     await page.locator('#rehearsal').click();
     await startGame(page);
