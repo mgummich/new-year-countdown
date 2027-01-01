@@ -21,6 +21,7 @@ export default {
   realNewYearIn: 'Real New Year in',
   newYearIn: 'New Year in {city}',
   rehearsal: 'Rehearsal ({seconds} seconds)',
+  install: 'Install as app',
   setupHint: 'To come back here, tap Reset twice.',
   aboutTitle: 'What is this?',
   aboutPretend:

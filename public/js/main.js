@@ -8,6 +8,7 @@ import {
   createTargetStore,
   registerServiceWorker,
   setUpFullscreenButton,
+  setUpInstallButton,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
 import { FALLBACK_LANGUAGE, isLoaded, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
@@ -20,6 +21,9 @@ import { Town } from './scenery/town.js';
 /** What the tower clock shows behind the setup dialog: five to twelve. */
 const IDLE_REMAINING_SECONDS = 300;
 
+// Before anything is awaited: the browser makes its offer only once.
+setUpInstallButton(document.getElementById('install'));
+
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const languageStore = createChoiceStore(config.languageStorageKey);
 const designStore = createChoiceStore(config.designStorageKey);
@@ -31,11 +35,12 @@ if (!(await loadLanguage(ownLanguage))) {
 }
 
 const sound = new SoundEngine({ volume: config.volume });
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sky = new Sky(document.getElementById('sky'), {
-  reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  reducedMotion,
   onSound: (name, position) => sound.playFirework(name, position),
 });
-const town = new Town();
+const town = new Town({ reducedMotion });
 const view = new View({
   language: ownLanguage,
   config,
@@ -154,6 +159,20 @@ async function chooseDesign(name) {
   town.showScene(drawPlace(currentTimeZone));
 }
 
+/** Something to do while waiting: the moon giggles, the tower clock strikes and the sky plays notes. */
+function play({ target, clientX, clientY }) {
+  if (target.closest('.moon')) {
+    town.winkMoon();
+    sound.giggle();
+  } else if (target.closest('#tower-clock')) {
+    town.wobbleClock();
+    sound.ringBells(1);
+  } else {
+    sky.scatterStars(clientX, clientY);
+    sound.playNote(1 - clientY / innerHeight);
+  }
+}
+
 view.bind({
   onChooseLanguage: chooseLanguage,
   onChooseDesign: chooseDesign,
@@ -180,8 +199,10 @@ view.bind({
 document.addEventListener('pointerup', (event) => {
   if (currentPhase === Phase.IDLE) return;
   sound.unlock(); // Needed after a reload, when no start button was pressed.
-  const isButton = event.target instanceof Element && event.target.closest('button');
-  if (currentPhase === Phase.CELEBRATING && !isButton) {
+  if (!(event.target instanceof Element) || event.target.closest('button')) return;
+  // Not in the final seconds: they belong to counting down together.
+  if (currentPhase === Phase.COUNTING) play(event);
+  if (currentPhase === Phase.CELEBRATING) {
     sky.launchRocket(event.clientX, Math.min(event.clientY, innerHeight * 0.7));
   }
 });

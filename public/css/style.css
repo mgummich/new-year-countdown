@@ -63,6 +63,7 @@ body {
   font: 600 17px / 1.5 var(--font-body);
   -webkit-user-select: none;
   user-select: none;
+  touch-action: manipulation; /* Children tap fast: no zoom on a double tap. */
 }
 
 h1,
@@ -146,6 +147,15 @@ button {
   background: var(--paper);
   box-shadow: inset -12px -6px 0 var(--ink);
 }
+.moon svg {
+  display: block;
+}
+/* Wobble and wink around their own middle, not around the corner of the drawing. */
+#tower-clock,
+#moon-wink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
 
 /* --- Toolbar --- */
 /* Stays usable while the setup dialog covers the screen. */
@@ -172,6 +182,7 @@ button {
   inset: 88px 16px auto;
   text-align: center;
   text-shadow: var(--halo);
+  pointer-events: none; /* Taps reach the moon, which it covers on low screens. */
 }
 .stage h1 {
   text-transform: uppercase;
@@ -222,9 +233,6 @@ button {
   100% {
     transform: scale(1);
   }
-}
-.celebration {
-  pointer-events: none;
 }
 .celebration h1 {
   font-size: clamp(27px, 8.5vw, 88px);

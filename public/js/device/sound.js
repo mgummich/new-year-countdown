@@ -6,12 +6,16 @@ const BELL_INTERVAL_S = 1.6;
 const BELL_DECAY_S = 2.6;
 /** Slightly inharmonic partials make a sine stack sound like a bell. */
 const BELL_PARTIALS_HZ = [196, 392, 470, 588];
+/** Pentatonic: any two notes sound good together, whatever children tap. */
+const TAP_NOTES_HZ = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
+const GIGGLE_HZ = [784, 988, 831, 1047, 880, 1175];
+const GIGGLE_INTERVAL_S = 0.09;
 
 /** All sounds are synthesised with Web Audio, so there are no audio files to ship or license. */
 export class SoundEngine {
   #context = null;
   #output = null;
-  #ringing = [];
+  #ringing = new Set();
   /** Recordings of the fireworks, made when first needed. */
   #recordings = new Map();
   #volume;
@@ -50,14 +54,30 @@ export class SoundEngine {
     for (let stroke = 0; stroke < strokes; stroke++) {
       const startAt = this.#context.currentTime + stroke * BELL_INTERVAL_S;
       BELL_PARTIALS_HZ.forEach((frequency, index) => {
-        this.#ringing.push(this.#playTone(frequency, startAt, BELL_DECAY_S, 0.28 / (index + 1)));
+        const oscillator = this.#playTone(frequency, startAt, BELL_DECAY_S, 0.28 / (index + 1));
+        this.#ringing.add(oscillator);
+        oscillator.onended = () => this.#ringing.delete(oscillator);
       });
     }
   }
 
   stopBells() {
     for (const oscillator of this.#ringing) oscillator.stop();
-    this.#ringing = [];
+    this.#ringing.clear();
+  }
+
+  /** @param {number} height from 0 at the bottom of the page to 1 at the top; higher sounds higher */
+  playNote(height) {
+    if (!this.#isRunning()) return;
+    const index = Math.min(Math.max(Math.floor(height * TAP_NOTES_HZ.length), 0), TAP_NOTES_HZ.length - 1);
+    this.#playTone(TAP_NOTES_HZ[index], this.#context.currentTime, 0.7, 0.25);
+  }
+
+  giggle() {
+    if (!this.#isRunning()) return;
+    GIGGLE_HZ.forEach((frequency, index) => {
+      this.#playTone(frequency, this.#context.currentTime + index * GIGGLE_INTERVAL_S, 0.12, 0.2);
+    });
   }
 
   /**

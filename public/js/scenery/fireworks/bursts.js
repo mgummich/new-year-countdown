@@ -213,6 +213,17 @@ export const BURSTS = {
   },
 };
 
+/** Little stars for a tap during the countdown. Not in BURSTS, because no show uses them. */
+export const TAP_STARS = {
+  life: 1.1,
+  drag: 3,
+  gravity: 0.5,
+  width: 9,
+  trail: 0,
+  size: 0.45,
+  sparks: (random) => [...circle(8, 1, 0, random()), ...circle(5, 0.5, 1, random())],
+};
+
 /** What sparks split into; their radii are smaller than those of a burst. */
 export const FRAGMENTS = {
   cross: {

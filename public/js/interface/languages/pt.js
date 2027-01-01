@@ -20,6 +20,7 @@ export default {
   realNewYearIn: 'Ano-Novo de verdade em',
   newYearIn: 'Ano-Novo em {city}',
   rehearsal: 'Ensaio ({seconds} segundos)',
+  install: 'Instalar como aplicativo',
   setupHint: 'Para voltar aqui, toque duas vezes em Voltar.',
   aboutTitle: 'O que é isto?',
   aboutPretend:

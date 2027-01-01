@@ -20,6 +20,7 @@ export default {
   realNewYearIn: '本当の新年：',
   newYearIn: '{city}の新年',
   rehearsal: 'リハーサル（{seconds}秒）',
+  install: 'アプリとしてインストール',
   setupHint: 'この画面に戻るには、リセットを2回タップします。',
   aboutTitle: 'これは何？',
   aboutPretend: '時間を選ぶと、塔の時計が真夜中に向かって進みます。夜7時でも、花火と鐘で年越しができます。',
