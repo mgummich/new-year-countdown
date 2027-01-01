@@ -2,6 +2,7 @@ import { translations } from '../translations.js';
 import { expect, NOW, openSite, startCity, test } from './site.js';
 
 const html = (page) => page.locator('html');
+const secondGreeting = (page) => page.locator('#second-greeting');
 const languageFile = (language) => `**/languages/${language}.js`;
 const makeUnavailable = (page, language) => page.route(languageFile(language), (route) => route.abort());
 
@@ -52,14 +53,14 @@ test('a slow language does not hold up the countdown of a city', async ({ page }
   const deliver = await holdBack(page, 'ja');
   await startCity(page, 'Asia/Tokyo');
   await expect(page.locator('#clock')).toBeVisible();
-  await expect(html(page)).toHaveAttribute('lang', 'de');
+  await expect(secondGreeting(page)).toHaveText('');
 
   await deliver();
-  await expect(html(page)).toHaveAttribute('lang', 'ja');
-  await expect(page.locator('#time-left')).toHaveText(/\d+日/);
+  await expect(secondGreeting(page)).toHaveText(translations.ja.happyNewYear);
+  await expect(html(page)).toHaveAttribute('lang', 'de');
 });
 
-test('a language that arrives after a reset is not shown', async ({ page }) => {
+test('a greeting that arrives after a reset is not shown', async ({ page }) => {
   await openSite(page, 'de');
   const deliver = await holdBack(page, 'ja');
   await startCity(page, 'Asia/Tokyo');
@@ -67,7 +68,7 @@ test('a language that arrives after a reset is not shown', async ({ page }) => {
   await expect(page.locator('#setup')).toBeVisible();
 
   await deliver();
-  await expect(html(page)).toHaveAttribute('lang', 'de');
+  await expect(secondGreeting(page)).toHaveText('');
 });
 
 test('of two quick choices the last one wins', async ({ page }) => {
@@ -96,7 +97,7 @@ test.describe('a language that cannot be loaded', () => {
     await expect(page.locator('#language')).toHaveValue('de');
   });
 
-  test('leaves the countdown of a city in the own language', async ({ page }) => {
+  test('leaves out the greeting of a city', async ({ page }) => {
     await openSite(page, 'de');
     await makeUnavailable(page, 'ja');
     const failure = page.waitForEvent('requestfailed');
@@ -104,5 +105,6 @@ test.describe('a language that cannot be loaded', () => {
     await failure;
     await expect(page.locator('#clock')).toBeVisible();
     await expect(html(page)).toHaveAttribute('lang', 'de');
+    await expect(secondGreeting(page)).toHaveText('');
   });
 });

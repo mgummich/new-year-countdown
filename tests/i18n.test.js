@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   createTranslator,
   describeTimeLeft,
+  formatTimeOfDay,
   isLoaded,
   languages,
   loadLanguage,
@@ -12,8 +13,10 @@ import {
 import { translations } from './translations.js';
 
 test('the list of languages matches the files', async () => {
-  const files = await readdir(new URL('../public/js/interface/languages/', import.meta.url));
-  assert.deepEqual(languages.toSorted(), files.map((file) => file.replace('.js', '')).sort());
+  for (const directory of ['languages', 'city-names']) {
+    const files = await readdir(new URL(`../public/js/interface/${directory}/`, import.meta.url));
+    assert.deepEqual(languages.toSorted(), files.map((file) => file.replace('.js', '')).sort(), directory);
+  }
 });
 
 test('a language can be used once it is loaded', async () => {
@@ -21,6 +24,7 @@ test('a language can be used once it is loaded', async () => {
   assert.equal(await loadLanguage('fr'), true);
   assert.equal(isLoaded('fr'), true);
   assert.equal(createTranslator('fr')('happyNewYear'), translations.fr.happyNewYear);
+  assert.equal(createTranslator('fr')('Europe/London'), 'Londres');
 });
 
 test('a language that cannot be loaded does not break the page', async (t) => {
@@ -62,6 +66,13 @@ test('describeTimeLeft picks fitting units', async () => {
   assert.equal(describeTimeLeft(3600, translate), 'Noch 1 Std 0 Min');
   assert.equal(describeTimeLeft(61, translate), 'Noch 1 Min 1 Sek');
   assert.equal(describeTimeLeft(42, translate), 'Noch 42 Sekunden');
+});
+
+test('formatTimeOfDay follows the language, with Western digits everywhere', () => {
+  const evening = new Date(2026, 11, 31, 19, 5);
+  assert.equal(formatTimeOfDay(evening, 'de'), '19:05');
+  assert.match(formatTimeOfDay(evening, 'en'), /^7:05\sPM$/);
+  for (const language of languages) assert.match(formatTimeOfDay(evening, language), /(7|19)[:.]05/, language);
 });
 
 test('the page itself holds the English texts, for search engines and before the script runs', async () => {

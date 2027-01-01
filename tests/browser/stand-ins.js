@@ -93,3 +93,26 @@ export const installFakeScreen = (page, { refuses = false } = {}) =>
     };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   }, refuses);
+
+/** A browser without a share sheet. `copiedText()` returns what was copied. */
+export async function offerOnlyCopying(page) {
+  await page.addInitScript(() => {
+    const clipboard = { writeText: async (text) => (window.copiedText = text) };
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+  });
+  return { copiedText: () => page.evaluate(() => window.copiedText) };
+}
+
+/** A share sheet that the visitor uses or, with `isClosed`, closes again. */
+export async function offerShareSheet(page, { isClosed = false } = {}) {
+  await offerOnlyCopying(page);
+  await page.addInitScript((isClosed) => {
+    const share = async (data) => {
+      window.sharedUrl = data.url;
+      if (isClosed) throw new DOMException('closed', 'AbortError');
+    };
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+  }, isClosed);
+  return { sharedUrl: () => page.evaluate(() => window.sharedUrl) };
+}

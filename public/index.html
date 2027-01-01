@@ -105,6 +105,8 @@
         <h1 id="countdown-title" data-i18n="almostNewYear">It's almost New Year!</h1>
         <div id="clock" class="clock display"></div>
         <p id="time-left"></p>
+        <p id="fireworks-at" dir="auto"></p>
+        <button id="share" class="share" type="button" aria-live="polite" data-i18n="shareLink" hidden>Share link</button>
       </section>
 
       <div id="final-seconds" class="final-seconds display" aria-live="assertive" hidden></div>
@@ -127,36 +129,36 @@
             </label>
             <select id="language"></select>
           </div>
-          <div class="time-row language-row">
-            <label for="design" data-i18n="design">Style</label>
-            <select id="design">
-              <option value="print" data-i18n="designPrint">Red print</option>
-              <option value="doodle" data-i18n="designDoodle">Colourful doodle</option>
-            </select>
-          </div>
           <h1 data-i18n="setupTitle">When is midnight?</h1>
-          <p data-i18n="intro">New Year for children: the clock strikes twelve when you want it to. Everyone celebrates and is still in bed on time.</p>
-          <p data-i18n="setupIntro">Fireworks start in:</p>
-          <div id="presets" class="presets"></div>
+          <p data-i18n="intro">New Year for children, early enough for bedtime.</p>
+          <p id="presets-label" data-i18n="setupIntro">Fireworks start in:</p>
+          <div id="presets" class="presets" role="group" aria-labelledby="presets-label"></div>
           <div class="time-row">
-            <label for="start-time" data-i18n="orAt">Or at</label>
+            <label id="start-time-label" for="start-time" data-i18n="orAt">Or at</label>
             <input id="start-time" type="time" required />
-            <button type="submit" data-i18n="go">Go</button>
+            <button id="start-at" type="submit" aria-labelledby="start-time-label start-at" data-i18n="go">Go</button>
           </div>
           <div class="time-row city-row">
-            <label for="city" data-i18n="realNewYearIn">Real New Year in</label>
+            <label id="city-label" for="city" data-i18n="realNewYearIn">Real New Year in</label>
             <select id="city"></select>
-            <button id="start-city" type="button" data-i18n="go">Go</button>
+            <button id="start-city" type="button" aria-labelledby="city-label city start-city" data-i18n="go">Go</button>
           </div>
           <button id="rehearsal" class="secondary" type="button" data-i18n="rehearsal">
             Rehearsal (15 seconds)
           </button>
           <button id="install" class="secondary" type="button" data-i18n="install" hidden>Install as app</button>
           <p class="hint" data-i18n="setupHint">To come back here, tap Reset twice.</p>
+          <div class="time-row design-row">
+            <label for="design" data-i18n="design">Style</label>
+            <select id="design">
+              <option value="print" data-i18n="designPrint">Red print</option>
+              <option value="doodle" data-i18n="designDoodle">Colourful doodle</option>
+            </select>
+          </div>
           <details class="about">
             <summary data-i18n="aboutTitle">What is this?</summary>
             <p data-i18n="aboutPretend">Pick a time. The tower clock runs towards midnight, then fireworks and bells begin, even at 7 in the evening.</p>
-            <p data-i18n="aboutReal">Or pick a city and celebrate the real New Year there, in the city's language.</p>
+            <p data-i18n="aboutReal">Or pick a city and celebrate the real New Year there.</p>
             <p data-i18n="aboutPrivacy">Free, without ads or tracking. After the first visit it also works without internet.</p>
           </details>
           <a class="source" href="https://github.com/mgummich/new-year-countdown" target="_blank" rel="noopener noreferrer" data-i18n="sourceCode">Source code on GitHub</a>

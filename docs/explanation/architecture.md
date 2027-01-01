@@ -51,9 +51,9 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `device/sound.js` | synthesises and plays all sounds in the browser |
 | `device/animal-voices.js` | the voices of the animals, as data |
 | `device/firework-sounds.js` | the sounds of the fireworks, as recipes |
-| `device/browser.js` | storage, screen lock, full screen, installing and offline registration |
+| `device/browser.js` | storage, screen lock, full screen, sharing, installing and offline registration |
 
-The texts are in `interface/languages/`, one file per language. The page loads the visitor's language first and the one of a city when its countdown starts. Until that arrives, or if it cannot be loaded, the page keeps the visitor's language, so that a slow connection never delays a countdown.
+The texts are in `interface/languages/` and the names of the cities in `interface/city-names/`, one file per language each. The page loads the visitor's language first and the one of a city when its countdown starts. It needs the second one only for a greeting at midnight, so a slow connection never delays a countdown.
 
 ## Offline mode
 
@@ -61,7 +61,11 @@ The texts are in `interface/languages/`, one file per language. The page loads t
 
 ## Languages and places
 
-A pretend countdown shows a village in the visitor's language. A real one shows a city and speaks its language; at midnight the greeting is repeated in the visitor's own. `showPlace()` in `main.js` switches both.
+A pretend countdown shows a village, a real one a city. The page always speaks the visitor's language, whatever the place; at midnight the greeting is repeated in the language of the city. `showPlace()` in `main.js` switches the place.
+
+The year on display is the one after the year that is ending just before the target. A pretend New Year on 1 January 2027 therefore celebrates 2028. For a city, its own time zone decides.
+
+While the countdown of a city runs, the address names it, as in `?city=Asia/Tokyo`, and so works as a link to the same countdown. The share button passes on that link without `lang`, so that guests see their own language; it is missing where the browser can neither share nor copy, such as on pages without HTTPS. Such a link replaces a countdown saved on the device. For the first 5 minutes after midnight it joins the celebration; later it counts down to the next New Year.
 
 ## Fireworks
 

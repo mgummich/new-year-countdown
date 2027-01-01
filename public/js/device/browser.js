@@ -47,6 +47,42 @@ export function createChoiceStore(key, getStorage = () => globalThis.localStorag
   };
 }
 
+/** Changes one parameter of the address without reloading the page; null removes it. */
+export function setAddressParameter(name, value) {
+  const url = new URL(location.href);
+  if (url.searchParams.get(name) === value) return;
+  if (value === null) url.searchParams.delete(name);
+  else url.searchParams.set(name, value);
+  // Slashes are allowed here, and `?city=Asia/Tokyo` is easier to read and to type.
+  url.search = url.searchParams.toString().replaceAll('%2F', '/');
+  history.replaceState(null, '', url);
+}
+
+/** Browsers offer neither way on pages without HTTPS, except on localhost. */
+export const canShareLinks = () => Boolean(navigator.share ?? navigator.clipboard);
+
+/**
+ * Opens the share sheet of the device or, without one, copies the link.
+ * @returns {Promise<boolean>} whether the link was copied, which the visitor cannot see otherwise
+ */
+export async function shareLink({ title, url }) {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return false;
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return false; // The visitor closed the sheet.
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    return true;
+  } catch (error) {
+    console.warn('Sharing is not available:', error);
+    return false;
+  }
+}
+
 /** Keeps the screen on while enabled. */
 export function createScreenWakeLock() {
   let wanted = false;

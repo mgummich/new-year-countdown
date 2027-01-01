@@ -56,6 +56,17 @@ export function stageProblems(page, sectionId) {
     const title = text.getBoundingClientRect();
     if (title.right > toolbar.left && title.top < toolbar.bottom) problems.push('title under the buttons');
     if (title.left < 0 || title.right > innerWidth) problems.push('title cut off');
+    if (id === 'countdown') {
+      // The time of the fireworks or, for a city, the share button.
+      const lastText = document.createRange(); // Without the padding of the button.
+      lastText.selectNodeContents(document.querySelector('#fireworks-at:not([hidden]), #share:not([hidden])'));
+      const lastLine = lastText.getBoundingClientRect();
+      const tower = document.getElementById('tower-body').getBoundingClientRect();
+      if (lastLine.bottom > tower.top) problems.push('tower covers the last line');
+      if (lastLine.right > toolbar.left && lastLine.top < toolbar.bottom) {
+        problems.push('last line under the buttons');
+      }
+    }
     if (id === 'celebration') {
       const year = document.getElementById('year').getBoundingClientRect();
       const towerClock = document.getElementById('clock-marks').getBoundingClientRect();

@@ -3,13 +3,19 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { cities, suggestCity } from '../public/js/scenery/cities.js';
 import { nextNewYear } from '../public/js/countdown/time.js';
-import { translations } from './translations.js';
+import { cityNames, interfaceTexts } from './translations.js';
 
-test('every city has a known time zone, a name and a supported language', () => {
+test('every city has a known time zone and a supported language', () => {
   for (const [timeZone, city] of Object.entries(cities)) {
     assert.doesNotThrow(() => new Intl.DateTimeFormat('en', { timeZone }), timeZone);
-    assert.ok(translations.de[timeZone], timeZone);
-    assert.ok(translations[city.language], `${timeZone}: ${city.language}`);
+    assert.ok(interfaceTexts[city.language], `${timeZone}: ${city.language}`);
+  }
+});
+
+test('every language names exactly the cities, in files of their own', () => {
+  for (const [language, names] of Object.entries(cityNames)) {
+    assert.deepEqual(Object.keys(names).sort(), Object.keys(cities).sort(), language);
+    assert.ok(!Object.keys(interfaceTexts[language]).some((key) => key.includes('/')), language);
   }
 });
 

@@ -52,6 +52,8 @@ test('the layout holds in every language', async ({ page }) => {
       toolbar: [],
     });
   }
+  await page.locator('#presets button').first().click();
+  expect(await stageProblems(page, 'countdown')).toEqual([]);
   await celebrate(page);
   expect(await stageProblems(page, 'celebration')).toEqual([]);
 });

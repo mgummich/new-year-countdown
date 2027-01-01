@@ -42,14 +42,14 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 **ALWAYS**
 
 - List new files from `public/` in `public/sw.js` (tested).
-- Give every language in `interface/languages/` the same keys and placeholders (tested).
+- Give every language in `interface/languages/` the same keys and placeholders, and every city a name in each file of `interface/city-names/` (tested).
 - Derive the remaining time from the target time; never count ticks.
 - Let optional browser features fail softly: storage, wake lock, fullscreen, audio and offline mode may all be missing.
 - Draw every city in both designs (tested). The print uses only `--ink` and `--paper`; `designs.js`, the icons, the manifest, `theme-color` and `docs/stylesheets/print.css` repeat them. The doodle takes its colours from `scenery/doodle/pen.js`.
 - Use only the colour variables from `style.css` for controls, so that they follow the design.
 - Use relative URLs: the site must work below a sub-path such as `/<repo>/`.
 - Keep tests outside `public/`, or they get published.
-- Write documentation, code and comments in English. Texts on the page live in `interface/languages/`.
+- Write documentation, code and comments in English. Texts on the page live in `interface/languages/`, names of cities in `interface/city-names/`.
 
 **ASK FIRST**
 

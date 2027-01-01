@@ -13,6 +13,7 @@ The site reads its settings from [`public/js/config.js`](https://github.com/mgum
 | Parameter | Effect |
 | --- | --- |
 | `?lang=de` | Sets the language. Available: `ar`, `bn`, `de`, `el`, `en`, `es`, `fr`, `hi`, `id`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `sw`, `th`, `tr`, `uk`, `zh`. Without it, the page uses the language chosen on the page, then the one of the browser, then English. |
+| `?city=Asia/Tokyo` | Starts the countdown to the real New Year in that city. The keys in [`cities.js`](https://github.com/mgummich/new-year-countdown/blob/main/public/js/scenery/cities.js) are the possible values. The page adds this parameter itself when you start a city, and removes it when you reset. |
 
 ## Docker
 

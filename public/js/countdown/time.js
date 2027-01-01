@@ -38,6 +38,15 @@ export function nextOccurrence(time, now) {
   return candidate.getTime();
 }
 
+/** What to offer as a start time: `preferredTime` ("HH:MM") while it is still to come today, then the next half hour. */
+export function suggestStartTime(preferredTime, now) {
+  const isToday = new Date(nextOccurrence(preferredTime, now)).getDate() === now.getDate();
+  if (isToday) return preferredTime;
+  const nextHalfHour = new Date(now);
+  nextHalfHour.setMinutes(now.getMinutes() < 30 ? 30 : 60);
+  return [nextHalfHour.getHours(), nextHalfHour.getMinutes()].map((part) => String(part).padStart(2, '0')).join(':');
+}
+
 /**
  * Next real New Year in a time zone such as "Asia/Tokyo".
  * @returns {number} epoch milliseconds
@@ -49,7 +58,7 @@ export function nextNewYear(timeZone, now) {
   return midnightInUtc - offsetMs;
 }
 
-/** What a wall clock in the time zone shows, read as if it were UTC. */
+/** What a wall clock in the time zone shows, read as if it were UTC. Without a time zone, the one of the device. */
 function wallClockMs(timeZone, moment) {
   const format = new Intl.DateTimeFormat('en', {
     timeZone,
@@ -65,7 +74,12 @@ function wallClockMs(timeZone, moment) {
   return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute, part.second);
 }
 
-/** The year to celebrate: next year in the second half of a year, otherwise the current one. */
-export function yearToCelebrate(date) {
-  return date.getFullYear() + (date.getMonth() >= 6 ? 1 : 0);
+/**
+ * The year that begins at the target: the one after the year that is ending just before it.
+ * So a pretend New Year on 1 January 2027 already celebrates 2028.
+ * @param {number} targetMs
+ * @param {string|null} [timeZone] of a real New Year; null for a pretend one, which follows the device
+ */
+export function yearToCelebrate(targetMs, timeZone = null) {
+  return new Date(wallClockMs(timeZone ?? undefined, targetMs - 1)).getUTCFullYear() + 1;
 }

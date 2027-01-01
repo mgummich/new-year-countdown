@@ -1,4 +1,4 @@
-/** One file per language in languages/, loaded when it is needed. Tests check that the files are complete. */
+/** One file per language in languages/ and in city-names/, loaded when they are needed. Tests check that the files are complete. */
 export const languages = [
   'ar',
   'bn',
@@ -35,8 +35,8 @@ export const isLoaded = (language) => loadedMessages.has(language);
 export async function loadLanguage(language) {
   if (isLoaded(language)) return true;
   try {
-    const { default: messages } = await import(`./languages/${language}.js`);
-    loadedMessages.set(language, messages);
+    const files = await Promise.all([import(`./languages/${language}.js`), import(`./city-names/${language}.js`)]);
+    loadedMessages.set(language, Object.assign({}, ...files.map((file) => file.default)));
     return true;
   } catch (error) {
     console.warn(`Language "${language}" not loaded:`, error);
@@ -69,4 +69,10 @@ export function describeTimeLeft(remaining, translate) {
   if (hours > 0) return translate('leftHours', { hours, minutes });
   if (minutes > 0) return translate('leftMinutes', { minutes, seconds });
   return translate('leftSeconds', { seconds });
+}
+
+/** The time of day on this device, in Western digits like every other number on the page. */
+export function formatTimeOfDay(moment, language) {
+  const options = { hour: 'numeric', minute: '2-digit', numberingSystem: 'latn' };
+  return new Intl.DateTimeFormat(language, options).format(moment);
 }

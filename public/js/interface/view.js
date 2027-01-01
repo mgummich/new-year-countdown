@@ -1,6 +1,6 @@
 import { Phase } from '../countdown/countdown.js';
 import { formatClock, pretendSecondOfDay, yearToCelebrate } from '../countdown/time.js';
-import { createTranslator, describeTimeLeft, textDirection } from './i18n.js';
+import { createTranslator, describeTimeLeft, formatTimeOfDay, textDirection } from './i18n.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -23,7 +23,13 @@ export class View {
   #resetButton = byId('reset');
   #soundButton = byId('sound');
   #resetTimer = null;
+  #shareButton = byId('share');
+  #shareTimer = null;
+  #canShare;
+  #language;
   #remaining = null;
+  #targetMs = null;
+  #timeZone = null;
 
   /**
    * @param {object} options
@@ -32,9 +38,11 @@ export class View {
    * @param {string[]} options.languages fills the language picker
    * @param {string[]} options.timeZones fills the city picker
    * @param {string} options.suggestedTimeZone preselected city
+   * @param {boolean} options.canShare whether to offer links to the countdown of a city
    */
-  constructor({ language, config, languages, timeZones, suggestedTimeZone }) {
+  constructor({ language, config, languages, timeZones, suggestedTimeZone, canShare }) {
     this.#config = config;
+    this.#canShare = canShare;
     this.#renderPresets();
     this.#renderLanguages(languages);
     this.#renderCities(timeZones, suggestedTimeZone);
@@ -43,6 +51,7 @@ export class View {
 
   /** Translates every element with a `data-i18n` key; its other data attributes fill the placeholders. */
   setLanguage(language) {
+    this.#language = language;
     this.#translate = createTranslator(language);
     document.documentElement.lang = language;
     document.documentElement.dir = textDirection(language);
@@ -52,6 +61,11 @@ export class View {
       element.textContent = this.#translate(element.dataset.i18n, element.dataset);
     }
     if (this.#remaining !== null) this.#renderTimeLeft();
+  }
+
+  /** As the default value it never replaces a time that the visitor has entered. */
+  suggestStartTime(time) {
+    byId('start-time').defaultValue = time;
   }
 
   /** style.css has the colours of each design. */
@@ -68,10 +82,11 @@ export class View {
    * @param {(seconds: number) => void} handlers.onStartIn
    * @param {(time: string) => void} handlers.onStartAt receives "HH:MM"
    * @param {(timeZone: string) => void} handlers.onStartCity
+   * @param {() => Promise<boolean>} handlers.onShare resolves to whether the link was copied
    * @param {() => void} handlers.onReset
    * @param {() => boolean} handlers.onToggleSound returns the new state
    */
-  bind({ onChooseLanguage, onChooseDesign, onStartIn, onStartAt, onStartCity, onReset, onToggleSound }) {
+  bind({ onChooseLanguage, onChooseDesign, onStartIn, onStartAt, onStartCity, onShare, onReset, onToggleSound }) {
     byId('language').addEventListener('change', (event) => onChooseLanguage(event.target.value));
     byId('design').addEventListener('change', (event) => onChooseDesign(event.target.value));
     byId('presets').addEventListener('click', (event) => {
@@ -84,6 +99,9 @@ export class View {
       onStartAt(byId('start-time').value);
     });
     byId('start-city').addEventListener('click', () => onStartCity(byId('city').value));
+    this.#shareButton.addEventListener('click', async () => {
+      if (await onShare()) this.#confirmCopy();
+    });
     this.#resetButton.addEventListener('click', () => this.#handleResetClick(onReset));
     this.#soundButton.addEventListener('click', () => {
       const enabled = onToggleSound();
@@ -93,26 +111,30 @@ export class View {
     });
   }
 
-  /**
-   * @param {string|null} timeZone null for a pretend New Year
-   * @param {string|null} secondLanguage repeats the greeting at midnight in this language
-   */
-  setCity(timeZone, secondLanguage) {
-    const greeting = byId('second-greeting');
-    greeting.hidden = secondLanguage === null;
-    greeting.lang = secondLanguage ?? '';
-    greeting.textContent = secondLanguage ? createTranslator(secondLanguage)('happyNewYear') : '';
+  /** @param {string|null} timeZone null for a pretend New Year */
+  setCity(timeZone) {
+    this.#timeZone = timeZone;
+    this.#shareButton.hidden = timeZone === null || !this.#canShare;
     byId('countdown-title').textContent = timeZone
       ? this.#translate('newYearIn', { city: this.#translate(timeZone) })
       : this.#translate('almostNewYear');
   }
 
+  /** @param {string|null} language repeats the greeting at midnight in this language, which must be loaded */
+  setSecondGreeting(language) {
+    const greeting = byId('second-greeting');
+    greeting.hidden = language === null;
+    greeting.lang = language ?? '';
+    greeting.textContent = language ? createTranslator(language)('happyNewYear') : '';
+  }
+
   render({ phase, remaining, targetMs }) {
     for (const [name, panel] of Object.entries(this.#panels)) panel.hidden = name !== phase;
     this.#resetButton.hidden = phase === Phase.IDLE;
+    this.#targetMs = targetMs;
     if (phase === Phase.COUNTING) this.#renderClock(remaining);
     if (phase === Phase.FINAL) this.#renderFinalSecond(remaining);
-    if (phase === Phase.CELEBRATING) byId('year').textContent = yearToCelebrate(new Date(targetMs));
+    if (phase === Phase.CELEBRATING) byId('year').textContent = yearToCelebrate(targetMs, this.#timeZone);
   }
 
   #renderClock(remaining) {
@@ -129,6 +151,11 @@ export class View {
 
   #renderTimeLeft() {
     byId('time-left').textContent = describeTimeLeft(this.#remaining, this.#translate);
+    const fireworksAt = byId('fireworks-at');
+    // A real New Year can be days away, where a time alone would mislead.
+    fireworksAt.hidden = this.#timeZone !== null || this.#targetMs === null;
+    if (fireworksAt.hidden) return;
+    fireworksAt.textContent = this.#translate('fireworksAt', { time: formatTimeOfDay(this.#targetMs, this.#language) });
   }
 
   #renderFinalSecond(remaining) {
@@ -136,6 +163,17 @@ export class View {
     const number = document.createElement('span');
     number.textContent = remaining;
     this.#panels[Phase.FINAL].replaceChildren(number);
+  }
+
+  #confirmCopy() {
+    clearTimeout(this.#shareTimer);
+    this.#labelShareButton('linkCopied');
+    this.#shareTimer = setTimeout(() => this.#labelShareButton('shareLink'), this.#config.linkCopiedMs);
+  }
+
+  #labelShareButton(key) {
+    this.#shareButton.dataset.i18n = key;
+    this.#shareButton.textContent = this.#translate(key);
   }
 
   /** Two taps are needed, so that children cannot cancel the countdown by accident. */

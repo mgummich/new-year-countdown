@@ -1,17 +1,20 @@
 /** Composition root: creates the parts and wires them together. */
 import { config } from './config.js';
 import { Countdown, Phase } from './countdown/countdown.js';
-import { nextNewYear, nextOccurrence, pretendSecondOfDay } from './countdown/time.js';
+import { nextNewYear, nextOccurrence, pretendSecondOfDay, suggestStartTime } from './countdown/time.js';
 import {
+  canShareLinks,
   createChoiceStore,
   createScreenWakeLock,
   createTargetStore,
   registerServiceWorker,
+  setAddressParameter,
   setUpFullscreenButton,
   setUpInstallButton,
+  shareLink,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
-import { FALLBACK_LANGUAGE, isLoaded, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
+import { FALLBACK_LANGUAGE, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
 import { View } from './interface/view.js';
 import { cities, suggestCity } from './scenery/cities.js';
 import { DEFAULT_DESIGN, loadDesign } from './scenery/designs.js';
@@ -24,10 +27,12 @@ const IDLE_REMAINING_SECONDS = 300;
 // Before anything is awaited: the browser makes its offer only once.
 setUpInstallButton(document.getElementById('install'));
 
-const requestedLanguage = new URLSearchParams(location.search).get('lang');
+const addressParameters = new URLSearchParams(location.search);
+const requestedLanguage = addressParameters.get('lang');
+const requestedCity = addressParameters.get('city');
 const languageStore = createChoiceStore(config.languageStorageKey);
 const designStore = createChoiceStore(config.designStorageKey);
-/** The visitor's language, as opposed to the one of a city. */
+/** The visitor's language. The page always speaks it, whatever city is on display. */
 let ownLanguage = pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]);
 if (!(await loadLanguage(ownLanguage))) {
   ownLanguage = FALLBACK_LANGUAGE;
@@ -51,6 +56,7 @@ const view = new View({
     language: ownLanguage,
     now: new Date(),
   }),
+  canShare: canShareLinks(),
 });
 const wakeLock = createScreenWakeLock();
 const targetStore = createTargetStore(config.storageKey);
@@ -83,35 +89,31 @@ const countdown = new Countdown({
   },
 });
 
-/** Shows a city with its scenery, weather and language, or, for null, the village in the visitor's language. */
+/** Shows a city with its scenery and weather, or, for null, the village. The language stays the visitor's. */
 function showPlace(timeZone) {
   const city = timeZone === null ? null : cities[timeZone];
   currentTimeZone = timeZone;
   town.showScene(drawPlace(timeZone));
   sky.setSnowing(city?.snows ?? true);
-  speakLanguageOf(city);
+  view.setLanguage(ownLanguage);
+  view.setCity(timeZone);
+  greetInLanguageOf(city);
 }
 
-/** A slow connection must not hold up the countdown: until the city's language arrives, the visitor's own is shown. */
-async function speakLanguageOf(city) {
+/** At midnight a city greets in its own language too. That language may arrive late or never: nothing waits for it. */
+async function greetInLanguageOf(city) {
   const timeZone = currentTimeZone;
   const language = city?.language ?? ownLanguage;
-  if (!isLoaded(language)) {
-    translatePage(ownLanguage);
-    const canSpeak = await loadLanguage(language);
-    if (!canSpeak || timeZone !== currentTimeZone) return;
-  }
-  translatePage(language);
-}
-
-function translatePage(language) {
-  view.setLanguage(language);
-  view.setCity(currentTimeZone, language === ownLanguage ? null : ownLanguage);
+  view.setSecondGreeting(null);
+  if (language === ownLanguage || !(await loadLanguage(language))) return;
+  // The place and the visitor's language may have changed in the meantime.
+  if (timeZone === currentTimeZone && language !== ownLanguage) view.setSecondGreeting(language);
 }
 
 /** `timeZone` is set for a real New Year and null for a pretend one. */
 function begin(targetMs, timeZone = null) {
   targetStore.save(targetMs, timeZone);
+  setAddressParameter('city', timeZone); // Makes the address a link to this countdown.
   showPlace(timeZone);
   wakeLock.enable();
   countdown.start(targetMs);
@@ -119,6 +121,8 @@ function begin(targetMs, timeZone = null) {
 
 function reset() {
   targetStore.save(null);
+  setAddressParameter('city', null);
+  view.suggestStartTime(suggestStartTime(config.suggestedStartTime, new Date()));
   wakeLock.disable();
   sound.stopBells();
   showPlace(null);
@@ -133,7 +137,7 @@ async function chooseLanguage(language) {
     ownLanguage = language;
     languageStore.save(language);
     // Otherwise a `?lang=` in the address would win again after a reload.
-    history.replaceState(null, '', location.pathname);
+    setAddressParameter('lang', null);
   }
   // Also after a failure, to reset the picker. A countdown may have started in the meantime.
   showPlace(currentTimeZone);
@@ -215,6 +219,11 @@ view.bind({
     sound.unlock();
     begin(nextNewYear(timeZone, new Date()), timeZone);
   },
+  onShare() {
+    // Without `lang`, so that the page greets every guest in their own language.
+    const { href } = new URL(`?city=${currentTimeZone}`, location.href);
+    return shareLink({ title: document.title, url: href });
+  },
   onReset: reset,
   onToggleSound() {
     sound.unlock();
@@ -239,7 +248,10 @@ setUpFullscreenButton(document.getElementById('fullscreen'));
 sky.start();
 
 const saved = targetStore.load();
-if (saved !== null && saved.targetMs > Date.now() - config.resumeWindowMs) {
+if (Object.hasOwn(cities, requestedCity)) {
+  // Looks back a little, so that a reload or a late guest joins the celebration instead of waiting a year.
+  begin(nextNewYear(requestedCity, new Date(Date.now() - config.resumeWindowMs)), requestedCity);
+} else if (saved !== null && saved.targetMs > Date.now() - config.resumeWindowMs) {
   // The city may be gone from the list since it was saved.
   begin(saved.targetMs, Object.hasOwn(cities, saved.timeZone) ? saved.timeZone : null);
 } else reset();
