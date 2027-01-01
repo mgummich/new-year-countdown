@@ -4,6 +4,20 @@ services:
     image: silvester-countdown
     ports:
       - '${PORT:-8080}:8080'
+    volumes:
+      # Tells the page that live sessions work here.
+      - ./docker/deployment.js:/srv/countdown/js/deployment.js:ro
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  # Without this service the countdown still works; links then carry the countdown, but no later changes.
+  sessions:
+    build:
+      context: .
+      target: sessions
+    image: silvester-countdown-sessions
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]

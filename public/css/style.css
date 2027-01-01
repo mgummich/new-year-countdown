@@ -125,7 +125,7 @@ button {
 /* Always scaled by height, so that the whole tower with its clock is visible on any screen. */
 .town {
   left: 50%;
-  height: 60%;
+  height: min(60%, (100% - 250px) * 0.95); /* The tip of the tower stays below the texts. */
   aspect-ratio: 4 / 3;
   overflow: visible;
   transform: translateX(-50%);
@@ -193,6 +193,16 @@ button {
   margin: 4px 0 0;
   font-weight: 800;
   font-size: 18px;
+}
+/* At the foot of the tower: clear of the texts, and of the animals beside it. */
+.share {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  max-width: calc(100% - 32px);
+  padding: 0 16px;
+  transform: translateX(-50%);
+  pointer-events: auto;
 }
 .clock {
   display: flex;
@@ -333,6 +343,9 @@ button {
 .language-row {
   margin: 0 0 14px;
 }
+.design-row {
+  margin-bottom: 14px;
+}
 .language-row label {
   display: flex;
   align-items: center;
@@ -363,7 +376,11 @@ button {
 
 /* Keeps most button labels on one line. */
 @media (max-width: 400px) {
-  .language-row select {
+  /* On one line in most languages, so that more start buttons fit on the first screen. */
+  .setup h1 {
+    font-size: 28px;
+  }
+  :is(.language-row, .design-row) select {
     padding: 0 6px;
     font-size: 16px;
   }
@@ -379,11 +396,11 @@ button {
 
 @media (max-width: 370px) {
   /* The names of the designs need the whole line: Cyrillic and Greek use system fonts, which can be wide. */
-  .language-row + .language-row {
+  .design-row {
     flex-wrap: wrap;
     row-gap: 0;
   }
-  .language-row + .language-row label {
+  .design-row label {
     flex-basis: 100%;
   }
 }
@@ -397,10 +414,10 @@ button {
   }
 }
 
-/* Large digits reach further down: keep the tip of the tower below the remaining time. */
+/* Large digits reach further down: keep the tip of the tower below the texts. */
 @media (min-width: 700px) {
   .town {
-    height: min(60%, (100% - 330px) * 0.95);
+    height: min(60%, (100% - 362px) * 0.95);
   }
 }
 
@@ -410,13 +427,26 @@ button {
     flex-direction: column;
   }
   .town {
-    height: min(60%, (100% - 175px) * 0.95);
+    height: min(60%, (100% - 188px) * 0.95);
   }
   .stage {
     inset-block-start: 24px;
   }
   .clock {
     font-size: 72px;
+  }
+  /* Side by side: there is no room for another line above the tower. */
+  #time-left,
+  #fireworks-at {
+    display: inline-block;
+    margin-inline: 8px;
+    font-size: 15px;
+  }
+  /* Here the animals stand close to the tower; the corner below the toolbar is free. */
+  .share {
+    right: 16px;
+    left: auto;
+    transform: none;
   }
   /* Long titles wrap beside the buttons. */
   .stage h1 {

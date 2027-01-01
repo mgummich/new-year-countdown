@@ -3,7 +3,7 @@ import * as draw from './landmarks.js';
 
 /**
  * Cities with a real countdown, by time zone, in the order in which New Year reaches them.
- * The page speaks the city's `language` while its countdown runs; the names are in interface/languages/.
+ * At midnight the greeting is repeated in the city's `language`; the names are in interface/city-names/.
  * Use zone names that older browsers know too: `Europe/Kiev`, because `Europe/Kyiv` makes them fail.
  * `ground` names a texture of index.html, `landmarks` the drawings left and right of the tower.
  */

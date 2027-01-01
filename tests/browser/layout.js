@@ -56,6 +56,25 @@ export function stageProblems(page, sectionId) {
     const title = text.getBoundingClientRect();
     if (title.right > toolbar.left && title.top < toolbar.bottom) problems.push('title under the buttons');
     if (title.left < 0 || title.right > innerWidth) problems.push('title cut off');
+    if (id === 'countdown') {
+      const fireworksAt = document.getElementById('fireworks-at').getBoundingClientRect(); // Empty for a city.
+      const tower = document.getElementById('tower-body').getBoundingClientRect();
+      const towerClock = document.getElementById('tower-clock').getBoundingClientRect();
+      const share = document.getElementById('share').getBoundingClientRect();
+      if (fireworksAt.bottom > tower.top) problems.push('tower covers the time of the fireworks');
+      if (fireworksAt.right > toolbar.left && fireworksAt.top < toolbar.bottom) {
+        problems.push('time of the fireworks under the buttons');
+      }
+      if (share.left < 0 || share.right > innerWidth || share.bottom > innerHeight)
+        problems.push('share button cut off');
+      if (share.height > 0 && share.top < towerClock.bottom) problems.push('share button covers the tower clock');
+      const isCovered = (figure) => {
+        const { left, top, width, height } = figure.getBoundingClientRect();
+        const [x, y] = [left + width / 2, top + height / 2];
+        return x > share.left && x < share.right && y > share.top && y < share.bottom;
+      };
+      if ([...document.querySelectorAll('[data-toy]')].some(isCovered)) problems.push('share button covers an animal');
+    }
     if (id === 'celebration') {
       const year = document.getElementById('year').getBoundingClientRect();
       const towerClock = document.getElementById('clock-marks').getBoundingClientRect();

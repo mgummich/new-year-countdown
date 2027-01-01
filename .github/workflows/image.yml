@@ -33,6 +33,13 @@ jobs:
           severity-cutoff: high
           only-fixed: true
           output-format: table
+      - name: Scan the session server
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: silvester-countdown-sessions
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
 
   publish:
     needs: test

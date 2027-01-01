@@ -3,6 +3,7 @@ import { cities } from '../../public/js/scenery/cities.js';
 import { translations } from '../translations.js';
 import { setupProblems, stageProblems, toolbarProblems } from './layout.js';
 import { celebrate, expect, NOW, openSite, startCity, test, wrongTexts } from './site.js';
+import { offerOnlyCopying } from './stand-ins.js';
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(NOW));
 
@@ -27,17 +28,30 @@ for (const language of languages) {
 
     await celebrate(page);
     expect(await stageProblems(page, 'celebration')).toEqual([]);
+
+    await offerOnlyCopying(page);
+    await page.goto(`./?lang=${language}&city=America/Argentina/Buenos_Aires`);
+    for (const label of ['shareLink', 'linkCopied']) {
+      await expect(page.locator('#share')).toHaveText(translations[language][label]);
+      expect(await stageProblems(page, 'countdown')).toEqual([]);
+      expect(await toolbarProblems(page)).toEqual([]);
+      await page.locator('#share').click();
+    }
   });
 }
 
+// The visitor's language stays; only the second greeting at midnight is in the city's.
 for (const [timeZone, { language }] of Object.entries(cities)) {
   test(`city ${timeZone}: texts and layout`, async ({ page }) => {
     await openSite(page, 'de');
     await startCity(page, timeZone);
-    await expect(page.locator('html')).toHaveAttribute('lang', language);
-    const { newYearIn, [timeZone]: city } = translations[language];
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    const { newYearIn, [timeZone]: city } = translations.de;
     await expect(page.locator('#countdown-title')).toHaveText(newYearIn.replace('{city}', city));
-    expect(await wrongTexts(page, language)).toEqual([]);
+    await expect(page.locator('#second-greeting')).toHaveText(
+      language === 'de' ? '' : translations[language].happyNewYear,
+    );
+    expect(await wrongTexts(page, 'de')).toEqual([]);
     expect(await stageProblems(page, 'countdown')).toEqual([]);
     expect(await toolbarProblems(page)).toEqual([]);
   });

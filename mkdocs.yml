@@ -64,4 +64,5 @@ nav:
           - '1: Static site without a build step': adr/0001-current-architecture.md
           - '2: A second design in colour': adr/0002-second-design.md
           - '3: A minimal Docker image': adr/0003-minimal-image.md
+          - '4: Live sessions only on your own server': adr/0004-live-sessions.md
           - Template: adr/0000-template.md

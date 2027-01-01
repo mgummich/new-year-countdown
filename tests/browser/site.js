@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { config } from '../../public/js/config.js';
+import { withParameters } from '../../public/js/sharing/countdown-link.js';
 import { translations } from '../translations.js';
 
 export { expect };
@@ -51,7 +52,7 @@ export async function startCity(page, timeZone) {
 export async function celebrate(page) {
   const saved = JSON.stringify({ targetMs: NOW.getTime() - 1000, timeZone: null });
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [config.storageKey, saved]);
-  await page.reload();
+  await page.goto(withParameters(page.url(), { at: null })); // The address would name the earlier countdown.
   await expect(page.locator('#celebration')).toBeVisible();
 }
 

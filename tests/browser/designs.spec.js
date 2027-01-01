@@ -52,6 +52,8 @@ test('the layout holds in every language', async ({ page }) => {
       toolbar: [],
     });
   }
+  await page.locator('#presets button').first().click();
+  expect(await stageProblems(page, 'countdown')).toEqual([]);
   await celebrate(page);
   expect(await stageProblems(page, 'celebration')).toEqual([]);
 });
@@ -63,6 +65,7 @@ test('every city has its doodle', async ({ page }) => {
   for (const timeZone of Object.keys(cities)) {
     await startCity(page, timeZone);
     scenes.add(await scenery(page));
+    expect({ timeZone, problems: await stageProblems(page, 'countdown') }).toEqual({ timeZone, problems: [] });
     await page.locator('#reset').click();
     await page.locator('#reset').click();
   }
