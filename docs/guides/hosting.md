@@ -4,11 +4,11 @@ The folder `public/` is the finished site. There is no build step, and the site 
 
 ## GitHub Pages
 
-1. Fork [the repository](https://github.com/mgummich/silvester-countdown).
+1. Fork [the repository](https://github.com/mgummich/new-year-countdown).
 2. In your fork, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Open the **Actions** tab, enable workflows, and run **CI and deploy**.
 
-The site appears at `https://YOUR-NAME.github.io/silvester-countdown/` and this documentation below it at `docs/`. Every push to `main` is tested and then published.
+The site appears at `https://YOUR-NAME.github.io/new-year-countdown/` and this documentation below it at `docs/`. Every push to `main` is tested and then published.
 
 ## Docker
 

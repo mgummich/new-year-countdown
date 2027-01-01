@@ -2,8 +2,8 @@
 site_name: Silvester-Countdown
 site_description: Documentation of the New Year's Eve countdown for families
 # CI sets the address, so that forks load their scripts from their own site.
-site_url: !ENV [DOCS_URL, "https://mgummich.github.io/silvester-countdown/docs/"]
-edit_uri: https://github.com/mgummich/silvester-countdown/edit/main/docs/
+site_url: !ENV [DOCS_URL, "https://mgummich.github.io/new-year-countdown/docs/"]
+edit_uri: https://github.com/mgummich/new-year-countdown/edit/main/docs/
 strict: true
 exclude_docs: requirements.txt
 
@@ -31,7 +31,7 @@ extra:
   # A plain link. Setting repo_url would make every visitor's browser ask GitHub for star counts.
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/mgummich/silvester-countdown
+      link: https://github.com/mgummich/new-year-countdown
       name: Source code on GitHub
 
 plugins:

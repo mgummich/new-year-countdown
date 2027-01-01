@@ -4,11 +4,11 @@ You will run a complete New Year's Eve in 15 seconds, then set up a real evening
 
 ## 1. Open the countdown
 
-Open [the live site](https://mgummich.github.io/silvester-countdown/), or start your own copy with Docker:
+Open [the live site](https://mgummich.github.io/new-year-countdown/), or start your own copy with Docker:
 
 ```sh
-git clone https://github.com/mgummich/silvester-countdown.git
-cd silvester-countdown
+git clone https://github.com/mgummich/new-year-countdown.git
+cd new-year-countdown
 docker compose up -d  # http://localhost:8080
 ```
 

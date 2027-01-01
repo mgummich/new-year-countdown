@@ -8,16 +8,16 @@
 <p align="center"><strong>A New Year's Eve countdown for families: midnight is whenever you say it is.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/mgummich/silvester-countdown/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mgummich/silvester-countdown/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status" /></a>
+  <a href="https://github.com/mgummich/new-year-countdown/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mgummich/new-year-countdown/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-c8321f?style=flat-square" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/runtime_dependencies-none-c8321f?style=flat-square" alt="Runtime dependencies: none" />
   <img src="https://img.shields.io/badge/tracking-none-c8321f?style=flat-square" alt="Tracking: none" />
 </p>
 
 <p align="center">
-  <a href="https://mgummich.github.io/silvester-countdown/"><strong>Open the countdown</strong></a> ·
+  <a href="https://mgummich.github.io/new-year-countdown/"><strong>Open the countdown</strong></a> ·
   <a href="#quickstart">Quickstart</a> ·
-  <a href="https://mgummich.github.io/silvester-countdown/docs/">Docs</a> ·
+  <a href="https://mgummich.github.io/new-year-countdown/docs/">Docs</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -29,13 +29,13 @@ A tower clock and a digital clock run towards twelve, then fireworks and bells b
 
 ## Quickstart
 
-[Open the countdown](https://mgummich.github.io/silvester-countdown/) and tap **Rehearsal**: New Year is 15 seconds away.
+[Open the countdown](https://mgummich.github.io/new-year-countdown/) and tap **Rehearsal**: New Year is 15 seconds away.
 
 To run your own copy:
 
 ```sh
-git clone https://github.com/mgummich/silvester-countdown.git
-cd silvester-countdown
+git clone https://github.com/mgummich/new-year-countdown.git
+cd new-year-countdown
 docker compose up -d  # http://localhost:8080
 ```
 
