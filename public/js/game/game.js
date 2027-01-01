@@ -90,6 +90,8 @@ export class Game {
 
   close() {
     if (!this.isOpen) return;
+    // After a crash it is already kept, and the picker may show another level by now.
+    if (!this.#run.isOver) this.#keepBestScore();
     this.#session.abort();
     this.#session = null;
     cancelAnimationFrame(this.#frame);
@@ -124,7 +126,7 @@ export class Game {
   }
 
   #end() {
-    this.#best.set(this.#level, Math.max(this.#bestScore, this.#run.score));
+    this.#keepBestScore();
     this.#renderScore();
     this.#onCrash();
     this.#crashTimer = setTimeout(() => {
@@ -133,12 +135,17 @@ export class Game {
     }, CRASH_PAUSE_MS);
   }
 
+  #keepBestScore() {
+    this.#best.set(this.#level, Math.max(this.#bestScore, this.#run.score));
+  }
+
   #handleTap(event) {
     if (event.button === 0 && !event.target.closest('button, select, #game-panel')) this.#jump();
   }
 
   #handleKey(event) {
-    if (event.key === 'Escape') this.close();
+    // On a picker, Escape only closes its list.
+    if (event.key === 'Escape' && !event.target.closest('select')) this.close();
     if (!isPlayKey(event)) return;
     event.preventDefault();
     if (byId('game-panel').hidden) this.#jump();

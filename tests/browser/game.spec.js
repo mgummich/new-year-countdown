@@ -187,6 +187,41 @@ test.describe('the game', () => {
     await expect(best).toHaveText(normalBest);
   });
 
+  test('stopping in the middle of a run keeps its score', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await startGame(page);
+    await page.clock.runFor(1000);
+    const score = await page.locator('#game-score').textContent();
+    expect(Number(score)).toBeGreaterThan(0);
+    await page.locator('#stop-game').click();
+    await startGame(page);
+    await expect(page.locator('#game-best')).toHaveText(score);
+  });
+
+  test('stopping after a crash does not count the score for another level', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await startGame(page);
+    await page.clock.runFor(UNTIL_PANEL_MS);
+    await page.locator('#game-level').selectOption('easy');
+    await page.locator('#stop-game').click();
+    await startGame(page);
+    await expect(page.locator('#game-best')).toHaveText('0');
+  });
+
+  test('Escape on a picker leaves the game open', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await startGame(page);
+    await page.clock.runFor(UNTIL_PANEL_MS);
+    for (const picker of ['#game-animal', '#game-level']) {
+      await page.locator(picker).focus();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#game-panel')).toBeVisible();
+    }
+    await page.locator('#game-again').focus();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#game-panel')).toBeHidden();
+  });
+
   test('the chosen animal and level survive a reload', async ({ page }) => {
     await startCity(page, 'Pacific/Auckland');
     await startGame(page);
