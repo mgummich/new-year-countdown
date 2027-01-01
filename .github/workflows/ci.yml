@@ -42,10 +42,15 @@ jobs:
         with:
           path: _site
 
-  # Same as `just test-browser`, separate so that both jobs run at the same time.
+  # Same as `just test-browser`, in parts that run at the same time. Playwright divides the tests itself,
+  # so a new screen size in playwright.config.js needs no change here.
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false # One run shows the failures of every part.
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,7 +62,7 @@ jobs:
       - run: npm ci
       # --with-deps also installs fonts for the scripts that Ubuntu lacks.
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:browser
+      - run: npm run test:browser -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
 
   deploy:
     needs: [check, browser]
