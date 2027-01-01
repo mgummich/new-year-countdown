@@ -23,14 +23,18 @@ export class Sky {
   #snowing = true;
   #previousFrameAt = 0;
 
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {object} [options]
+   * @param {boolean} [options.reducedMotion]
+   * @param {(name: string, position: {side: number}) => void} [options.onSound] `side` is -1 on the left, 1 on the right
+   */
   constructor(canvas, { reducedMotion = false, onSound = () => {} } = {}) {
     this.#canvas = canvas;
     this.#context = canvas.getContext('2d');
     this.#reducedMotion = reducedMotion;
-    this.#fireworks = new Fireworks({
-      onBurst: ({ sound }) => onSound(sound),
-      onSplit: ({ sound }) => onSound(sound),
-    });
+    const makeSound = ({ x, sound }) => onSound(sound, { side: (x / this.#width) * 2 - 1 });
+    this.#fireworks = new Fireworks({ onBurst: makeSound, onSplit: makeSound });
   }
 
   start() {

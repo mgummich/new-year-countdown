@@ -53,6 +53,28 @@ test('with reduced motion, midnight shows one still picture, also after turning 
   );
 });
 
+test('a firework sounds from the side where it bursts', (t) => {
+  const context = new Proxy({}, { get: () => () => {}, set: () => true });
+  t.after(() => {
+    for (const name of ['innerWidth', 'innerHeight', 'devicePixelRatio', 'addEventListener', 'requestAnimationFrame'])
+      delete globalThis[name];
+  });
+  let drawFrame;
+  Object.assign(globalThis, {
+    innerWidth: 400,
+    innerHeight: 800,
+    devicePixelRatio: 1,
+    addEventListener: () => {},
+    requestAnimationFrame: (callback) => (drawFrame = callback),
+  });
+  const sides = [];
+  const sky = new Sky({ getContext: () => context }, { onSound: (_, { side }) => sides.push(side) });
+  sky.start();
+  for (const x of [0, 200, 400]) sky.launchRocket(x, 300);
+  for (let time = 0; time < 1500; time += 20) drawFrame(time);
+  assert.deepEqual(sides.slice(0, 3), [-1, 0, 1]);
+});
+
 test('snow spreads out once a window without a size gets one', (t) => {
   const { resizeTo } = startSky(t, { width: 0, height: 0 });
   const columns = new Set(resizeTo(800, 400).map(([x]) => x));

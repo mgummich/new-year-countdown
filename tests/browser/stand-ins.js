@@ -6,7 +6,7 @@
 /** Records what would be heard, in `window.fakeAudio`. */
 export const installFakeAudio = (page) =>
   page.addInitScript(() => {
-    const audio = { tones: [], fireworks: 0, output: null };
+    const audio = { tones: [], fireworks: 0, sides: [], output: null };
     window.fakeAudio = audio;
 
     class FakeNode {
@@ -18,6 +18,12 @@ export const installFakeAudio = (page) =>
     }
     window.BiquadFilterNode = FakeNode;
     window.DynamicsCompressorNode = FakeNode;
+    window.StereoPannerNode = class extends FakeNode {
+      constructor(_context, { pan }) {
+        super();
+        audio.sides.push(pan);
+      }
+    };
     window.AudioBufferSourceNode = class extends FakeNode {
       start() {
         audio.fireworks += 1;

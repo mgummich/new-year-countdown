@@ -79,7 +79,17 @@ test('a firework is heard when it bursts, and once more when its sparks split', 
   );
   assert.deepEqual(splits, []);
   run(2.5);
-  assert.deepEqual(splits, [{ sound: 'crackle' }]);
+  assert.deepEqual(splits, [{ x: 200, sound: 'crackle' }]);
+});
+
+test('two fireworks that split at the same time are heard from both places', () => {
+  const { fireworks, splits, run } = setUp();
+  for (const x of [100, 300]) fireworks.launch(x, 200, { kind: 'crossette' });
+  run(4);
+  assert.deepEqual(
+    splits.map(({ x }) => x),
+    [100, 300],
+  );
 });
 
 test('a celebration goes through every show, and through every kind of firework', () => {

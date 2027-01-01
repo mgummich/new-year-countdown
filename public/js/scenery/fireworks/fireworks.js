@@ -72,7 +72,7 @@ export class Fireworks {
   /**
    * @param {object} [options]
    * @param {(burst: {x: number, y: number, kind: string, sound: string}) => void} [options.onBurst]
-   * @param {(split: {sound: string}) => void} [options.onSplit] once for all sparks that split at the same time
+   * @param {(split: {x: number, sound: string}) => void} [options.onSplit] once for all sparks of a burst
    * @param {() => number} [options.random] for tests
    */
   constructor({ onBurst = () => {}, onSplit = () => {}, random = Math.random } = {}) {
@@ -124,9 +124,9 @@ export class Fireworks {
 
     const splitting = ended.filter(({ splitsInto }) => splitsInto);
     for (const spark of splitting) this.#split(spark);
-    for (const kind of new Set(splitting.map(({ splitsInto }) => splitsInto))) {
-      this.#onSplit({ sound: FRAGMENTS[kind].sound });
-    }
+    // Sparks remember the centre of their burst: one sound for each centre.
+    const splitAt = new Map(splitting.map(({ x, splitsInto }) => [x, FRAGMENTS[splitsInto].sound]));
+    for (const [x, sound] of splitAt) this.#onSplit({ x, sound });
     for (const rocket of arrived) this.#burst(rocket);
   }
 

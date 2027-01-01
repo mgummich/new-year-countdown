@@ -44,6 +44,10 @@ test.describe('sound', () => {
       expect(await fireworksHeard()).toBe(0);
       await page.clock.runFor(6000);
       expect(await fireworksHeard()).toBeGreaterThan(0);
+
+      const sides = await page.evaluate(() => window.fakeAudio.sides);
+      expect(new Set(sides).size).toBeGreaterThan(1);
+      for (const side of sides) expect(Math.abs(side)).toBeLessThanOrEqual(1);
     });
   });
 

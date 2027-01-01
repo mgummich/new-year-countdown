@@ -1,5 +1,7 @@
 import { FIREWORK_SOUNDS } from './firework-sounds.js';
 
+/** Less than 1, so that headphones never leave one ear in silence. */
+const STEREO_WIDTH = 0.7;
 const BELL_INTERVAL_S = 1.6;
 const BELL_DECAY_S = 2.6;
 /** Slightly inharmonic partials make a sine stack sound like a bell. */
@@ -58,8 +60,12 @@ export class SoundEngine {
     this.#ringing = [];
   }
 
-  /** @param {string} name one of FIREWORK_SOUNDS */
-  playFirework(name) {
+  /**
+   * @param {string} name one of FIREWORK_SOUNDS
+   * @param {object} [position]
+   * @param {number} [position.side] from -1 on the left to 1 on the right
+   */
+  playFirework(name, { side = 0 } = {}) {
     if (!this.#isRunning()) return;
     const context = this.#context;
     const source = new AudioBufferSourceNode(context, {
@@ -74,7 +80,9 @@ export class SoundEngine {
       const frequency = min + Math.random() * (max - min);
       source.connect(new BiquadFilterNode(context, { type: 'lowpass', frequency })).connect(gain);
     } else source.connect(gain);
-    gain.connect(this.#output);
+    // A window that became smaller can leave a burst outside.
+    const pan = Math.min(Math.max(side, -1), 1) * STEREO_WIDTH;
+    gain.connect(new StereoPannerNode(context, { pan })).connect(this.#output);
     source.start();
   }
 
