@@ -205,7 +205,10 @@ function mayReplace(saved, linked) {
   if (linked.sessionId !== null && linked.sessionId === saved.sessionId) return false;
   const isOver = saved.targetMs <= Date.now();
   const isSame = linked.targetMs === saved.targetMs && linked.timeZone === saved.timeZone;
-  return isOver || isSame || view.confirmReplacing();
+  // Nothing to gain, but a followed session to lose.
+  if (isSame && linked.sessionId === null) return false;
+  // Also asks if only the session differs: from then on, somebody else would control the countdown.
+  return isOver || view.confirmReplacing();
 }
 
 async function chooseLanguage(language) {

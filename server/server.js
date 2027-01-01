@@ -10,6 +10,8 @@ import { SessionStore } from './session-store.js';
 
 const ROUTE = /^\/api\/sessions\/([\w-]{43})(\/events)?$/;
 const MAX_BODY_BYTES = 1000;
+/** Far more than a guest with a working connection ever has waiting. */
+const MAX_PENDING_BYTES = 16_000;
 const LATEST_DATE_MS = 8.64e15;
 
 /** The id of a session is the hash of its key. So only the host can write, although every guest knows the id. */
@@ -63,11 +65,16 @@ export function createSessionServer({ maxSessions = 10_000, maxListeners = 1000,
 
   function streamTo(response, id) {
     response.setHeader('Content-Type', 'text/event-stream');
-    const send = (countdown) => response.write(`data: ${JSON.stringify(countdown)}\n\n`);
+    const write = (text) => {
+      // Otherwise messages for a guest who does not read them would fill the memory. Browsers reconnect.
+      if (response.writableLength > MAX_PENDING_BYTES) response.destroy();
+      else response.write(text);
+    };
+    const send = (countdown) => write(`data: ${JSON.stringify(countdown)}\n\n`);
     const stopListening = store.listen(id, send);
     if (stopListening === null) return response.writeHead(503).end();
     response.flushHeaders(); // Tells the guest that the connection stands, even without a countdown yet.
-    const heartbeat = setInterval(() => response.write(':\n\n'), heartbeatMs);
+    const heartbeat = setInterval(() => write(':\n\n'), heartbeatMs);
     response.on('close', () => {
       clearInterval(heartbeat);
       stopListening();

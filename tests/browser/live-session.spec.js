@@ -70,6 +70,30 @@ test('guests cannot change the countdown of the host, only leave', async ({ page
   await device.close();
 });
 
+test('a link with the same countdown but another session does not take over the host unasked', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const { host, guest, link, device } = await shareWithGuest({ page, browser, baseURL });
+  const foreign = new URL(link);
+  foreign.searchParams.set('session', 'a'.repeat(43));
+  let questions = 0;
+  host.on('dialog', (dialog) => {
+    questions += 1;
+    return dialog.dismiss();
+  });
+  await host.goto(foreign.href);
+  await expect(clock(host)).toBeVisible();
+  expect(questions).toBe(1);
+  await expect(host).not.toHaveURL(/session/);
+
+  // Still the host.
+  await host.locator('#reset').dblclick();
+  await expect(guest.locator('#setup')).toBeVisible();
+  await device.close();
+});
+
 test('the key of the host is not in the link', async ({ page, browser, baseURL }) => {
   const { host, link, device } = await shareWithGuest({ page, browser, baseURL });
   const key = await host.evaluate(() => localStorage.getItem('silvester-countdown:session'));
