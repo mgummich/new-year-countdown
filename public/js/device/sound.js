@@ -11,13 +11,15 @@ const BELL_PARTIALS_HZ = [196, 392, 470, 588];
 const TAP_NOTES_HZ = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
 const GIGGLE_HZ = [784, 988, 831, 1047, 880, 1175];
 const GIGGLE_INTERVAL_S = 0.09;
+/** Between two recordings made in advance, so that the page stays responsive on slow devices. */
+const RECORDING_INTERVAL_MS = 300;
 
 /** All sounds are synthesised with Web Audio, so there are no audio files to ship or license. */
 export class SoundEngine {
   #context = null;
   #output = null;
   #ringing = new Set();
-  /** Recordings of the fireworks, made when first needed. */
+  /** Recordings of the fireworks, made in advance or, if midnight comes first, when needed. */
   #recordings = new Map();
   #volume;
   #enabled = true;
@@ -35,6 +37,7 @@ export class SoundEngine {
       // Volleys add up: the compressor keeps them from distorting.
       this.#output.connect(new DynamicsCompressorNode(this.#context)).connect(this.#context.destination);
       this.#applyVolume();
+      this.#recordFireworks();
     }
     this.#context.resume().catch(() => {});
   }
@@ -134,6 +137,13 @@ export class SoundEngine {
     const panner = new StereoPannerNode(this.#context, { pan });
     panner.connect(this.#output);
     return panner;
+  }
+
+  /** Calculating them takes slow devices a moment, which would make the first fireworks stutter. */
+  #recordFireworks() {
+    Object.keys(FIREWORK_SOUNDS).forEach((name, index) => {
+      setTimeout(() => this.#recordingOf(name), (index + 1) * RECORDING_INTERVAL_MS);
+    });
   }
 
   #recordingOf(name) {

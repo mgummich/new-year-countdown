@@ -54,12 +54,21 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `scenery/fireworks/shows.js` | the shows that take turns, as data |
 | `interface/view.js` | texts, buttons and dialog |
 | `interface/i18n.js` | loads languages and translates |
+| `interface/own-language.js` | finds and loads the visitor's language; starts before `main.js` |
 | `device/sound.js` | synthesises and plays all sounds in the browser |
 | `device/animal-voices.js` | the voices of the animals, as data |
 | `device/firework-sounds.js` | the sounds of the fireworks, as recipes |
 | `device/browser.js` | storage, screen lock, full screen, sharing, installing and offline registration |
 
 The texts are in `interface/languages/` and the names of the cities in `interface/city-names/`, one file per language each. The page loads the visitor's language first and the one of a city when its countdown starts. It needs the second one only for a greeting at midnight, so a slow connection never delays a countdown.
+
+## Slow connections and devices
+
+- **Few round trips:** `index.html` preloads every module that the scripts import, so browsers request them all at once instead of one layer after the other. A test compares the list with the imports. The texts of the visitor's language load at the same time, because `own-language.js` does not wait for `main.js`.
+- **Stylesheet first:** browsers give it a higher priority than the preloaded modules. GitHub Pages respects that, so the page appears as early as without preloading. Servers that ignore priorities show it later, but usable sooner.
+- **Few fonts:** one weight of Nunito serves for all texts. Fonts have a high priority too, so each one delays the scripts.
+- **Coarser sky:** if the canvas stays below about 45 frames per second, `sky.js` draws it with one pixel per CSS pixel for the rest of the visit. Filling pixels is what takes the time, not calculating the sparks.
+- **Sounds in advance:** `sound.js` calculates the sounds of the fireworks shortly after the first tap, one at a time, and not at midnight.
 
 ## Offline mode
 
