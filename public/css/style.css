@@ -204,6 +204,7 @@ button {
   padding: 0 16px;
   pointer-events: auto;
 }
+
 /* --- Game --- */
 /* While somebody plays, the town belongs to the animal; the rest is back as soon as they stop. */
 #game-scene,
@@ -264,7 +265,6 @@ button {
 #game-again {
   padding: 0 8px;
 }
-
 /* The animals are drawn in colour; the print has a single ink. Black areas are solid, all others paper. */
 :root:not([data-design='doodle']) #game-scene [fill^='#'] {
   fill: var(--paper);

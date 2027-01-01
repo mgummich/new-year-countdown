@@ -123,7 +123,7 @@ Five taps in quick succession start a jump-and-run game through the town on disp
 
 - **Rules apart from drawing:** `Run` in `run.js` moves the animal in seconds and units of the SVG, so a run does not depend on the frame rate or the size of the screen. Tests play it without a browser. `gameLevels` in `config.js` says how hard each level is: speed, jumps and gaps.
 - **The town repeats:** `town.js` lines up copies of the scene. Each design names a `lap`, a stretch whose two ends look the same, so that no seam shows.
-- **Nothing in the way:** while `data-game` is on the `html` element, `style.css` hides the title, the share buttons, the foreground and the reset button. They are back when the game stops, at the latest for the final seconds.
+- **Nothing in the way:** while `data-game` is on the `html` element, `style.css` hides the title, the time of the fireworks, the foreground, and the buttons for sharing, resetting and full screen. They are back when the game stops, at the latest for the final seconds.
 - **One drawing per animal:** `style.css` reduces the colours to ink and paper for the print.
 - With reduced motion, the town stands still and only the obstacles move.
 

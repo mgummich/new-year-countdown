@@ -10,6 +10,9 @@ const UNTIL_PANEL_MS = 5000;
 const IN_THE_WAY = ['#countdown-title', '.share', '#reset'];
 
 test.describe('the game', () => {
+  const { presses, hintFromPress, maxPauseMs } = config.gameStart;
+  const hint = (page) => page.locator('#game-hint');
+  const hintFor = (missing) => translations.en.gameHint.replace('{count}', missing);
   const runnerY = (page) =>
     page.evaluate(() => document.getElementById('game-runner').transform.baseVal.consolidate().matrix.f);
   const streetShift = (page) =>
@@ -34,10 +37,6 @@ test.describe('the game', () => {
     await expect(page.locator('#game-scene')).toBeHidden();
     expect(await savedTarget(page)).toEqual(target);
   });
-
-  const { presses, hintFromPress, maxPauseMs } = config.gameStart;
-  const hint = (page) => page.locator('#game-hint');
-  const hintFor = (missing) => translations.en.gameHint.replace('{count}', missing);
 
   for (const key of ['Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
     test(`${key} starts the game when pressed often enough, but only while the clock runs`, async ({ page }) => {

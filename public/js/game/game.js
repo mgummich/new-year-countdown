@@ -33,8 +33,8 @@ export class Game {
   /**
    * @param {object} options
    * @param {typeof import('../config.js').config.gameLevels} options.levels
-   * @param {ReturnType<typeof import('../device/browser.js').createChoiceStore>} options.animalStore keeps the chosen country
-   * @param {ReturnType<typeof import('../device/browser.js').createChoiceStore>} options.levelStore keeps the chosen level
+   * @param {import('../device/browser.js').ChoiceStore} options.animalStore keeps the chosen country
+   * @param {import('../device/browser.js').ChoiceStore} options.levelStore keeps the chosen level
    * @param {import('../scenery/town.js').Town} options.town scrolls by while the animal runs
    * @param {boolean} options.reducedMotion keeps the town still; only the obstacles move
    * @param {(voice: string) => void} options.onJump receives the animal's voice from device/animal-voices.js
