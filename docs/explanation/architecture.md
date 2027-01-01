@@ -70,7 +70,7 @@ A kind of firework only says where its sparks come to rest. `sparkAt()` calculat
 
 ## Play during the countdown
 
-`play()` in `main.js` decides what a tap does while the clock runs: the moon, the tower clock or, everywhere else, the sky. The notes are pentatonic, so any tapping sounds like a tune. In the final seconds taps do nothing. With reduced motion, only the sounds remain.
+The list `toys` in `main.js` says what a tap does while the clock runs: on the moon, on the tower clock or, everywhere else, on the sky. To add a toy, put its selector and reaction before the sky. The notes are pentatonic, so any tapping sounds like a tune. In the final seconds taps do nothing. With reduced motion, only the sounds remain.
 
 ## Designs
 

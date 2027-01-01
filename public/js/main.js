@@ -159,18 +159,33 @@ async function chooseDesign(name) {
   town.showScene(drawPlace(currentTimeZone));
 }
 
-/** Something to do while waiting: the moon giggles, the tower clock strikes and the sky plays notes. */
-function play({ target, clientX, clientY }) {
-  if (target.closest('.moon')) {
-    town.winkMoon();
-    sound.giggle();
-  } else if (target.closest('#tower-clock')) {
-    town.wobbleClock();
-    sound.ringBells(1);
-  } else {
-    sky.scatterStars(clientX, clientY);
-    sound.playNote(1 - clientY / innerHeight);
-  }
+/** Something to do while waiting. The first match reacts, so the sky comes last: it takes every other tap. */
+const toys = [
+  {
+    selector: '.moon',
+    react() {
+      town.winkMoon();
+      sound.giggle();
+    },
+  },
+  {
+    selector: '#tower-clock',
+    react() {
+      town.wobbleClock();
+      sound.ringBells(1);
+    },
+  },
+  {
+    selector: '*',
+    react({ clientX, clientY }) {
+      sky.scatterStars(clientX, clientY);
+      sound.playNote(1 - clientY / innerHeight);
+    },
+  },
+];
+
+function play(event) {
+  toys.find(({ selector }) => event.target.closest(selector)).react(event);
 }
 
 view.bind({
