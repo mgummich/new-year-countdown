@@ -25,6 +25,7 @@ export default {
   aboutTitle: 'これは何？',
   aboutPretend: '時間を選ぶと、塔の時計が真夜中に向かって進みます。夜7時でも、花火と鐘で年越しができます。',
   aboutReal: '都市を選べば、その街の本当の新年をお祝いできます。',
+  aboutGame: '待っている間にすばやく何回かタップすると、ゲームが始まります。',
   aboutPrivacy: '無料で、広告も追跡もありません。一度開けば、インターネットなしでも使えます。',
   sourceCode: 'GitHubのソースコード',
   leftDays: 'あと{days}日{hours}時間',
@@ -44,5 +45,8 @@ export default {
   points: '得点',
   bestScore: '最高',
   animal: 'どうぶつ',
+  level: 'レベル',
+  levelEasy: 'かんたん',
+  levelNormal: 'ふつう',
   jumpHint: 'タップかスペースキーでジャンプ。',
 };

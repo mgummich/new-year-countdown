@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Pilih waktu. Jam menara berjalan menuju tengah malam, lalu kembang api dan lonceng dimulai, bahkan pukul 7 malam.',
   aboutReal: 'Atau pilih kota dan rayakan Tahun Baru yang sebenarnya di sana.',
+  aboutGame: 'Sambil menunggu, ketuk cepat beberapa kali untuk memulai permainan.',
   aboutPrivacy: 'Gratis, tanpa iklan dan tanpa pelacakan. Setelah kunjungan pertama, bisa dipakai tanpa internet.',
   sourceCode: 'Kode sumber di GitHub',
   leftDays: '{days} hari {hours} jam lagi',
@@ -45,5 +46,8 @@ export default {
   points: 'Poin',
   bestScore: 'Terbaik',
   animal: 'Hewan',
+  level: 'Level',
+  levelEasy: 'Mudah',
+  levelNormal: 'Normal',
   jumpHint: 'Ketuk atau tekan spasi untuk melompat.',
 };

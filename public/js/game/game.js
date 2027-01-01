@@ -22,6 +22,7 @@ const byId = (id) => document.getElementById(id);
  * `data-game` on the root element lets style.css hide everything that would be in the way.
  */
 export class Game {
+  #levels;
   #town;
   #reducedMotion;
   #onJump;
@@ -32,7 +33,8 @@ export class Game {
   #frame = 0;
   #crashTimer = 0;
   #previousTime = null;
-  #best = 0;
+  /** The best score of each level, by its name. */
+  #best = new Map();
   #country = null;
   #wasChosen = false;
   /** The visible part of the SVG: its left edge and width. */
@@ -43,12 +45,14 @@ export class Game {
 
   /**
    * @param {object} options
+   * @param {typeof import('../config.js').config.gameLevels} options.levels
    * @param {import('../scenery/town.js').Town} options.town scrolls by while the animal runs
    * @param {boolean} options.reducedMotion keeps the town still; only the obstacles move
    * @param {(voice: string) => void} options.onJump receives the animal's voice from device/animal-voices.js
    * @param {() => void} options.onCrash
    */
-  constructor({ town, reducedMotion, onJump, onCrash }) {
+  constructor({ levels, town, reducedMotion, onJump, onCrash }) {
+    this.#levels = levels;
     this.#town = town;
     this.#reducedMotion = reducedMotion;
     this.#onJump = onJump;
@@ -57,8 +61,18 @@ export class Game {
       this.#wasChosen = true;
       this.#showRunner(event.target.value);
     });
+    byId('game-level').addEventListener('change', () => this.#renderScore());
     byId('game-again').addEventListener('click', () => this.#start());
     byId('stop-game').addEventListener('click', () => this.close());
+  }
+
+  /** Cannot change during a run: the picker is in the panel, which only shows afterwards. */
+  get #level() {
+    return byId('game-level').value;
+  }
+
+  get #bestScore() {
+    return this.#best.get(this.#level) ?? 0;
   }
 
   get isOpen() {
@@ -97,7 +111,7 @@ export class Game {
     byId('game-panel').hidden = true;
     byId('game-obstacles').replaceChildren();
     this.#obstacleElements.clear();
-    this.#run = new Run();
+    this.#run = new Run(this.#levels[this.#level]);
     this.#previousTime = null;
     this.#measure();
     this.#frame = requestAnimationFrame((time) => this.#nextFrame(time));
@@ -114,7 +128,7 @@ export class Game {
   }
 
   #end() {
-    this.#best = Math.max(this.#best, this.#run.score);
+    this.#best.set(this.#level, Math.max(this.#bestScore, this.#run.score));
     this.#renderScore();
     this.#onCrash();
     this.#crashTimer = setTimeout(() => {
@@ -185,7 +199,7 @@ export class Game {
 
   #renderScore() {
     byId('game-score').textContent = this.#run.score;
-    byId('game-best').textContent = this.#best;
+    byId('game-best').textContent = this.#bestScore;
   }
 
   /** Scales every animal to the same size, with its feet on the path. */

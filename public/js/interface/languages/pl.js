@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Wybierz godzinę. Zegar na wieży zbliża się do północy, a potem zaczynają się fajerwerki i bicie dzwonów, nawet o 19.',
   aboutReal: 'Albo wybierz miasto i świętuj tam prawdziwy Nowy Rok.',
+  aboutGame: 'Czekając, dotknij ekranu szybko kilka razy, a zacznie się gra.',
   aboutPrivacy: 'Za darmo, bez reklam i śledzenia. Po pierwszej wizycie działa też bez internetu.',
   sourceCode: 'Kod źródłowy na GitHubie',
   leftDays: 'Jeszcze {days} dni {hours} godz.',
@@ -45,5 +46,8 @@ export default {
   points: 'Punkty',
   bestScore: 'Rekord',
   animal: 'Zwierzę',
+  level: 'Poziom',
+  levelEasy: 'Łatwy',
+  levelNormal: 'Zwykły',
   jumpHint: 'Dotknij lub naciśnij spację, aby skoczyć.',
 };

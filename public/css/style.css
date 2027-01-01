@@ -256,11 +256,15 @@ button {
 .game-panel p {
   margin: 8px 0;
 }
-.game-panel button {
-  width: 100%;
-  background: var(--accent);
-  color: var(--paper);
+/* The longest level names just fit beside the button. */
+#game-level {
+  padding: 0 6px;
+  font-size: 16px;
 }
+#game-again {
+  padding: 0 8px;
+}
+
 /* The animals are drawn in colour; the print has a single ink. Black areas are solid, all others paper. */
 :root:not([data-design='doodle']) #game-scene [fill^='#'] {
   fill: var(--paper);

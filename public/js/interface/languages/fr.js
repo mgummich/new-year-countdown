@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Choisissez une heure. L’horloge de la tour avance vers minuit, puis le feu d’artifice et les cloches commencent, même à 19 heures.',
   aboutReal: 'Ou choisissez une ville et fêtez-y le vrai Nouvel An.',
+  aboutGame: 'En attendant, touche l’écran plusieurs fois rapidement pour lancer un jeu.',
   aboutPrivacy: 'Gratuit, sans publicité ni pistage. Après la première visite, le site marche aussi sans internet.',
   sourceCode: 'Code source sur GitHub',
   leftDays: 'Encore {days} jours {hours} h',
@@ -45,5 +46,8 @@ export default {
   points: 'Points',
   bestScore: 'Record',
   animal: 'Animal',
+  level: 'Niveau',
+  levelEasy: 'Facile',
+  levelNormal: 'Normal',
   jumpHint: 'Touche l’écran ou appuie sur la barre d’espace pour sauter.',
 };

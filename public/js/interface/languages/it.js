@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Scegli un orario. L’orologio della torre corre verso la mezzanotte, poi iniziano i fuochi e le campane, anche alle 7 di sera.',
   aboutReal: 'Oppure scegli una città e festeggia lì il vero Capodanno.',
+  aboutGame: 'Mentre aspetti, tocca velocemente più volte per avviare un gioco.',
   aboutPrivacy: 'Gratis, senza pubblicità né tracciamento. Dopo la prima visita funziona anche senza internet.',
   sourceCode: 'Codice sorgente su GitHub',
   leftDays: 'Mancano {days} giorni {hours} h',
@@ -45,5 +46,8 @@ export default {
   points: 'Punti',
   bestScore: 'Record',
   animal: 'Animale',
+  level: 'Livello',
+  levelEasy: 'Facile',
+  levelNormal: 'Normale',
   jumpHint: 'Tocca o premi la barra spaziatrice per saltare.',
 };

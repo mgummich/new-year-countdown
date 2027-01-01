@@ -66,6 +66,28 @@ test.describe('the game', () => {
     await expect(page.locator('#stop-game')).toBeVisible();
   });
 
+  test('the game loads with the hint, and not before', async ({ page }) => {
+    const requests = [];
+    page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await pressKey(page, 'Space', hintFromPress - 1);
+    expect(requests).not.toContain('/js/game/game.js');
+    await pressKey(page, 'Space', 1);
+    await expect.poll(() => requests).toContain('/js/game/game.js');
+    await expect(page.locator('#stop-game')).toBeHidden();
+  });
+
+  test('a failed head start does not keep the game from starting', async ({ page }) => {
+    await page.route('**/game/game.js', (route) => route.abort());
+    await page.locator('#presets button[data-minutes="5"]').click();
+    const hasFailed = page.waitForEvent('requestfailed');
+    await pressKey(page, 'Space', hintFromPress);
+    await hasFailed;
+    await page.unroute('**/game/game.js');
+    await pressKey(page, 'Space', presses - hintFromPress);
+    await expect(page.locator('#stop-game')).toBeVisible();
+  });
+
   test('after a pause the hint disappears and counting starts again', async ({ page }) => {
     await page.locator('#presets button[data-minutes="5"]').click();
     await pressKey(page, 'Space', presses - 1);
@@ -138,6 +160,32 @@ test.describe('the game', () => {
     await page.keyboard.press('Escape');
     await startGame(page);
     await expect(picker).toHaveValue('FR');
+  });
+
+  test('the easy level is slower and has a best score of its own', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await startGame(page);
+    await page.clock.runFor(UNTIL_PANEL_MS);
+    const level = page.locator('#game-level');
+    const best = page.locator('#game-best');
+    await expect(level).toHaveValue('normal');
+    expect(await level.locator('option').evaluateAll((options) => options.map(({ value }) => value))).toEqual(
+      Object.keys(config.gameLevels),
+    );
+    const normalBest = await best.textContent();
+
+    await level.selectOption('easy');
+    await expect(best).toHaveText('0');
+    await page.locator('#game-again').click();
+    await page.clock.runFor(1000);
+    const easyScore = Number(await page.locator('#game-score').textContent());
+    expect(easyScore).toBeGreaterThan(0);
+    expect(easyScore).toBeLessThan(config.gameLevels.normal.startSpeed / 50);
+
+    await page.clock.runFor(UNTIL_PANEL_MS);
+    await expect(best).not.toHaveText('0');
+    await level.selectOption('normal');
+    await expect(best).toHaveText(normalBest);
   });
 
   test('the final seconds end the game', async ({ page }) => {

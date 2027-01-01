@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Escolha uma hora. O relógio da torre anda até a meia-noite e então começam os fogos e os sinos, mesmo às 7 da noite.',
   aboutReal: 'Ou escolha uma cidade e comemore o Ano-Novo de verdade de lá.',
+  aboutGame: 'Enquanto espera, toque rápido várias vezes para começar um jogo.',
   aboutPrivacy: 'Grátis, sem anúncios nem rastreamento. Depois da primeira visita, funciona também sem internet.',
   sourceCode: 'Código-fonte no GitHub',
   leftDays: 'Faltam {days} dias {hours} h',
@@ -45,5 +46,8 @@ export default {
   points: 'Pontos',
   bestScore: 'Recorde',
   animal: 'Animal',
+  level: 'Nível',
+  levelEasy: 'Fácil',
+  levelNormal: 'Normal',
   jumpHint: 'Toque ou pressione a barra de espaço para pular.',
 };

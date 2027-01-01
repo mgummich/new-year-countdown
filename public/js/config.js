@@ -23,6 +23,35 @@ export const config = Object.freeze({
    * after a longer pause between two of them, counting starts again.
    */
   gameStart: Object.freeze({ presses: 5, hintFromPress: 3, maxPauseMs: 1500 }),
+  /**
+   * How hard the game is; index.html lists the same levels. Lengths are units of the page's SVG: an animal is
+   * up to 110 wide and 84 high. tests/game-run.test.js checks that every obstacle can still be jumped over.
+   *
+   * - `startSpeed`, `maxSpeed`: units per second; `acceleration`: how much faster each second
+   * - `jumpSpeed`, `gravity`: together they decide how high and how long a jump is
+   * - `minGapSeconds`, `extraGapSeconds`: between two obstacles at least the first, plus a random part of the second
+   */
+  gameLevels: Object.freeze({
+    /** For small children. Too slow for the rockets and double gifts, and slow jumps forgive a tap at the wrong time. */
+    easy: {
+      startSpeed: 220,
+      maxSpeed: 330,
+      acceleration: 2,
+      jumpSpeed: 560,
+      gravity: 1250,
+      minGapSeconds: 1.6,
+      extraGapSeconds: 1.4,
+    },
+    normal: {
+      startSpeed: 300,
+      maxSpeed: 520,
+      acceleration: 4,
+      jumpSpeed: 694,
+      gravity: 1929,
+      minGapSeconds: 1.1,
+      extraGapSeconds: 1.2,
+    },
+  }),
   /** How often the page tries again to load the visitor's language if that failed at the start. */
   languageRetryMs: 30_000,
   volume: 0.6,

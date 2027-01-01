@@ -305,6 +305,8 @@ function play(event) {
   toys.find(({ selector }) => event.target.closest(selector)).react(event);
 }
 
+const loadGameCode = () => import('./game/game.js');
+
 /** Taps and keys count together. */
 function countTowardsGame() {
   const { presses, hintFromPress } = config.gameStart;
@@ -312,15 +314,19 @@ function countTowardsGame() {
   if (missing === 0) {
     view.hideGameHint();
     playGame();
-  } else if (missing <= presses - hintFromPress) view.showGameHint(missing);
-  else view.hideGameHint();
+  } else if (missing <= presses - hintFromPress) {
+    view.showGameHint(missing);
+    // A head start on slow connections. If it fails, playGame() tries again and reports it.
+    loadGameCode().catch(() => {});
+  } else view.hideGameHint();
 }
 
 async function playGame() {
   sound.unlock();
   try {
-    const { Game } = await import('./game/game.js');
+    const { Game } = await loadGameCode();
     game ??= new Game({
+      levels: config.gameLevels,
       town,
       reducedMotion,
       onJump: (voice) => sound.playVoice(voice),

@@ -176,7 +176,14 @@
           <select id="game-animal"></select>
         </div>
         <p data-i18n="jumpHint">Tap or press the space bar to jump.</p>
-        <button id="game-again" type="button" data-i18n="playAgain">Again</button>
+        <div class="time-row">
+          <span id="game-level-label" data-i18n="level" hidden>Level</span>
+          <select id="game-level" aria-labelledby="game-level-label">
+            <option value="easy" data-i18n="levelEasy">Easy</option>
+            <option value="normal" data-i18n="levelNormal" selected>Normal</option>
+          </select>
+          <button id="game-again" type="button" data-i18n="playAgain">Again</button>
+        </div>
       </section>
 
       <dialog id="qr-dialog" class="qr-dialog" aria-labelledby="qr-hint">
@@ -239,6 +246,7 @@
             <summary data-i18n="aboutTitle">What is this?</summary>
             <p data-i18n="aboutPretend">Pick a time. The tower clock runs towards midnight, then fireworks and bells begin, even at 7 in the evening.</p>
             <p data-i18n="aboutReal">Or pick a city and celebrate the real New Year there.</p>
+            <p data-i18n="aboutGame">While you wait, tap quickly several times to start a game.</p>
             <p data-i18n="aboutPrivacy">Free, without ads or tracking. After the first visit it also works without internet.</p>
           </details>
           <a class="source" href="https://github.com/mgummich/new-year-countdown" target="_blank" rel="noopener noreferrer" data-i18n="sourceCode">Source code on GitHub</a>

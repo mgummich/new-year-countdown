@@ -26,6 +26,7 @@ export default {
   aboutPretend:
     'Pick a time. The tower clock runs towards midnight, then fireworks and bells begin, even at 7 in the evening.',
   aboutReal: 'Or pick a city and celebrate the real New Year there.',
+  aboutGame: 'While you wait, tap quickly several times to start a game.',
   aboutPrivacy: 'Free, without ads or tracking. After the first visit it also works without internet.',
   sourceCode: 'Source code on GitHub',
   leftDays: '{days} days {hours} h left',
@@ -45,5 +46,8 @@ export default {
   points: 'Points',
   bestScore: 'Best',
   animal: 'Animal',
+  level: 'Level',
+  levelEasy: 'Easy',
+  levelNormal: 'Normal',
   jumpHint: 'Tap or press the space bar to jump.',
 };

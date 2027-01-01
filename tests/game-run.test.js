@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { config } from '../public/js/config.js';
 import { OBSTACLES, Run } from '../public/js/game/run.js';
 
 const FRAME_S = 1 / 60;
@@ -19,7 +20,7 @@ const advance = (run, seconds, view = VIEW) => {
 };
 
 test('without a jump, the run ends at the first obstacle', () => {
-  const run = new Run(seededRandom(1));
+  const run = new Run(config.gameLevels.normal, seededRandom(1));
   advance(run, 10);
   assert.ok(run.isOver);
   const { distance, score } = run;
@@ -29,7 +30,7 @@ test('without a jump, the run ends at the first obstacle', () => {
 });
 
 test('a jump goes up and lands again, and there is no second one in the air', () => {
-  const run = new Run(seededRandom(1));
+  const run = new Run(config.gameLevels.normal, seededRandom(1));
   run.jump();
   advance(run, 0.3);
   const top = run.height;
@@ -43,7 +44,7 @@ test('a jump goes up and lands again, and there is no second one in the air', ()
 });
 
 test('a tap just before landing jumps again', () => {
-  const run = new Run(seededRandom(1));
+  const run = new Run(config.gameLevels.normal, seededRandom(1));
   run.jump();
   advance(run, 0.65);
   assert.ok(run.height > 0);
@@ -54,7 +55,7 @@ test('a tap just before landing jumps again', () => {
 
 test('the slowest and the fastest frames jump equally high', () => {
   const highest = (seconds) => {
-    const run = new Run(seededRandom(1));
+    const run = new Run(config.gameLevels.normal, seededRandom(1));
     let top = 0;
     run.jump();
     for (let time = 0; time < 0.7; time += seconds) {
@@ -66,25 +67,53 @@ test('the slowest and the fastest frames jump equally high', () => {
   assert.ok(Math.abs(highest(1 / 240) - highest(1 / 20)) < 5);
 });
 
-/** On narrow phones and wide screens, where obstacles are placed long before the animal gets there. */
-for (const ahead of [350, 3500]) {
-  test(`whoever jumps in time gets past every obstacle, seeing ${ahead} units ahead`, () => {
-    for (let seed = 1; seed <= 20; seed++) {
-      const run = new Run(seededRandom(seed));
-      const seen = new Set();
-      let before = 0;
-      for (let time = 0; time < 120; time += FRAME_S) {
-        const speed = (run.distance - before) / FRAME_S;
-        before = run.distance;
-        const next = run.obstacles.find(({ at }) => at > run.distance);
-        if (next) seen.add(next.kind);
-        // The top of the jump, after 0.36 seconds, is right above the obstacle.
-        if (next && run.isOnGround && next.at - run.distance < speed * 0.36) run.jump();
-        run.advance(FRAME_S, { behind: 100, ahead });
-        assert.ok(!run.isOver, `seed ${seed}, after ${Math.round(time)} seconds`);
-      }
-      assert.ok(seen.size >= 4, [...seen].join());
-      assert.ok(run.obstacles.length < 20, 'obstacles behind the animal are removed');
-    }
-  });
+/**
+ * Jumps so that the top of the jump is right above each obstacle, or `lateBy` seconds later.
+ * @returns {Set<string>} the kinds of obstacles on the way
+ */
+function playPerfectly(rules, { seed, ahead, lateBy = 0 }) {
+  const run = new Run(rules, seededRandom(seed));
+  const secondsToTop = rules.jumpSpeed / rules.gravity;
+  const seen = new Set();
+  let before = 0;
+  for (let time = 0; time < 120; time += FRAME_S) {
+    const speed = (run.distance - before) / FRAME_S;
+    before = run.distance;
+    const next = run.obstacles.find(({ at }) => at > run.distance);
+    if (next) seen.add(next.kind);
+    if (next && run.isOnGround && next.at - run.distance < speed * (secondsToTop - lateBy)) run.jump();
+    run.advance(FRAME_S, { behind: 100, ahead });
+    assert.ok(!run.isOver, `seed ${seed}, after ${Math.round(time)} seconds`);
+  }
+  assert.ok(run.obstacles.length < 20, 'obstacles behind the animal are removed');
+  return seen;
 }
+const SEEDS = Array.from({ length: 20 }, (_, index) => index + 1);
+
+for (const [level, rules] of Object.entries(config.gameLevels)) {
+  // On narrow phones and wide screens, where obstacles are placed long before the animal gets there.
+  for (const ahead of [350, 3500]) {
+    test(`${level}: whoever jumps in time gets past every obstacle, seeing ${ahead} units ahead`, () => {
+      const possible = Object.keys(OBSTACLES).filter((kind) => OBSTACLES[kind].fromSpeed <= rules.maxSpeed);
+      const seen = new Set(SEEDS.flatMap((seed) => [...playPerfectly(rules, { seed, ahead })]));
+      assert.deepEqual([...seen].sort(), possible.sort());
+    });
+  }
+}
+
+test('the easy level forgives a tap that is a little early or late', () => {
+  for (const lateBy of [-0.15, 0.15]) {
+    for (const seed of SEEDS) playPerfectly(config.gameLevels.easy, { seed, ahead: 350, lateBy });
+  }
+});
+
+test('the rules decide how fast a run is', () => {
+  const distanceAfterOneSecond = (rules) => {
+    const run = new Run({ ...config.gameLevels.normal, ...rules }, seededRandom(1));
+    advance(run, 1);
+    return run.distance;
+  };
+  assert.ok(distanceAfterOneSecond({ startSpeed: 200 }) < distanceAfterOneSecond({ startSpeed: 300 }));
+  assert.ok(distanceAfterOneSecond({ acceleration: 50 }) > distanceAfterOneSecond({ acceleration: 0 }));
+  assert.ok(distanceAfterOneSecond({ maxSpeed: 250 }) < 260);
+});

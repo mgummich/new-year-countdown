@@ -3,20 +3,11 @@
  * page's SVG, `distance` is how far the animal has come, and obstacles stand still at their place `at`.
  */
 
-const START_SPEED = 300;
-const MAX_SPEED = 520;
-const ACCELERATION = 4;
-/** Together: about 125 units high and 0.72 seconds long. */
-const JUMP_SPEED = 694;
-const GRAVITY = 1929;
 /** Narrower than the drawings, so that a near miss counts as one. */
 const RUNNER_WIDTH = 44;
 /** A tap just before landing still counts. */
 const EARLY_JUMP_S = 0.12;
 const FIRST_OBSTACLE_AT = 700;
-/** In seconds, so that faster runs have longer gaps. */
-const MIN_GAP_S = 1.1;
-const EXTRA_GAP_S = 1.2;
 const UNITS_PER_POINT = 50;
 
 /** `fromSpeed` keeps the harder ones for later. obstacles.js has a picture for each. */
@@ -35,13 +26,19 @@ export class Run {
   isOver = false;
   /** @type {{kind: string, at: number}[]} from left to right, `at` is the middle */
   obstacles = [];
-  #speed = START_SPEED;
+  #rules;
+  #speed;
   #climbSpeed = 0;
   #earlyJumpS = 0;
   #random;
 
-  /** @param {() => number} [random] replaceable for tests */
-  constructor(random = Math.random) {
+  /**
+   * @param {typeof import('../config.js').config.gameLevels.normal} rules how hard it is
+   * @param {() => number} [random] replaceable for tests
+   */
+  constructor(rules, random = Math.random) {
+    this.#rules = rules;
+    this.#speed = rules.startSpeed;
     this.#random = random;
   }
 
@@ -54,7 +51,7 @@ export class Run {
   }
 
   jump() {
-    if (this.isOnGround) this.#climbSpeed = JUMP_SPEED;
+    if (this.isOnGround) this.#climbSpeed = this.#rules.jumpSpeed;
     else this.#earlyJumpS = EARLY_JUMP_S;
   }
 
@@ -64,7 +61,8 @@ export class Run {
    */
   advance(seconds, view) {
     if (this.isOver) return;
-    this.#speed = Math.min(this.#speed + ACCELERATION * seconds, MAX_SPEED);
+    const { acceleration, maxSpeed } = this.#rules;
+    this.#speed = Math.min(this.#speed + acceleration * seconds, maxSpeed);
     this.distance += this.#speed * seconds;
     this.#fly(seconds);
     this.#updateObstacles(view);
@@ -74,8 +72,9 @@ export class Run {
   #fly(seconds) {
     this.#earlyJumpS = Math.max(this.#earlyJumpS - seconds, 0);
     if (this.isOnGround) return;
-    this.height += this.#climbSpeed * seconds - (GRAVITY * seconds ** 2) / 2;
-    this.#climbSpeed -= GRAVITY * seconds;
+    const { gravity } = this.#rules;
+    this.height += this.#climbSpeed * seconds - (gravity * seconds ** 2) / 2;
+    this.#climbSpeed -= gravity * seconds;
     if (this.height > 0) return;
     this.height = 0;
     this.#climbSpeed = 0;
@@ -93,7 +92,9 @@ export class Run {
     const kinds = Object.keys(OBSTACLES).filter((kind) => OBSTACLES[kind].fromSpeed <= this.#speed);
     const kind = kinds[Math.floor(this.#random() * kinds.length)];
     const last = this.obstacles.at(-1);
-    const gap = this.#speed * (MIN_GAP_S + this.#random() * EXTRA_GAP_S);
+    const { minGapSeconds, extraGapSeconds } = this.#rules;
+    // In seconds, so that faster runs have longer gaps.
+    const gap = this.#speed * (minGapSeconds + this.#random() * extraGapSeconds);
     // Without a last one, the run has just begun, or the next one is due beyond the view.
     const at = last ? last.at + gap : Math.max(FIRST_OBSTACLE_AT, this.distance + gap);
     return { kind, at };

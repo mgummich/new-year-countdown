@@ -25,6 +25,7 @@ export default {
   aboutTitle: '这是什么？',
   aboutPretend: '选一个时间，塔钟就会走向午夜，然后放烟花、敲钟，晚上七点也可以。',
   aboutReal: '也可以选一座城市，庆祝那里真正的新年。',
+  aboutGame: '等待时快速连续点按几次，就会开始游戏。',
   aboutPrivacy: '免费，没有广告，也不跟踪。打开过一次后，没有网络也能用。',
   sourceCode: 'GitHub 上的源代码',
   leftDays: '还有{days}天{hours}小时',
@@ -44,5 +45,8 @@ export default {
   points: '得分',
   bestScore: '最高',
   animal: '动物',
+  level: '难度',
+  levelEasy: '简单',
+  levelNormal: '普通',
   jumpHint: '点按屏幕或按空格键跳跃。',
 };
