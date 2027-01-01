@@ -3,7 +3,7 @@ export default {
   language: 'Мова',
   design: 'Стиль',
   designPrint: 'Червона гравюра',
-  designDoodle: 'Кольоровий малюнок',
+  designDoodle: 'Яскравий малюнок',
   reset: 'Назад',
   resetConfirm: 'Точно?',
   soundOn: 'Звук увімк.',

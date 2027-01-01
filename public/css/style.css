@@ -369,8 +369,8 @@ button {
   }
 }
 
-@media (max-width: 340px) {
-  /* The names of the designs need the whole line. */
+@media (max-width: 370px) {
+  /* The names of the designs need the whole line: Cyrillic and Greek use system fonts, which can be wide. */
   .language-row + .language-row {
     flex-wrap: wrap;
     row-gap: 0;
@@ -378,6 +378,9 @@ button {
   .language-row + .language-row label {
     flex-basis: 100%;
   }
+}
+
+@media (max-width: 340px) {
   .moon {
     display: none;
   }
