@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import {
+  builtInTexts,
   createTranslator,
   describeTimeLeft,
   formatTimeOfDay,
@@ -32,6 +33,26 @@ test('a language that cannot be loaded does not break the page', async (t) => {
   assert.equal(await loadLanguage('missing'), false);
   assert.equal(isLoaded('missing'), false);
   assert.equal(warn.mock.callCount(), 1);
+});
+
+test('without any language, built-in English texts stand in', () => {
+  const translate = createTranslator('missing');
+  assert.equal(describeTimeLeft(61, translate), '1 min 1 s left');
+  assert.equal(translate('newYearIn', { city: translate('Europe/Paris') }), 'New Year in Europe/Paris');
+});
+
+test('the built-in texts are the English ones that the script writes', async () => {
+  for (const [key, text] of Object.entries(builtInTexts)) assert.equal(text, translations.en[key], key);
+
+  const written = new Set();
+  for (const file of ['view.js', 'i18n.js']) {
+    const code = await readFile(new URL(`../public/js/interface/${file}`, import.meta.url), 'utf8');
+    for (const [line] of code.matchAll(/^.*(?:translate|#label)\(.*$/gm)) {
+      for (const [, key] of line.matchAll(/'(\w+)'/g)) written.add(key);
+    }
+  }
+  written.delete('title'); // Only translated once a language is loaded; index.html has it.
+  assert.deepEqual([...written].sort(), Object.keys(builtInTexts).sort());
 });
 
 test('every language has the same keys and placeholders', () => {

@@ -345,5 +345,7 @@ sky.start();
 await session.prepare();
 openCountdown();
 addEventListener('online', retryLanguage);
+// A single request can fail without the browser ever going offline. Does nothing once the language is there.
+setInterval(retryLanguage, config.languageRetryMs);
 
 registerServiceWorker('sw.js');

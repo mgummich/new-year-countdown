@@ -1,3 +1,4 @@
+import { config } from '../../public/js/config.js';
 import { translations } from '../translations.js';
 import { expect, NOW, openSite, startCity, test } from './site.js';
 
@@ -102,6 +103,32 @@ test.describe('a language that cannot be loaded', () => {
     await expect(page.locator('#clock')).toBeVisible();
     await page.locator('#reset').dblclick();
     await expect(page.locator('#setup')).toBeVisible();
+  });
+
+  test('never shows the internal names of texts, even if English is missing too', async ({ page }) => {
+    const { en } = translations;
+    await makeUnavailable(page, '*');
+    await page.goto('./?lang=fr');
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await expect(page.locator('#countdown-title')).toHaveText(en.almostNewYear);
+    await expect(page.locator('#time-left')).toHaveText(/^\d+ min \d+ s left$/);
+    await expect(page.locator('#fireworks-at')).toHaveText(/^Fireworks at \d/);
+    await page.locator('#sound').click();
+    await expect(page.locator('#sound')).toHaveText(en.soundOff);
+    await page.locator('#reset').click();
+    await expect(page.locator('#reset')).toHaveText(en.resetConfirm);
+  });
+
+  test('is loaded after a while, even if the browser never noticed a problem', async ({ page }) => {
+    await page.clock.install({ time: NOW });
+    await makeUnavailable(page, 'fr');
+    await page.goto('./?lang=fr');
+    await expect(page.locator('#language')).toHaveValue('en');
+    await expect(page.locator('#setup')).toBeVisible();
+
+    await page.unroute(languageFile('fr'));
+    await page.clock.runFor(config.languageRetryMs);
+    await expect(html(page)).toHaveAttribute('lang', 'fr');
   });
 
   for (const missing of ['fr', '*']) {
