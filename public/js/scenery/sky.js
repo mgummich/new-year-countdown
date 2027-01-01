@@ -4,6 +4,10 @@ const STAR_COUNT = 24;
 const SNOWFLAKE_COUNT = 45;
 const MAX_PIXEL_RATIO = 2;
 const MAX_FRAME_S = 0.05;
+/** If frames take longer than this on average, the device is too slow for a sharp picture. */
+const SLOW_FRAME_S = 1 / 45;
+/** How much a single frame counts for the average: enough to react within a second or two, but not to one hiccup. */
+const FRAME_WEIGHT = 0.03;
 const FULL_CIRCLE = Math.PI * 2;
 
 const randomBetween = (min, max) => min + Math.random() * (max - min);
@@ -24,6 +28,8 @@ export class Sky {
   #previousFrameAt = 0;
   /** Whether the canvas shows an earlier state although nothing moves. */
   #isOutdated = true;
+  #averageFrame = 0;
+  #maxPixelRatio = MAX_PIXEL_RATIO;
 
   /**
    * @param {HTMLCanvasElement} canvas
@@ -74,7 +80,7 @@ export class Sky {
   }
 
   #resize() {
-    const ratio = Math.min(devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const ratio = Math.min(devicePixelRatio || 1, this.#maxPixelRatio);
     const scaleX = innerWidth / this.#width;
     const scaleY = innerHeight / this.#height;
     const hadSize = this.#width > 0 && this.#height > 0;
@@ -111,6 +117,7 @@ export class Sky {
     // Clamp the step so that returning from a background tab does not fling everything away.
     const elapsed = Math.min((time - this.#previousFrameAt) / 1000, MAX_FRAME_S);
     this.#previousFrameAt = time;
+    this.#adaptSharpness(elapsed);
     // Asked before the update, so that the frame after the last spark still removes it.
     const isMoving = this.#snowing || this.#fireworks.isActive;
     if (this.#snowing) this.#letItSnow(elapsed);
@@ -119,6 +126,15 @@ export class Sky {
     if (isMoving || this.#isOutdated) this.#draw();
     this.#isOutdated = false;
     requestAnimationFrame((next) => this.#frame(next));
+  }
+
+  /** Filling pixels takes most of the time, so a coarser picture keeps the fireworks smooth on slow devices. */
+  #adaptSharpness(elapsed) {
+    this.#averageFrame += (elapsed - this.#averageFrame) * FRAME_WEIGHT;
+    // Never back again: that would make the picture flicker between both.
+    if (this.#averageFrame <= SLOW_FRAME_S || this.#maxPixelRatio === 1) return;
+    this.#maxPixelRatio = 1;
+    this.#resize();
   }
 
   #letItSnow(elapsed) {

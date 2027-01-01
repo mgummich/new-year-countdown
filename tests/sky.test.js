@@ -116,6 +116,31 @@ test('a sky in which nothing moves is not drawn again', (t) => {
   assert.equal(run(1000), 1, 'once, to remove the fireworks');
 });
 
+test('only slow devices get a coarser picture', (t) => {
+  const context = new Proxy({}, { get: () => () => {}, set: () => true });
+  t.after(() => {
+    for (const name of ['innerWidth', 'innerHeight', 'devicePixelRatio', 'addEventListener', 'requestAnimationFrame'])
+      delete globalThis[name];
+  });
+  let drawFrame;
+  Object.assign(globalThis, {
+    innerWidth: 400,
+    innerHeight: 800,
+    devicePixelRatio: 3,
+    addEventListener: () => {},
+    requestAnimationFrame: (callback) => (drawFrame = callback),
+  });
+  const widthAfterFrames = (frameMs) => {
+    const canvas = { getContext: () => context };
+    new Sky(canvas).start();
+    // One long pause, as after returning from another tab, must not count as slow.
+    for (let frame = 0; frame < 120; frame++) drawFrame(frame * frameMs + (frame > 60 ? 5000 : 0));
+    return canvas.width;
+  };
+  assert.equal(widthAfterFrames(1000 / 60), 800);
+  assert.equal(widthAfterFrames(1000 / 25), 400);
+});
+
 test('snow spreads out once a window without a size gets one', (t) => {
   const { resizeTo } = startSky(t, { width: 0, height: 0 });
   const columns = new Set(resizeTo(800, 400).map(([x]) => x));

@@ -261,3 +261,13 @@ test.describe('offline', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
   });
 });
+
+test('the start buttons have their place before the scripts arrive, so that nothing jumps', async ({ page }) => {
+  const heightOfPresets = () => page.locator('#presets').evaluate((presets) => presets.offsetHeight);
+  await openSite(page, 'en');
+  const height = await heightOfPresets();
+  await page.route('**/js/main.js', (route) => route.abort());
+  await page.reload();
+  await expect(page.locator('#presets button')).toHaveCount(0);
+  expect(await heightOfPresets()).toBe(height);
+});

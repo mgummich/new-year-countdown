@@ -14,9 +14,9 @@ import {
   shareLink,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
-import { languages, loadLanguage, pickLanguage } from './interface/i18n.js';
+import { languages, loadLanguage } from './interface/i18n.js';
+import { languageStore, ownLanguageLoaded, visitorLanguage } from './interface/own-language.js';
 import { View } from './interface/view.js';
-import { VisitorLanguage } from './interface/visitor-language.js';
 import { cities, suggestCity } from './scenery/cities.js';
 import { DEFAULT_DESIGN, loadDesign } from './scenery/designs.js';
 import { Sky } from './scenery/sky.js';
@@ -31,14 +31,11 @@ const IDLE_REMAINING_SECONDS = 300;
 // Before anything is awaited: the browser makes its offer only once.
 setUpInstallButton(document.getElementById('install'));
 
-const requestedLanguage = new URLSearchParams(location.search).get('lang');
-const languageStore = createChoiceStore(config.languageStorageKey);
 const designStore = createChoiceStore(config.designStorageKey);
-/** The page always speaks it, whatever city is on display. */
-const visitorLanguage = new VisitorLanguage(
-  pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]),
-);
-await visitorLanguage.start();
+const firstDesign = designStore.load() ?? DEFAULT_DESIGN;
+// Only a head start, while the texts are still loading: useDesign() below waits for it.
+loadDesign(firstDesign);
+await ownLanguageLoaded;
 
 const sound = new SoundEngine({ volume: config.volume });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -338,7 +335,7 @@ document.addEventListener('pointerup', (event) => {
   }
 });
 
-await useDesign(designStore.load() ?? DEFAULT_DESIGN);
+await useDesign(firstDesign);
 setUpFullscreenButton(document.getElementById('fullscreen'));
 sky.start();
 
