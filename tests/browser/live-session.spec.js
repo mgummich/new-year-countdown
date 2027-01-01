@@ -1,3 +1,4 @@
+import { config } from '../../public/js/config.js';
 import { translations } from '../translations.js';
 import { expect, openSite, savedTarget, startCity, test } from './site.js';
 import { offerShareSheet } from './stand-ins.js';
@@ -128,6 +129,19 @@ test('without the session server, the link still leads to the countdown', async 
   await sameCountdown(guest, host);
   await late.close();
   await device.close();
+});
+
+test('a malformed session saved by an earlier version is dropped', async ({ page }) => {
+  await offerLiveSessions(page.context());
+  await openSite(page, 'de');
+  const saved = JSON.stringify({ targetMs: Date.now() + 30 * 60_000, timeZone: null, sessionId: 'nonsense' });
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [config.storageKey, saved]);
+  const requests = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.reload();
+  await expect(clock(page)).toBeVisible();
+  await expect(page).not.toHaveURL(/session/);
+  expect(requests.filter((url) => url.includes('/api/'))).toEqual([]);
 });
 
 test('a copy without a session server never asks for one', async ({ page }) => {
