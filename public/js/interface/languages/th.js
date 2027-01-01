@@ -38,7 +38,6 @@ export default {
   qrCodeHint: 'สแกนด้วยกล้องของอุปกรณ์อื่น',
   close: 'ปิด',
   replaceCountdown: 'อุปกรณ์นี้กำลังนับถอยหลังอยู่แล้ว เปลี่ยนเป็นการนับถอยหลังจากลิงก์ไหม?',
-  play: 'เล่น',
   stopGame: 'หยุด',
   playAgain: 'อีกครั้ง',
   points: 'คะแนน',

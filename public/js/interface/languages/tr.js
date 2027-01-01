@@ -39,7 +39,6 @@ export default {
   qrCodeHint: 'Başka bir cihazın kamerasıyla tarayın.',
   close: 'Kapat',
   replaceCountdown: 'Bu cihazda zaten bir geri sayım var. Bağlantıdakiyle değiştirilsin mi?',
-  play: 'Oyna',
   stopGame: 'Bitir',
   playAgain: 'Tekrar',
   points: 'Puan',

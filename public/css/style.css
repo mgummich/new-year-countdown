@@ -486,10 +486,6 @@ button {
   .toolbar {
     max-width: calc(100% - 32px);
   }
-  /* Three buttons just fit below the tower clock. */
-  .share {
-    gap: 3px;
-  }
 }
 
 /* Large digits reach further down: keep the tip of the tower below the texts. */
@@ -524,14 +520,8 @@ button {
   .share {
     right: 16px;
     left: auto;
-    grid-template-columns: auto auto;
-    justify-content: end;
+    justify-items: end;
     transform: none;
-  }
-  /* A line of its own, so that some sky stays free to tap above. */
-  #share {
-    grid-column: 1 / -1;
-    justify-self: end;
   }
   [data-game] .game-status {
     display: inline-block;

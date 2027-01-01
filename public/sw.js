@@ -42,6 +42,7 @@ const ASSETS = [
   './js/device/firework-sounds.js',
   './js/device/sound.js',
   './js/game/game.js',
+  './js/game/keys.js',
   './js/game/obstacles.js',
   './js/game/run.js',
   './js/game/runners.js',

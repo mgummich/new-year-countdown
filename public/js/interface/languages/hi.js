@@ -38,7 +38,6 @@ export default {
   qrCodeHint: 'किसी दूसरे डिवाइस के कैमरे से स्कैन करें।',
   close: 'बंद करें',
   replaceCountdown: 'इस डिवाइस पर पहले से एक काउंटडाउन चल रहा है। उसे लिंक वाले से बदलें?',
-  play: 'खेलें',
   stopGame: 'रोकें',
   playAgain: 'फिर से',
   points: 'अंक',

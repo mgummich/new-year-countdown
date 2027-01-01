@@ -22,7 +22,8 @@ for (const language of languages) {
     expect(await stageProblems(page, 'countdown')).toEqual([]);
     expect(await toolbarProblems(page)).toEqual([]);
 
-    await page.locator('#play').click();
+    await expect(page.locator('body')).toBeFocused(); // A hidden button keeps the focus for one more frame.
+    await page.keyboard.press('Space');
     await expect(page.locator('#stop-game')).toBeVisible();
     expect(await gameProblems(page)).toEqual([]);
     expect(await toolbarProblems(page)).toEqual([]);

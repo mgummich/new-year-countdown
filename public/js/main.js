@@ -14,6 +14,7 @@ import {
   shareLink,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
+import { isPlayKey } from './game/keys.js';
 import { languages, loadLanguage } from './interface/i18n.js';
 import { languageStore, ownLanguageLoaded, visitorLanguage } from './interface/own-language.js';
 import { View } from './interface/view.js';
@@ -290,6 +291,11 @@ const toys = [
     },
   },
   {
+    // For phones, which have no keys to start the game with.
+    selector: '#ground, #ground-texture',
+    react: playGame,
+  },
+  {
     selector: '*',
     react(event) {
       sky.scatterStars(event.clientX, event.clientY);
@@ -335,7 +341,6 @@ view.bind({
     sound.unlock();
     beginOwn(nextNewYear(timeZone, new Date()), timeZone);
   },
-  onPlay: playGame,
   onShare: () => shareLink({ title: document.title, url: createLinkForGuests() }),
   onShowQrCode: () => createQrCode(createLinkForGuests()),
   onReset() {
@@ -359,6 +364,12 @@ document.addEventListener('pointerup', (event) => {
   if (currentPhase === Phase.CELEBRATING) {
     sky.launchRocket(event.clientX, Math.min(event.clientY, innerHeight * 0.7));
   }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (currentPhase !== Phase.COUNTING || game?.isOpen || !isPlayKey(event)) return;
+  event.preventDefault();
+  playGame();
 });
 
 await useDesign(firstDesign);

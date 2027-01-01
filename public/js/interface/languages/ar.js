@@ -38,7 +38,6 @@ export default {
   qrCodeHint: 'امسح الرمز بكاميرا جهاز آخر.',
   close: 'إغلاق',
   replaceCountdown: 'يعمل عد تنازلي بالفعل على هذا الجهاز. هل تريد استبداله بالعد من الرابط؟',
-  play: 'العب',
   stopGame: 'إيقاف',
   playAgain: 'مرة أخرى',
   points: 'النقاط',

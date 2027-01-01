@@ -14,8 +14,14 @@ test.describe('the game', () => {
     page.evaluate(() => document.getElementById('street').transform.baseVal.consolidate()?.matrix.e ?? 0);
   const copies = (page) => page.locator('#street > use');
 
+  /** Browsers take the focus from a hidden button one frame later; until then it would get the key. */
+  async function pressWithoutFocus(page, key) {
+    await expect(page.locator('body')).toBeFocused();
+    await page.keyboard.press(key);
+  }
+
   async function startGame(page) {
-    await page.locator('#play').click();
+    await pressWithoutFocus(page, 'Space');
     await expect(page.locator('#stop-game')).toBeVisible();
   }
 
@@ -36,6 +42,35 @@ test.describe('the game', () => {
     await expect(page.locator('#stop-game')).toBeHidden();
     await expect(page.locator('#game-scene')).toBeHidden();
     expect(await savedTarget(page)).toEqual(target);
+  });
+
+  for (const key of ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+    test(`${key} starts the game, but only while the clock runs`, async ({ page }) => {
+      await pressWithoutFocus(page, key);
+      await expect(page.locator('#stop-game')).toBeHidden();
+      await page.locator('#presets button[data-minutes="5"]').click();
+      await pressWithoutFocus(page, key);
+      await expect(page.locator('#stop-game')).toBeVisible();
+    });
+  }
+
+  test('a tap on the ground starts the game, for phones without keys', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    const { width, height } = page.viewportSize();
+    await page.mouse.click(width * 0.02, height - 4);
+    await expect(page.locator('#stop-game')).toBeVisible();
+  });
+
+  test('shortcuts and buttons keep their keys', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await page.keyboard.press('Control+ArrowUp');
+    await page.locator('#sound').focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('#show-qr-code').click();
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#qr-dialog')).toBeVisible();
+    await expect(page.locator('#stop-game')).toBeHidden();
   });
 
   test('a tap and the keys jump, and the animal of the city is heard', async ({ page }) => {
@@ -102,9 +137,10 @@ test.describe('the game', () => {
   test('without the code of the game, the countdown goes on', async ({ page }) => {
     await page.route('**/game/game.js', (route) => route.abort());
     await page.locator('#presets button[data-minutes="5"]').click();
-    await page.locator('#play').click();
+    await pressWithoutFocus(page, 'Space');
     await page.clock.runFor(1000);
-    await expect(page.locator('#play')).toBeVisible();
+    await expect(page.locator('#share')).toBeVisible();
+    await expect(page.locator('#stop-game')).toBeHidden();
     await expect(page.locator('#countdown')).toBeVisible();
   });
 

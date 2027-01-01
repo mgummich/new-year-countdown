@@ -1,3 +1,4 @@
+import { isPlayKey } from './keys.js';
 import { obstacles } from './obstacles.js';
 import { Run } from './run.js';
 import { runners } from './runners.js';
@@ -90,7 +91,6 @@ export class Game {
     byId('game-panel').hidden = true;
     byId('stop-game').hidden = true;
     this.#town.stopScrolling();
-    byId('play').focus({ preventScroll: true }); // Does nothing if the countdown has moved on.
   }
 
   #start() {
@@ -129,11 +129,10 @@ export class Game {
 
   #handleKey(event) {
     if (event.key === 'Escape') this.close();
-    if (event.key !== ' ' && event.key !== 'ArrowUp') return;
-    // There, these keys press the button or open the list.
-    if (event.target.closest('button, select')) return;
+    if (!isPlayKey(event)) return;
     event.preventDefault();
-    if (!event.repeat) this.#jump();
+    if (byId('game-panel').hidden) this.#jump();
+    else this.#start();
   }
 
   #jump() {
