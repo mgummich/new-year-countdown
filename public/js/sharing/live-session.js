@@ -4,6 +4,8 @@
  */
 const SESSIONS_URL = 'api/sessions/';
 const RETRY_DELAY_MS = 5000;
+/** Without a limit, one lost connection could hold up every later change for minutes. */
+const SEND_TIMEOUT_MS = 10_000;
 
 const toBase64Url = (bytes) =>
   btoa(String.fromCharCode(...bytes))
@@ -148,10 +150,12 @@ async function send({ id, key, countdown }) {
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(countdown),
       keepalive: true, // Also arrives if the page is closed right after a reset.
+      signal: AbortSignal.timeout?.(SEND_TIMEOUT_MS), // Older browsers wait as long as they like.
     });
     if (!ok) console.warn('Live session not updated:', status);
-    return status < 500;
+    // 429: a reverse proxy limits the requests, as docs/guides/hosting.md recommends.
+    return status < 500 && status !== 429;
   } catch {
-    return false; // Offline.
+    return false; // Offline, or no answer in time.
   }
 }

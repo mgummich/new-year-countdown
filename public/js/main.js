@@ -77,8 +77,8 @@ let chosenLanguage = null;
 
 /** The latest choice in the design picker, for the same reason. */
 let chosenDesign = null;
-/** Draws places in the current design; useDesign() sets it. */
-let drawPlace;
+/** Draws places in the current design; useDesign() sets it. Somebody may start before the saved one has loaded. */
+let { draw: drawPlace } = await loadDesign(DEFAULT_DESIGN);
 
 const countdown = new Countdown({
   finalSeconds: config.finalSeconds,
