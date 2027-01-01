@@ -6,6 +6,8 @@ const secondGreeting = (page) => page.locator('#second-greeting');
 const languageFile = (language) => `**/languages/${language}.js`;
 const makeUnavailable = (page, language) => page.route(languageFile(language), (route) => route.abort());
 
+const reconnect = (page) => page.evaluate(() => dispatchEvent(new Event('online')));
+
 /** Holds the file of a language back. The returned function delivers it and waits until the page could react. */
 async function holdBack(page, language) {
   const { promise: released, resolve: release } = Promise.withResolvers();
@@ -100,6 +102,34 @@ test.describe('a language that cannot be loaded', () => {
     await expect(page.locator('#clock')).toBeVisible();
     await page.locator('#reset').dblclick();
     await expect(page.locator('#setup')).toBeVisible();
+  });
+
+  for (const missing of ['fr', '*']) {
+    test(`is loaded once the connection is back (${missing})`, async ({ page }) => {
+      await makeUnavailable(page, missing);
+      await page.goto('./?lang=fr');
+      await page.locator('#presets button[data-minutes="5"]').click();
+      await expect(page.locator('#clock')).toBeVisible();
+
+      await page.unroute(languageFile(missing));
+      await reconnect(page);
+      await expect(html(page)).toHaveAttribute('lang', 'fr');
+      await expect(page.locator('#language')).toHaveValue('fr');
+      await expect(page.locator('#countdown-title')).toHaveText(translations.fr.almostNewYear);
+      await expect(page.locator('#time-left')).toHaveText(/^Encore /);
+    });
+  }
+
+  test('does not replace a later choice once the connection is back', async ({ page }) => {
+    await makeUnavailable(page, 'fr');
+    await page.goto('./?lang=fr');
+    await page.locator('#language').selectOption('es');
+    await expect(html(page)).toHaveAttribute('lang', 'es');
+
+    await page.unroute(languageFile('fr'));
+    await reconnect(page);
+    await page.waitForTimeout(200); // No reaction is expected, which cannot be waited for.
+    await expect(html(page)).toHaveAttribute('lang', 'es');
   });
 
   test('resets the picker', async ({ page }) => {

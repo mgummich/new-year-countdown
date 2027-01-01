@@ -14,7 +14,7 @@ import {
   shareLink,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
-import { FALLBACK_LANGUAGE, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
+import { FALLBACK_LANGUAGE, isLoaded, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
 import { View } from './interface/view.js';
 import { cities, suggestCity } from './scenery/cities.js';
 import { DEFAULT_DESIGN, loadDesign } from './scenery/designs.js';
@@ -33,8 +33,9 @@ setUpInstallButton(document.getElementById('install'));
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const languageStore = createChoiceStore(config.languageStorageKey);
 const designStore = createChoiceStore(config.designStorageKey);
+const preferredLanguage = pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]);
 /** The visitor's language. The page always speaks it, whatever city is on display. */
-let ownLanguage = pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]);
+let ownLanguage = preferredLanguage;
 if (!(await loadLanguage(ownLanguage))) {
   ownLanguage = FALLBACK_LANGUAGE;
   await loadLanguage(ownLanguage);
@@ -240,6 +241,13 @@ async function chooseLanguage(language) {
   showPlace(currentTimeZone);
 }
 
+/** Makes up for a language that could not be loaded at the start, unless the visitor has chosen one since. */
+async function retryPreferredLanguage() {
+  if (isLoaded(preferredLanguage) || !(await loadLanguage(preferredLanguage)) || chosenLanguage !== null) return;
+  ownLanguage = preferredLanguage;
+  showPlace(currentTimeZone);
+}
+
 async function useDesign(name) {
   chosenDesign = name;
   const design = await loadDesign(name);
@@ -346,5 +354,6 @@ sky.start();
 
 await session.prepare();
 openCountdown();
+addEventListener('online', retryPreferredLanguage);
 
 registerServiceWorker('sw.js');
