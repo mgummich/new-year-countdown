@@ -10,7 +10,7 @@ First version:
 - Five firework shows that take turns, with eleven kinds of fireworks such as hearts, smileys, flowers and golden rain, and sounds to match: bangs, deep booms, chimes, whistles and crackling, in stereo
 - Start in 1 to 60 minutes, at a fixed time with a suggestion, or as a rehearsal
 - Real countdown to New Year in one of 39 cities in every whole-hour time zone, each with its own scenery and a greeting in its own language
-- Links to the countdown of a city, such as `?city=Asia/Tokyo`, with a share button
+- Links to the countdown of a city, such as `?city=Asia/Tokyo`, with a share button and a preview in chat apps
 - 21 languages, with a language picker on the page
 - Short explanation and a link to the source code on the page
 - Two designs to choose from: a print with one ink on paper, and a colourful hand-drawn doodle with sights, animals, vehicles and food of every city

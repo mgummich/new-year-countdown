@@ -47,7 +47,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 - Let optional browser features fail softly: storage, wake lock, fullscreen, audio and offline mode may all be missing.
 - Draw every city in both designs (tested). The print uses only `--ink` and `--paper`; `designs.js`, the icons, the manifest, `theme-color` and `docs/stylesheets/print.css` repeat them. The doodle takes its colours from `scenery/doodle/pen.js`.
 - Use only the colour variables from `style.css` for controls, so that they follow the design.
-- Use relative URLs: the site must work below a sub-path such as `/<repo>/`.
+- Use relative URLs: the site must work below a sub-path such as `/<repo>/`. Only `og:image` needs a full address.
 - Keep tests outside `public/`, or they get published.
 - Write documentation, code and comments in English. Texts on the page live in `interface/languages/`, names of cities in `interface/city-names/`.
 

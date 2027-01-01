@@ -10,6 +10,8 @@ The folder `public/` is the finished site. There is no build step, and the site 
 
 The site appears at `https://YOUR-NAME.github.io/new-year-countdown/` and this documentation below it at `docs/`. Every push to `main` is tested and then published.
 
+Chat apps show a picture beside a shared link. Its address must be complete, so your copy shows the one of the original site. To use your own, change `og:image` in `public/index.html`.
+
 ## Docker
 
 ```sh
