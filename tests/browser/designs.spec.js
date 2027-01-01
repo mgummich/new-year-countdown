@@ -42,6 +42,27 @@ test('keeps the print when the doodle cannot be loaded', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-design', 'print');
 });
 
+test('a countdown can start while the saved design is still loading', async ({ page }) => {
+  await openSite(page, 'en');
+  await chooseDoodle(page);
+  const { promise: isReleased, resolve: release } = Promise.withResolvers();
+  await page.route('**/scenery/doodle/scenes.js', async (route) => {
+    await isReleased;
+    await route.continue();
+  });
+  const isRequested = page.waitForRequest('**/scenery/doodle/scenes.js');
+  await page.reload({ waitUntil: 'commit' });
+  await isRequested;
+  await page.locator('#presets button').first().click();
+  await expect(page.locator('#countdown')).toBeVisible();
+  const print = await scenery(page);
+
+  release();
+  await expect(page.locator('html')).toHaveAttribute('data-design', 'doodle');
+  await expect.poll(() => scenery(page)).not.toBe(print);
+  await expect(page.locator('#countdown')).toBeVisible();
+});
+
 test('the layout holds in every language', async ({ page }) => {
   for (const language of languages) {
     await openSite(page, language);
