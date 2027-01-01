@@ -8,8 +8,9 @@ First version:
 
 - Countdown with tower clock, digital clock, fireworks and bells
 - Start in 1 to 60 minutes, at a fixed time, or as a rehearsal
-- Real countdown to New Year in one of 17 cities, each with its own scenery and in its own language
-- Ten languages
+- Real countdown to New Year in one of 39 cities in every whole-hour time zone, each with its own scenery and in its own language
+- 21 languages, with a language picker on the page
+- Short explanation and a link to the source code on the page
 - Look of a print with one ink on paper
 - Offline mode that also steps in after 3 seconds on a stalled connection and when the server reports an error
 - Publishing through GitHub Pages or Docker

@@ -3,15 +3,16 @@ import { config } from './config.js';
 import { Countdown, Phase } from './countdown/countdown.js';
 import { nextNewYear, nextOccurrence, pretendSecondOfDay } from './countdown/time.js';
 import {
+  createLanguageStore,
   createScreenWakeLock,
   createTargetStore,
   registerServiceWorker,
   setUpFullscreenButton,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
-import { pickLanguage } from './interface/i18n.js';
+import { pickLanguage, translations } from './interface/i18n.js';
 import { View } from './interface/view.js';
-import { cities } from './scenery/cities.js';
+import { cities, suggestCity } from './scenery/cities.js';
 import { Sky } from './scenery/sky.js';
 import { Town } from './scenery/town.js';
 
@@ -19,7 +20,9 @@ import { Town } from './scenery/town.js';
 const IDLE_REMAINING_SECONDS = 300;
 
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
-const ownLanguage = pickLanguage([requestedLanguage, ...navigator.languages]);
+const languageStore = createLanguageStore(config.languageStorageKey);
+/** The visitor's language, as opposed to the one of a city. */
+let ownLanguage = pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]);
 
 const sound = new SoundEngine({ volume: config.volume });
 const sky = new Sky(document.getElementById('sky'), {
@@ -27,7 +30,17 @@ const sky = new Sky(document.getElementById('sky'), {
   onBurst: () => sound.bang(),
 });
 const town = new Town();
-const view = new View({ language: ownLanguage, config, timeZones: Object.keys(cities) });
+const view = new View({
+  language: ownLanguage,
+  config,
+  languages: Object.keys(translations),
+  timeZones: Object.keys(cities),
+  suggestedTimeZone: suggestCity({
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    language: ownLanguage,
+    now: new Date(),
+  }),
+});
 const wakeLock = createScreenWakeLock();
 const targetStore = createTargetStore(config.storageKey);
 
@@ -76,7 +89,17 @@ function reset() {
   countdown.stop();
 }
 
+/** Only offered in the setup dialog, so the village is the place to show. */
+function chooseLanguage(language) {
+  ownLanguage = language;
+  languageStore.save(language);
+  // Otherwise a `?lang=` in the address would win again after a reload.
+  history.replaceState(null, '', location.pathname);
+  showPlace(null);
+}
+
 view.bind({
+  onChooseLanguage: chooseLanguage,
   onStartIn(seconds) {
     sound.unlock();
     begin(Date.now() + seconds * 1000);

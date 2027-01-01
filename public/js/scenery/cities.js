@@ -1,8 +1,10 @@
+import { nextNewYear } from '../countdown/time.js';
 import * as draw from './landmarks.js';
 
 /**
  * Cities with a real countdown, by time zone, in the order in which New Year reaches them.
  * The page speaks the city's `language` while its countdown runs; the names are in i18n.js.
+ * Use zone names that older browsers know too: `Europe/Kiev`, because `Europe/Kyiv` makes them fail.
  * `ground` names a texture of index.html, `landmarks` the drawings left and right of the tower.
  */
 export const cities = {
@@ -22,6 +24,14 @@ export const cities = {
     tower: draw.clockTower('spire', 'bricks'),
     landmarks: [draw.sailingBoat, draw.skyTower],
   },
+  'Pacific/Fiji': {
+    language: 'en',
+    snows: false,
+    backdrop: 'palms',
+    ground: 'waves',
+    tower: draw.clockTower('thatch', 'bricks'),
+    landmarks: [draw.palms, draw.bure],
+  },
   'Australia/Sydney': {
     language: 'en',
     snows: false,
@@ -29,6 +39,22 @@ export const cities = {
     ground: 'waves',
     tower: draw.clockTower('pediment', 'courses'),
     landmarks: [draw.operaHouse, draw.archBridge],
+  },
+  'Australia/Brisbane': {
+    language: 'en',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'grass',
+    tower: draw.clockTower('pediment', 'bricks'),
+    landmarks: [draw.steelBridge, draw.koalaTree],
+  },
+  'Asia/Seoul': {
+    language: 'ko',
+    snows: true,
+    backdrop: 'skyline',
+    ground: 'snow',
+    tower: draw.clockTower('pagoda', 'courses'),
+    landmarks: [draw.seoulTower, draw.palaceGate],
   },
   'Asia/Tokyo': {
     language: 'ja',
@@ -54,6 +80,22 @@ export const cities = {
     tower: draw.clockTower('pagoda', 'columns'),
     landmarks: [draw.watArun, draw.goldenStupa],
   },
+  'Asia/Jakarta': {
+    language: 'id',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'grass',
+    tower: draw.clockTower('pagoda'),
+    landmarks: [draw.monas, draw.gadangHouse],
+  },
+  'Asia/Dhaka': {
+    language: 'bn',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'waves',
+    tower: draw.clockTower('dome', 'columns'),
+    landmarks: [draw.shaheedMinar, draw.parliamentOfDhaka],
+  },
   'Asia/Kolkata': {
     language: 'bn',
     snows: false,
@@ -61,6 +103,14 @@ export const cities = {
     ground: 'grass',
     tower: draw.clockTower('dome', 'bricks'),
     landmarks: [draw.steelBridge, draw.victoriaMemorial],
+  },
+  'Asia/Almaty': {
+    language: 'ru',
+    snows: true,
+    backdrop: 'skyline',
+    ground: 'snow',
+    tower: draw.clockTower('dome', 'courses'),
+    landmarks: [draw.snowyMountains, draw.ascensionCathedral],
   },
   'Asia/Dubai': {
     language: 'ar',
@@ -78,6 +128,14 @@ export const cities = {
     tower: draw.clockTower('dome', 'courses'),
     landmarks: [draw.blueMosque, draw.galataTower],
   },
+  'Africa/Nairobi': {
+    language: 'sw',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'grass',
+    tower: draw.clockTower('steps', 'courses'),
+    landmarks: [draw.kicc, draw.acaciaAndGiraffe],
+  },
   'Europe/Athens': {
     language: 'el',
     snows: false,
@@ -85,6 +143,22 @@ export const cities = {
     ground: 'grass',
     tower: draw.clockTower('pediment', 'columns'),
     landmarks: [draw.parthenon, draw.cypressesAndHouse],
+  },
+  'Africa/Cairo': {
+    language: 'ar',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'sand',
+    tower: draw.clockTower('dome', 'bricks'),
+    landmarks: [draw.pyramids, draw.cairoTower],
+  },
+  'Europe/Kiev': {
+    language: 'uk',
+    snows: true,
+    backdrop: 'skyline',
+    ground: 'snow',
+    tower: draw.clockTower('dome', 'columns'),
+    landmarks: [draw.goldenDomes, draw.independenceColumn],
   },
   'Europe/Berlin': {
     language: 'de',
@@ -94,6 +168,46 @@ export const cities = {
     tower: draw.clockTower('spire', 'bricks'),
     landmarks: [draw.brandenburgGate, draw.berlinTvTower],
   },
+  'Europe/Paris': {
+    language: 'fr',
+    snows: true,
+    backdrop: 'skyline',
+    ground: 'snow',
+    tower: draw.clockTower('belfry', 'courses'),
+    landmarks: [draw.eiffelTower, draw.arcDeTriomphe],
+  },
+  'Europe/Madrid': {
+    language: 'es',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'grass',
+    tower: draw.clockTower('belfry', 'bricks'),
+    landmarks: [draw.puertaDeAlcala, draw.leaningTowers],
+  },
+  'Europe/Rome': {
+    language: 'it',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'grass',
+    tower: draw.clockTower('pediment', 'courses'),
+    landmarks: [draw.colosseum, draw.stPeters],
+  },
+  'Europe/Amsterdam': {
+    language: 'nl',
+    snows: true,
+    backdrop: 'skyline',
+    ground: 'waves',
+    tower: draw.clockTower('spire', 'bricks'),
+    landmarks: [draw.canalHouses, draw.windmill],
+  },
+  'Europe/Warsaw': {
+    language: 'pl',
+    snows: true,
+    backdrop: 'skyline',
+    ground: 'snow',
+    tower: draw.clockTower('spire', 'columns'),
+    landmarks: [draw.palaceOfCulture, draw.sigismundColumn],
+  },
   'Europe/London': {
     language: 'en',
     snows: true,
@@ -102,6 +216,22 @@ export const cities = {
     tower: draw.clockTower('belfry', 'columns'),
     landmarks: [draw.londonEye, draw.towerBridge],
   },
+  'Atlantic/Azores': {
+    language: 'pt',
+    snows: false,
+    backdrop: 'palms',
+    ground: 'waves',
+    tower: draw.clockTower('belfry'),
+    landmarks: [draw.cityGates, draw.lighthouse],
+  },
+  'America/Noronha': {
+    language: 'pt',
+    snows: false,
+    backdrop: 'palms',
+    ground: 'sand',
+    tower: draw.clockTower('thatch'),
+    landmarks: [draw.morroDoPico, draw.palms],
+  },
   'America/Sao_Paulo': {
     language: 'pt',
     snows: false,
@@ -109,6 +239,22 @@ export const cities = {
     ground: 'grass',
     tower: draw.clockTower('steps'),
     landmarks: [draw.altinoArantes, draw.cableBridge],
+  },
+  'America/Argentina/Buenos_Aires': {
+    language: 'es',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'waves',
+    tower: draw.clockTower('pediment'),
+    landmarks: [draw.obelisk, draw.womansBridge],
+  },
+  'America/Puerto_Rico': {
+    language: 'es',
+    snows: false,
+    backdrop: 'palms',
+    ground: 'waves',
+    tower: draw.clockTower('belfry', 'bricks'),
+    landmarks: [draw.sentryBox, draw.palms],
   },
   'America/New_York': {
     language: 'en',
@@ -126,6 +272,22 @@ export const cities = {
     tower: draw.clockTower('steps', 'bricks'),
     landmarks: [draw.willisTower, draw.cloudGate],
   },
+  'America/Mexico_City': {
+    language: 'es',
+    snows: false,
+    backdrop: 'skyline',
+    ground: 'sand',
+    tower: draw.clockTower('dome', 'courses'),
+    landmarks: [draw.angelOfIndependence, draw.sunPyramid],
+  },
+  'America/Denver': {
+    language: 'en',
+    snows: true,
+    backdrop: 'skyline',
+    ground: 'snow',
+    tower: draw.clockTower('pediment', 'bricks'),
+    landmarks: [draw.snowyMountains, draw.capitol],
+  },
   'America/Los_Angeles': {
     language: 'en',
     snows: false,
@@ -133,6 +295,14 @@ export const cities = {
     ground: 'sand',
     tower: draw.clockTower('steps', 'courses'),
     landmarks: [draw.palms, draw.observatory],
+  },
+  'America/Anchorage': {
+    language: 'en',
+    snows: true,
+    backdrop: 'skyline',
+    ground: 'snow',
+    tower: draw.clockTower('spire', 'courses'),
+    landmarks: [draw.logCabin, draw.snowyMountains],
   },
   'Pacific/Honolulu': {
     language: 'en',
@@ -142,4 +312,21 @@ export const cities = {
     tower: draw.clockTower('spire'),
     landmarks: [draw.palms, draw.diamondHead],
   },
+  'Pacific/Pago_Pago': {
+    language: 'en',
+    snows: false,
+    backdrop: 'palms',
+    ground: 'sand',
+    tower: draw.clockTower('thatch', 'columns'),
+    landmarks: [draw.fale, draw.palms],
+  },
 };
+
+/** The city to preselect: the visitor's own, or one that shares their midnight and, if possible, their language. */
+export function suggestCity({ timeZone, language, now }) {
+  if (Object.hasOwn(cities, timeZone)) return timeZone;
+  const ownNewYear = nextNewYear(timeZone, now);
+  const timeZones = Object.keys(cities);
+  const together = timeZones.filter((zone) => nextNewYear(zone, now) === ownNewYear);
+  return together.find((zone) => cities[zone].language === language) ?? together[0] ?? timeZones[0];
+}

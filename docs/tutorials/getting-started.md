@@ -12,7 +12,7 @@ cd silvester-countdown
 docker compose up -d  # http://localhost:8080
 ```
 
-The page uses your device's language if it knows it, and English otherwise.
+The page uses your device's language if it knows it, and English otherwise. The picker at the top changes the language; the page remembers your choice. **What is this?** further down explains the idea in short.
 
 ## 2. Rehearse
 
@@ -28,7 +28,7 @@ Tap **Reset** twice. The second tap confirms, so children cannot cancel the coun
 
 - **In a few minutes:** tap a button from 1 to 60 minutes.
 - **At a fixed time:** enter a time, for example 19:30, and tap **Go**. The clocks then reach twelve at half past seven.
-- **At the real New Year:** choose one of 17 cities and tap **Go**. The page shows that city and speaks its language until you reset it.
+- **At the real New Year:** choose one of 39 cities and tap **Go**. The page shows that city and speaks its language until you reset it.
 
 ## 5. Prepare the device
 

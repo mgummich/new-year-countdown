@@ -1,8 +1,14 @@
 import { Phase } from '../countdown/countdown.js';
-import { formatClock, nextNewYear, pretendSecondOfDay, yearToCelebrate } from '../countdown/time.js';
+import { formatClock, pretendSecondOfDay, yearToCelebrate } from '../countdown/time.js';
 import { createTranslator, describeTimeLeft, textDirection } from './i18n.js';
 
 const byId = (id) => document.getElementById(id);
+
+/** For example "Français": browsers know the names, but write some of them in lower case. */
+function nameOfLanguage(language) {
+  const name = new Intl.DisplayNames([language], { type: 'language' }).of(language);
+  return name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
+}
 
 /** Owns the DOM: renders state and reports user intent through handlers. */
 export class View {
@@ -18,11 +24,19 @@ export class View {
   #soundButton = byId('sound');
   #resetTimer = null;
 
-  /** @param {{language: string, config: object, timeZones: string[]}} options `timeZones` fills the city picker */
-  constructor({ language, config, timeZones }) {
+  /**
+   * @param {object} options
+   * @param {string} options.language
+   * @param {object} options.config
+   * @param {string[]} options.languages fills the language picker
+   * @param {string[]} options.timeZones fills the city picker
+   * @param {string} options.suggestedTimeZone preselected city
+   */
+  constructor({ language, config, languages, timeZones, suggestedTimeZone }) {
     this.#config = config;
     this.#renderPresets();
-    this.#renderCities(timeZones);
+    this.#renderLanguages(languages);
+    this.#renderCities(timeZones, suggestedTimeZone);
     this.setLanguage(language);
   }
 
@@ -32,6 +46,7 @@ export class View {
     document.documentElement.lang = language;
     document.documentElement.dir = textDirection(language);
     document.title = this.#translate('title');
+    byId('language').value = language;
     for (const element of document.querySelectorAll('[data-i18n]')) {
       element.textContent = this.#translate(element.dataset.i18n, element.dataset);
     }
@@ -39,13 +54,15 @@ export class View {
 
   /**
    * @param {object} handlers
+   * @param {(language: string) => void} handlers.onChooseLanguage
    * @param {(seconds: number) => void} handlers.onStartIn
    * @param {(time: string) => void} handlers.onStartAt receives "HH:MM"
    * @param {(timeZone: string) => void} handlers.onStartCity
    * @param {() => void} handlers.onReset
    * @param {() => boolean} handlers.onToggleSound returns the new state
    */
-  bind({ onStartIn, onStartAt, onStartCity, onReset, onToggleSound }) {
+  bind({ onChooseLanguage, onStartIn, onStartAt, onStartCity, onReset, onToggleSound }) {
+    byId('language').addEventListener('change', (event) => onChooseLanguage(event.target.value));
     byId('presets').addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (button) onStartIn(Number(button.dataset.minutes) * 60);
@@ -135,13 +152,22 @@ export class View {
     byId('presets').replaceChildren(...buttons);
   }
 
-  /** Preselects the city that celebrates together with this device. Rendered without text, like the presets. */
-  #renderCities(timeZones) {
-    const now = new Date();
-    const localNewYear = new Date(now.getFullYear() + 1, 0, 1).getTime();
+  /** Every language by its own name, so that visitors find theirs whatever the page speaks. */
+  #renderLanguages(languages) {
+    const options = languages.map((language) => {
+      const option = new Option(nameOfLanguage(language), language);
+      option.lang = language;
+      return option;
+    });
+    options.sort((a, b) => a.text.localeCompare(b.text, 'en'));
+    byId('language').replaceChildren(...options);
+  }
+
+  /** Rendered without text, like the presets. */
+  #renderCities(timeZones, suggestedTimeZone) {
     const options = timeZones.map((timeZone) => {
-      const isLocal = nextNewYear(timeZone, now) === localNewYear;
-      const option = new Option('', timeZone, isLocal, isLocal);
+      const isSuggested = timeZone === suggestedTimeZone;
+      const option = new Option('', timeZone, isSuggested, isSuggested);
       option.dataset.i18n = timeZone;
       return option;
     });

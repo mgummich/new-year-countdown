@@ -1,8 +1,8 @@
 {
   "name": "Silvester-Countdown",
   "short_name": "Countdown",
-  "description": "Silvester-Countdown für Familien: Mitternacht ist, wann du willst.",
-  "lang": "de",
+  "description": "New Year's Eve countdown for families: midnight is whenever you say it is.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

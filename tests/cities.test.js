@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { cities } from '../public/js/scenery/cities.js';
+import { cities, suggestCity } from '../public/js/scenery/cities.js';
 import { translations } from '../public/js/interface/i18n.js';
 import { nextNewYear } from '../public/js/countdown/time.js';
 
@@ -31,4 +31,20 @@ test('every city has a complete scene of its own', async () => {
     return markup;
   });
   assert.equal(new Set(scenes).size, scenes.length);
+});
+
+test('a city celebrates in every whole-hour time zone from UTC+14 to UTC-11', () => {
+  const midnightInUtc = Date.UTC(2027, 0, 1);
+  const now = new Date('2026-12-30T12:00:00Z');
+  const offsets = new Set(Object.keys(cities).map((zone) => (midnightInUtc - nextNewYear(zone, now)) / 3_600_000));
+  for (let offset = 14; offset >= -11; offset--) assert.ok(offsets.has(offset), `UTC${offset}`);
+});
+
+test('suggestCity prefers the own time zone, then a city that shares midnight and language', () => {
+  const suggest = (timeZone, language) => suggestCity({ timeZone, language, now: new Date('2026-12-30T12:00:00Z') });
+  assert.equal(suggest('Europe/Rome', 'de'), 'Europe/Rome');
+  assert.equal(suggest('Europe/Vienna', 'de'), 'Europe/Berlin');
+  assert.equal(suggest('Europe/Brussels', 'fr'), 'Europe/Paris');
+  assert.equal(suggest('America/Toronto', 'fr'), 'America/New_York', 'same midnight beats same language');
+  assert.equal(suggest('Asia/Kathmandu', 'en'), Object.keys(cities)[0], 'nobody shares this midnight');
 });
