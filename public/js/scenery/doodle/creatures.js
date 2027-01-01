@@ -127,7 +127,7 @@ export const camel = toy(
     pen('M-54 -58q-12 8 -8 24', 3.5) +
     paint(SAND, camelBody) +
     paint(RED, 'M-20 -68Q-6 -60 10 -69L14 -46H-22Z') +
-    pen('M-21 -56L12 -58M-14 -46v7M-4 -46v7M6 -46v7', 2.4, 'currentColor') +
+    pen('M-21 -56L12 -58M-14 -46v7M-4 -46v7M6 -46v7', 2.4) +
     eye(63, -104) +
     pen('M68 -97h10'),
 );
@@ -358,13 +358,6 @@ export const crab = toy(
     eyes(10, -56, 4) +
     pen('M-9 -20q9 7 18 0'),
 );
-
-/** A frigate bird, or from further away any bird. */
-export const birdInFlight =
-  paint(
-    BLACK,
-    'M-58 -14Q-36 -40 -10 -16L0 -20L10 -16Q36 -40 58 -14Q32 -22 12 -2L22 20L4 8L-10 22L-10 -2Q-32 -22 -58 -14Z',
-  ) + tint(RED, disc(6, -11, 5));
 
 /** A flying fox. */
 export const fruitBat = toy(

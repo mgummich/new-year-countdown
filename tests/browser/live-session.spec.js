@@ -1,3 +1,4 @@
+import { translations } from '../translations.js';
 import { expect, openSite, savedTarget, startCity, test } from './site.js';
 import { offerShareSheet } from './stand-ins.js';
 
@@ -67,6 +68,20 @@ test('guests cannot change the countdown of the host, only leave', async ({ page
   await published;
   await guest.waitForTimeout(200); // No reaction is expected, which cannot be waited for.
   expect(await savedTarget(guest)).toEqual(own);
+  await device.close();
+});
+
+test('a first tap on reset does not count for the next countdown of the host', async ({ page, browser, baseURL }) => {
+  const { host, guest, device } = await shareWithGuest({ page, browser, baseURL });
+  const reset = guest.locator('#reset');
+  await reset.click();
+  await host.locator('#reset').dblclick();
+  await start(host, 5);
+  await sameCountdown(guest, host);
+
+  await reset.click();
+  await expect(reset).toHaveText(translations.en.resetConfirm);
+  await expect(clock(guest)).toBeVisible();
   await device.close();
 });
 

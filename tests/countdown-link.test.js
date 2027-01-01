@@ -5,6 +5,7 @@ import { countdownParameters, readCountdownLink, withParameters } from '../publi
 const PAGE = 'https://example.test/countdown/';
 const NOW_MS = Date.parse('2026-12-31T16:00Z');
 const evening = Date.parse('2026-12-31T18:30Z');
+const SESSION_ID = 'aB3_-'.repeat(9).slice(0, 43);
 
 const read = (query, { canFollow = true } = {}) =>
   readCountdownLink(PAGE + query, { isCity: (name) => name === 'Asia/Tokyo', earliestMs: NOW_MS, canFollow });
@@ -12,7 +13,7 @@ const read = (query, { canFollow = true } = {}) =>
 test('a link survives the way to another device', () => {
   const countdowns = [
     { targetMs: evening, timeZone: null, sessionId: null },
-    { targetMs: evening + 12_345, timeZone: 'Asia/Tokyo', sessionId: 'abc' },
+    { targetMs: evening + 12_345, timeZone: 'Asia/Tokyo', sessionId: SESSION_ID },
   ];
   for (const countdown of countdowns) {
     const { search } = new URL(withParameters(PAGE, countdownParameters(countdown)));
@@ -39,7 +40,15 @@ test('links without a countdown, with nonsense or from an old party are ignored'
 });
 
 test('the session of an old link can still be followed, but only where there are sessions', () => {
-  const link = '?at=2025-12-31T18:30Z&session=abc';
-  assert.deepEqual(read(link), { targetMs: null, timeZone: null, sessionId: 'abc' });
+  const link = `?at=2025-12-31T18:30Z&session=${SESSION_ID}`;
+  assert.deepEqual(read(link), { targetMs: null, timeZone: null, sessionId: SESSION_ID });
   assert.equal(read(link, { canFollow: false }), null);
+});
+
+test('a malformed session is ignored, but not the countdown beside it', () => {
+  for (const sessionId of ['', 'abc', 'a'.repeat(42), 'a'.repeat(900), `${'a'.repeat(42)}!`]) {
+    assert.equal(read(`?session=${sessionId}`), null, sessionId);
+    const countdown = { targetMs: evening, timeZone: null, sessionId: null };
+    assert.deepEqual(read(`?at=2026-12-31T18:30Z&session=${sessionId}`), countdown, sessionId);
+  }
 });

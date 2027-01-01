@@ -123,8 +123,7 @@ export class View {
     this.#resetButton.addEventListener('click', () => this.#handleResetClick(onReset));
     this.#soundButton.addEventListener('click', () => {
       const enabled = onToggleSound();
-      this.#soundButton.dataset.i18n = enabled ? 'soundOn' : 'soundOff';
-      this.#soundButton.textContent = this.#translate(this.#soundButton.dataset.i18n);
+      this.#label(this.#soundButton, enabled ? 'soundOn' : 'soundOff');
       this.#soundButton.setAttribute('aria-pressed', String(enabled));
     });
   }
@@ -153,6 +152,8 @@ export class View {
   render({ phase, remaining, targetMs }) {
     for (const [name, panel] of Object.entries(this.#panels)) panel.hidden = name !== phase;
     this.#resetButton.hidden = phase === Phase.IDLE;
+    // A first tap was meant for the countdown before; the host of a live session may have started another one.
+    if (targetMs !== this.#targetMs) this.#disarmReset();
     // The code would be outdated, or cover the last seconds.
     if (phase !== Phase.COUNTING || targetMs !== this.#targetMs) this.#qrDialog.close();
     this.#targetMs = targetMs;
@@ -199,13 +200,14 @@ export class View {
 
   #confirmCopy() {
     clearTimeout(this.#shareTimer);
-    this.#labelShareButton('linkCopied');
-    this.#shareTimer = setTimeout(() => this.#labelShareButton('shareLink'), this.#config.linkCopiedMs);
+    this.#label(this.#shareButton, 'linkCopied');
+    this.#shareTimer = setTimeout(() => this.#label(this.#shareButton, 'shareLink'), this.#config.linkCopiedMs);
   }
 
-  #labelShareButton(key) {
-    this.#shareButton.dataset.i18n = key;
-    this.#shareButton.textContent = this.#translate(key);
+  /** Also keeps the key, so that setLanguage() translates the label. */
+  #label(button, key) {
+    button.dataset.i18n = key;
+    button.textContent = this.#translate(key);
   }
 
   /** Two taps are needed, so that children cannot cancel the countdown by accident. */
@@ -215,14 +217,14 @@ export class View {
       onReset();
       return;
     }
-    this.#resetButton.textContent = this.#translate('resetConfirm');
+    this.#label(this.#resetButton, 'resetConfirm');
     this.#resetTimer = setTimeout(() => this.#disarmReset(), this.#config.resetConfirmMs);
   }
 
   #disarmReset() {
     clearTimeout(this.#resetTimer);
     this.#resetTimer = null;
-    this.#resetButton.textContent = this.#translate('reset');
+    this.#label(this.#resetButton, 'reset');
   }
 
   /** Rendered without text: setLanguage() fills it in. */

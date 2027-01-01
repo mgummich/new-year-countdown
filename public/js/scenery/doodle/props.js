@@ -61,13 +61,6 @@ export const leafTree = (height, color = GREEN) => {
     ) + pen(`M0 ${-height * 0.92}V0${veins}`)
   );
 };
-export const roundTree = (height, color) =>
-  paint(BROWN, `M-5 0L-4 ${-height * 0.5}H4L5 0Z`) +
-  paint(
-    color,
-    `M-8 ${-height * 0.4}q-28 4 -28 -18q-14 -18 6 -28q2 -24 26 -20q20 -14 30 8q22 4 14 26q8 24 -18 24q-14 18 -30 8Z`,
-  ) +
-  pen(`M-18 ${-height * 0.4 - 20}q-6 -12 6 -16M4 ${-height * 0.4 - 34}q12 -6 16 6M8 ${-height * 0.4 - 8}q10 2 12 -8`);
 export const palm = (height, lean = 10) => {
   const fronds = [
     'q-30 -34 -62 10q28 -14 62 -10Z',
