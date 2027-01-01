@@ -35,6 +35,18 @@ test.describe('sound', () => {
     expect((await bellStrokes(page)).every(({ silenced }) => silenced)).toBe(true);
   });
 
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' }); // Otherwise no rocket flies.
+
+    test('fireworks are heard after midnight, not before', async ({ page }) => {
+      const fireworksHeard = () => page.evaluate(() => window.fakeAudio.fireworks);
+      await page.clock.runFor(REHEARSAL_MS - 1000);
+      expect(await fireworksHeard()).toBe(0);
+      await page.clock.runFor(6000);
+      expect(await fireworksHeard()).toBeGreaterThan(0);
+    });
+  });
+
   test('the sound button mutes everything and turns it on again', async ({ page }) => {
     expect(await volume(page)).toBe(config.volume);
     await page.locator('#sound').click();

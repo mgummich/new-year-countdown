@@ -21,12 +21,17 @@ function seededRandom(seed) {
 
 function setUp(seed = 1) {
   const bursts = [];
-  const fireworks = new Fireworks({ onBurst: (burst) => bursts.push(burst), random: seededRandom(seed) });
+  const splits = [];
+  const fireworks = new Fireworks({
+    onBurst: (burst) => bursts.push(burst),
+    onSplit: (split) => splits.push(split),
+    random: seededRandom(seed),
+  });
   fireworks.resize(WIDTH, HEIGHT);
   const run = (seconds) => {
     for (let time = 0; time < seconds; time += FRAME_S) fireworks.update(FRAME_S);
   };
-  return { fireworks, bursts, run };
+  return { fireworks, bursts, splits, run };
 }
 
 /** Counts the filled shapes of one frame. */
@@ -62,6 +67,19 @@ test('a tap sends one rocket that bursts where the finger was', () => {
     bursts.map(({ x, y }) => ({ x, y })),
     [{ x: 123, y: 234 }],
   );
+});
+
+test('a firework is heard when it bursts, and once more when its sparks split', () => {
+  const { fireworks, bursts, splits, run } = setUp();
+  fireworks.launch(200, 200, { kind: 'glitter' });
+  run(1.5);
+  assert.deepEqual(
+    bursts.map(({ sound }) => sound),
+    ['bang'],
+  );
+  assert.deepEqual(splits, []);
+  run(2.5);
+  assert.deepEqual(splits, [{ sound: 'crackle' }]);
 });
 
 test('a celebration goes through every show, and through every kind of firework', () => {

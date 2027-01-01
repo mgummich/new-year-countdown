@@ -48,7 +48,8 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `scenery/fireworks/shows.js` | the shows that take turns, as data |
 | `interface/view.js` | texts, buttons and dialog |
 | `interface/i18n.js` | loads languages and translates |
-| `device/sound.js` | synthesises all sounds in the browser |
+| `device/sound.js` | synthesises and plays all sounds in the browser |
+| `device/firework-sounds.js` | the sounds of the fireworks, as recipes |
 | `device/browser.js` | storage, screen lock, full screen and offline registration |
 
 The texts are in `interface/languages/`, one file per language. The page loads the visitor's language first and the one of a city when its countdown starts. Until that arrives, or if it cannot be loaded, the page keeps the visitor's language, so that a slow connection never delays a countdown.
@@ -65,7 +66,7 @@ A pretend countdown shows a village in the visitor's language. A real one shows 
 
 A celebration goes through five shows of 12 seconds each. The first round follows the list in `shows.js`, later rounds are shuffled. A tap adds a rocket that fits the current show.
 
-A kind of firework only says where its sparks come to rest. `sparkAt()` calculates the way there from the age of the spark, so the picture does not depend on the frame rate. To add a kind, describe it in `bursts.js` and name it in a show. With reduced motion, the sky shows a still picture instead.
+A kind of firework only says where its sparks come to rest. `sparkAt()` calculates the way there from the age of the spark, so the picture does not depend on the frame rate. To add a kind, describe it in `bursts.js`, with one of the sounds in `firework-sounds.js`, and name it in a show. With reduced motion, the sky shows a still picture instead.
 
 ## Designs
 

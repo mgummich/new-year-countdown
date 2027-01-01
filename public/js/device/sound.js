@@ -1,3 +1,5 @@
+import { FIREWORK_SOUNDS } from './firework-sounds.js';
+
 const BELL_INTERVAL_S = 1.6;
 const BELL_DECAY_S = 2.6;
 /** Slightly inharmonic partials make a sine stack sound like a bell. */
@@ -8,6 +10,8 @@ export class SoundEngine {
   #context = null;
   #output = null;
   #ringing = [];
+  /** Recordings of the fireworks, made when first needed. */
+  #recordings = new Map();
   #volume;
   #enabled = true;
 
@@ -21,7 +25,8 @@ export class SoundEngine {
     if (!this.#context) {
       this.#context = new AudioContext();
       this.#output = this.#context.createGain();
-      this.#output.connect(this.#context.destination);
+      // Volleys add up: the compressor keeps them from distorting.
+      this.#output.connect(new DynamicsCompressorNode(this.#context)).connect(this.#context.destination);
       this.#applyVolume();
     }
     this.#context.resume().catch(() => {});
@@ -53,20 +58,35 @@ export class SoundEngine {
     this.#ringing = [];
   }
 
-  /** Firework bang: decaying noise through a low-pass filter. */
-  bang() {
+  /** @param {string} name one of FIREWORK_SOUNDS */
+  playFirework(name) {
     if (!this.#isRunning()) return;
     const context = this.#context;
-    const length = Math.floor(context.sampleRate * 0.7);
-    const buffer = context.createBuffer(1, length, context.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 4;
-
-    const source = new AudioBufferSourceNode(context, { buffer });
-    const filter = new BiquadFilterNode(context, { type: 'lowpass', frequency: 300 + Math.random() * 700 });
-    const gain = new GainNode(context, { gain: 0.5 });
-    source.connect(filter).connect(gain).connect(this.#output);
+    const source = new AudioBufferSourceNode(context, {
+      buffer: this.#recordingOf(name),
+      // Slightly higher or lower each time, so that no two sound the same.
+      playbackRate: 0.85 + Math.random() * 0.3,
+    });
+    const { loudness, lowPassHz } = FIREWORK_SOUNDS[name];
+    const gain = new GainNode(context, { gain: loudness });
+    if (lowPassHz) {
+      const [min, max] = lowPassHz;
+      const frequency = min + Math.random() * (max - min);
+      source.connect(new BiquadFilterNode(context, { type: 'lowpass', frequency })).connect(gain);
+    } else source.connect(gain);
+    gain.connect(this.#output);
     source.start();
+  }
+
+  #recordingOf(name) {
+    if (!this.#recordings.has(name)) {
+      const { sampleRate } = this.#context;
+      const samples = FIREWORK_SOUNDS[name].samples(sampleRate);
+      const buffer = this.#context.createBuffer(1, samples.length, sampleRate);
+      buffer.getChannelData(0).set(samples);
+      this.#recordings.set(name, buffer);
+    }
+    return this.#recordings.get(name);
   }
 
   #isRunning() {

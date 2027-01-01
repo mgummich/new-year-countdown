@@ -56,6 +56,7 @@ export function drawSparkle(context, x, y, size) {
 /** Rockets and sparks. Time passes only through update(), and nothing here knows the page. */
 export class Fireworks {
   #onBurst;
+  #onSplit;
   #random;
   #colors = { star: '#000', sparks: ['#000'] };
   #width = 0;
@@ -70,11 +71,13 @@ export class Fireworks {
 
   /**
    * @param {object} [options]
-   * @param {(burst: {x: number, y: number, kind: string}) => void} [options.onBurst]
+   * @param {(burst: {x: number, y: number, kind: string, sound: string}) => void} [options.onBurst]
+   * @param {(split: {sound: string}) => void} [options.onSplit] once for all sparks that split at the same time
    * @param {() => number} [options.random] for tests
    */
-  constructor({ onBurst = () => {}, random = Math.random } = {}) {
+  constructor({ onBurst = () => {}, onSplit = () => {}, random = Math.random } = {}) {
     this.#onBurst = onBurst;
+    this.#onSplit = onSplit;
     this.#random = random;
   }
 
@@ -119,7 +122,11 @@ export class Fireworks {
     const ended = this.#sparks.filter(({ age, life }) => age >= life);
     this.#sparks = this.#sparks.filter(({ age, life }) => age < life);
 
-    for (const spark of ended) if (spark.splitsInto) this.#split(spark);
+    const splitting = ended.filter(({ splitsInto }) => splitsInto);
+    for (const spark of splitting) this.#split(spark);
+    for (const kind of new Set(splitting.map(({ splitsInto }) => splitsInto))) {
+      this.#onSplit({ sound: FRAGMENTS[kind].sound });
+    }
     for (const rocket of arrived) this.#burst(rocket);
   }
 
@@ -165,7 +172,7 @@ export class Fireworks {
   }
 
   #burst({ x, y, kind }) {
-    this.#onBurst({ x, y, kind });
+    this.#onBurst({ x, y, kind, sound: BURSTS[kind].sound });
     this.#addSparks(BURSTS[kind], x, y, this.#radius());
   }
 

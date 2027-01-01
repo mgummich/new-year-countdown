@@ -7,6 +7,7 @@
  * - `width` of the spark in pixels and `trail`, how many seconds its tail reaches back
  * - `size` of the burst, relative to others
  * - `gold`: uses the colour of the stars
+ * - `sound`: its name in device/firework-sounds.js
  * - `splitsInto`: a kind of fragment that every spark turns into at the end of its life
  */
 
@@ -60,11 +61,12 @@ const tilted = (sparks, random, maxAngle = 0.25) => {
 };
 
 /** Pictures hold their shape: hardly any gravity, short tails. */
-const PICTURE = { life: 2.3, drag: 3.2, gravity: 0.1, width: 6.5, trail: 0.16, size: 0.9 };
+const PICTURE = { life: 2.3, drag: 3.2, gravity: 0.1, width: 6.5, trail: 0.16, size: 0.9, sound: 'chime' };
 
 export const BURSTS = {
   /** The classic ball. */
   peony: {
+    sound: 'bang',
     life: 1.9,
     drag: 2.2,
     gravity: 0.32,
@@ -79,6 +81,7 @@ export const BURSTS = {
   },
   /** A tilted ring around a small ball, like Saturn. */
   saturn: {
+    sound: 'bang',
     life: 2,
     drag: 2.6,
     gravity: 0.2,
@@ -97,6 +100,7 @@ export const BURSTS = {
   },
   /** Long golden branches that hang down. */
   willow: {
+    sound: 'boom',
     life: 3.4,
     drag: 1.7,
     gravity: 0.62,
@@ -108,6 +112,7 @@ export const BURSTS = {
   },
   /** A few thick fronds. */
   palm: {
+    sound: 'boom',
     life: 2.3,
     drag: 2.1,
     gravity: 0.5,
@@ -164,6 +169,7 @@ export const BURSTS = {
   },
   /** Two arms that turn around each other. */
   spiral: {
+    sound: 'swirl',
     life: 2.1,
     drag: 2.8,
     gravity: 0.12,
@@ -182,6 +188,7 @@ export const BURSTS = {
   },
   /** Every spark ends in a cross. */
   crossette: {
+    sound: 'bang',
     life: 0.85,
     drag: 1.9,
     gravity: 0.2,
@@ -193,6 +200,7 @@ export const BURSTS = {
   },
   /** Every spark ends in tiny twinkling stars. */
   glitter: {
+    sound: 'bang',
     life: 1,
     drag: 2.4,
     gravity: 0.3,
@@ -208,6 +216,7 @@ export const BURSTS = {
 /** What sparks split into; their radii are smaller than those of a burst. */
 export const FRAGMENTS = {
   cross: {
+    sound: 'crackle',
     life: 0.9,
     drag: 3,
     gravity: 0.5,
@@ -217,6 +226,7 @@ export const FRAGMENTS = {
     sparks: () => circle(4, 1, 1, Math.PI / 4),
   },
   twinkle: {
+    sound: 'crackle',
     life: 1.3,
     drag: 2.5,
     gravity: 0.9,
