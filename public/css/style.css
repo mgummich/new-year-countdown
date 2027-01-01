@@ -3,16 +3,11 @@
   src: url('../fonts/lilita-one-latin-400-normal.woff2') format('woff2');
   font-display: swap;
 }
+/* The only weight, to save slow connections a file. The system fonts of other scripts still use 800 where asked. */
 @font-face {
   font-family: Nunito;
   font-weight: 600;
   src: url('../fonts/nunito-latin-600-normal.woff2') format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: Nunito;
-  font-weight: 800;
-  src: url('../fonts/nunito-latin-800-normal.woff2') format('woff2');
   font-display: swap;
 }
 
@@ -338,6 +333,7 @@ button {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  min-height: 104px; /* Two rows: view.js adds the buttons later, and the rest must not jump then. */
 }
 .time-row {
   display: flex;

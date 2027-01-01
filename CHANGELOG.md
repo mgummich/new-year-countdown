@@ -18,6 +18,7 @@ First version:
 - Play while waiting: the sky scatters stars and plays notes in stereo, the moon winks and giggles, the tower clock wobbles and strikes, and the animals of the doodle hop, each with its own voice from its own side
 - Installable as an app, with a button where the browser supports it
 - Offline mode that also steps in after 3 seconds on a stalled connection and when the server reports an error
+- Quick start on slow connections, and a sky that gets coarser instead of stuttering on slow devices
 - Publishing through GitHub Pages or Docker
 - Docker image on `ghcr.io` with nothing but nginx and the site: no shell, no root, read-only, no visitor logs, with SBOM and signed provenance
 - English documentation at `docs/`, built with MkDocs
