@@ -1,7 +1,34 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { createTranslator, describeTimeLeft, pickLanguage, translations } from '../public/js/interface/i18n.js';
+import {
+  createTranslator,
+  describeTimeLeft,
+  isLoaded,
+  languages,
+  loadLanguage,
+  pickLanguage,
+} from '../public/js/interface/i18n.js';
+import { translations } from './translations.js';
+
+test('the list of languages matches the files', async () => {
+  const files = await readdir(new URL('../public/js/interface/languages/', import.meta.url));
+  assert.deepEqual(languages.toSorted(), files.map((file) => file.replace('.js', '')).sort());
+});
+
+test('a language can be used once it is loaded', async () => {
+  assert.equal(isLoaded('fr'), false);
+  assert.equal(await loadLanguage('fr'), true);
+  assert.equal(isLoaded('fr'), true);
+  assert.equal(createTranslator('fr')('happyNewYear'), translations.fr.happyNewYear);
+});
+
+test('a language that cannot be loaded does not break the page', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  assert.equal(await loadLanguage('missing'), false);
+  assert.equal(isLoaded('missing'), false);
+  assert.equal(warn.mock.callCount(), 1);
+});
 
 test('every language has the same keys and placeholders', () => {
   const shape = (messages) =>
@@ -26,7 +53,8 @@ test('pickLanguage respects the order and falls back to English', () => {
   assert.equal(pickLanguage(['pt-BR']), 'pt');
 });
 
-test('describeTimeLeft picks fitting units', () => {
+test('describeTimeLeft picks fitting units', async () => {
+  await loadLanguage('de');
   const translate = createTranslator('de');
   assert.equal(describeTimeLeft(50 * 3600, translate), 'Noch 2 Tage 2 Std');
   assert.equal(describeTimeLeft(47 * 3600, translate), 'Noch 47 Std 0 Min');

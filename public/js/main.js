@@ -10,7 +10,7 @@ import {
   setUpFullscreenButton,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
-import { pickLanguage, translations } from './interface/i18n.js';
+import { FALLBACK_LANGUAGE, isLoaded, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
 import { View } from './interface/view.js';
 import { cities, suggestCity } from './scenery/cities.js';
 import { Sky } from './scenery/sky.js';
@@ -23,6 +23,10 @@ const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const languageStore = createLanguageStore(config.languageStorageKey);
 /** The visitor's language, as opposed to the one of a city. */
 let ownLanguage = pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]);
+if (!(await loadLanguage(ownLanguage))) {
+  ownLanguage = FALLBACK_LANGUAGE;
+  await loadLanguage(ownLanguage);
+}
 
 const sound = new SoundEngine({ volume: config.volume });
 const sky = new Sky(document.getElementById('sky'), {
@@ -33,7 +37,7 @@ const town = new Town();
 const view = new View({
   language: ownLanguage,
   config,
-  languages: Object.keys(translations),
+  languages,
   timeZones: Object.keys(cities),
   suggestedTimeZone: suggestCity({
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -45,6 +49,10 @@ const wakeLock = createScreenWakeLock();
 const targetStore = createTargetStore(config.storageKey);
 
 let currentPhase = Phase.IDLE;
+/** The city on display, or null for the village. */
+let currentTimeZone = null;
+/** The latest choice in the language picker; earlier ones may still be loading. */
+let chosenLanguage = null;
 
 const countdown = new Countdown({
   finalSeconds: config.finalSeconds,
@@ -66,11 +74,27 @@ const countdown = new Countdown({
 /** Shows a city with its scenery, weather and language, or, for null, the village in the visitor's language. */
 function showPlace(timeZone) {
   const city = timeZone === null ? null : cities[timeZone];
-  const language = city?.language ?? ownLanguage;
+  currentTimeZone = timeZone;
   town.showPlace(city);
   sky.setSnowing(city?.snows ?? true);
+  speakLanguageOf(city);
+}
+
+/** A slow connection must not hold up the countdown: until the city's language arrives, the visitor's own is shown. */
+async function speakLanguageOf(city) {
+  const timeZone = currentTimeZone;
+  const language = city?.language ?? ownLanguage;
+  if (!isLoaded(language)) {
+    translatePage(ownLanguage);
+    const canSpeak = await loadLanguage(language);
+    if (!canSpeak || timeZone !== currentTimeZone) return;
+  }
+  translatePage(language);
+}
+
+function translatePage(language) {
   view.setLanguage(language);
-  view.setCity(timeZone, language === ownLanguage ? null : ownLanguage);
+  view.setCity(currentTimeZone, language === ownLanguage ? null : ownLanguage);
 }
 
 /** `timeZone` is set for a real New Year and null for a pretend one. */
@@ -89,13 +113,18 @@ function reset() {
   countdown.stop();
 }
 
-/** Only offered in the setup dialog, so the village is the place to show. */
-function chooseLanguage(language) {
-  ownLanguage = language;
-  languageStore.save(language);
-  // Otherwise a `?lang=` in the address would win again after a reload.
-  history.replaceState(null, '', location.pathname);
-  showPlace(null);
+async function chooseLanguage(language) {
+  chosenLanguage = language;
+  const canSpeak = await loadLanguage(language);
+  if (language !== chosenLanguage) return;
+  if (canSpeak) {
+    ownLanguage = language;
+    languageStore.save(language);
+    // Otherwise a `?lang=` in the address would win again after a reload.
+    history.replaceState(null, '', location.pathname);
+  }
+  // Also after a failure, to reset the picker. A countdown may have started in the meantime.
+  showPlace(currentTimeZone);
 }
 
 view.bind({

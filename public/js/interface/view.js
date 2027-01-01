@@ -23,6 +23,7 @@ export class View {
   #resetButton = byId('reset');
   #soundButton = byId('sound');
   #resetTimer = null;
+  #remaining = null;
 
   /**
    * @param {object} options
@@ -50,6 +51,7 @@ export class View {
     for (const element of document.querySelectorAll('[data-i18n]')) {
       element.textContent = this.#translate(element.dataset.i18n, element.dataset);
     }
+    if (this.#remaining !== null) this.#renderTimeLeft();
   }
 
   /**
@@ -112,7 +114,12 @@ export class View {
       return cell;
     });
     byId('clock').replaceChildren(...cells);
-    byId('time-left').textContent = describeTimeLeft(remaining, this.#translate);
+    this.#remaining = remaining;
+    this.#renderTimeLeft();
+  }
+
+  #renderTimeLeft() {
+    byId('time-left').textContent = describeTimeLeft(this.#remaining, this.#translate);
   }
 
   #renderFinalSecond(remaining) {

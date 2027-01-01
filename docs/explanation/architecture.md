@@ -35,9 +35,11 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `scenery/town.js` | scenery and tower clock |
 | `scenery/sky.js` | stars, snow and fireworks on a canvas |
 | `interface/view.js` | texts, buttons and dialog |
-| `interface/i18n.js` | translations |
+| `interface/i18n.js` | loads languages and translates |
 | `device/sound.js` | synthesises all sounds in the browser |
 | `device/browser.js` | storage, screen lock, full screen and offline registration |
+
+The texts are in `interface/languages/`, one file per language. The page loads the visitor's language first and the one of a city when its countdown starts. Until that arrives, or if it cannot be loaded, the page keeps the visitor's language, so that a slow connection never delays a countdown.
 
 ## Offline mode
 
