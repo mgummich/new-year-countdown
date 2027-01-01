@@ -33,7 +33,7 @@ if (!(await loadLanguage(ownLanguage))) {
 const sound = new SoundEngine({ volume: config.volume });
 const sky = new Sky(document.getElementById('sky'), {
   reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  onBurst: () => sound.bang(),
+  onSound: (name, position) => sound.playFirework(name, position),
 });
 const town = new Town();
 const view = new View({
