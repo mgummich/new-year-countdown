@@ -40,6 +40,7 @@ const bothSides = (drawing) => drawing + mirror(drawing);
 
 // --- Animals ---
 export const kiwi = toy(
+  'kiwi',
   pen('M-10 -20V0h12M8 -20V0h12', 4) +
     paint(SAND, 'M34 -66Q62 -56 72 -32Q54 -48 32 -52Z') +
     paint(BROWN, 'M-38 -34Q-36 -72 0 -66Q8 -84 26 -80Q44 -76 40 -58Q34 -46 26 -40Q16 -14 -10 -16Q-36 -16 -38 -34Z') +
@@ -48,6 +49,7 @@ export const kiwi = toy(
 );
 
 export const sheep = toy(
+  'sheep',
   legs(BLACK, [-24, -12, 12, 24], 22, 6) +
     paint(
       WHITE,
@@ -59,6 +61,7 @@ export const sheep = toy(
 );
 
 export const kangaroo = toy(
+  'boing',
   paint(
     ORANGE,
     'M-66 0Q-46 -8 -36 -20Q-34 -48 -8 -62Q4 -74 6 -90Q2 -106 6 -120Q16 -112 17 -102Q20 -116 28 -120Q30 -108 26 -98Q42 -92 46 -84Q38 -74 22 -76Q24 -60 20 -48L38 -44V-37L16 -36Q14 -18 6 -11L32 -8V0H-12Q-14 -12 -24 -12Q-38 0 -66 0Z',
@@ -93,6 +96,7 @@ export const koalaTree =
     6,
     -76,
     toy(
+      'koala',
       paint(DARK_GREY, 'M-34 0Q-40 -52 0 -56Q40 -52 34 0Q0 18 -34 0Z') +
         tint(WHITE, 'M-14 -4Q-16 -36 0 -38Q16 -36 14 -4Q0 4 -14 -4Z') +
         paint(GREY, disc(-31, -82, 15) + disc(31, -82, 15)) +
@@ -106,6 +110,7 @@ export const koalaTree =
 
 /** Brisbane's "bin chicken". */
 export const ibis = toy(
+  'ibis',
   pen('M-8 -38L-12 0h12M8 -38L10 0h12', 3.5) +
     paint(BLACK, 'M-30 -52L-56 -38L-40 -60Z') +
     paint(WHITE, 'M-44 -58Q-20 -84 12 -72Q30 -56 14 -42Q-14 -28 -44 -58Z') +
@@ -117,6 +122,7 @@ export const ibis = toy(
 const camelBody =
   'M-54 -46Q-56 -62 -40 -66Q-28 -102 -14 -68Q-6 -62 4 -68Q16 -102 28 -66Q40 -62 44 -80L48 -102Q50 -114 62 -112L80 -104Q82 -94 64 -94Q62 -62 46 -44Q0 -30 -54 -46Z';
 export const camel = toy(
+  'camel',
   legs(SAND, [-44, -28, 24, 39], 46) +
     pen('M-54 -58q-12 8 -8 24', 3.5) +
     paint(SAND, camelBody) +
@@ -127,6 +133,7 @@ export const camel = toy(
 );
 
 export const elephant = toy(
+  'elephant',
   legs(DARK_GREY, [-38, -18, 14, 32], 34, 15) +
     pen('M-54 -60q-12 10 -8 26', 3.5) +
     paint(
@@ -141,6 +148,7 @@ export const elephant = toy(
 );
 
 export const giraffe = toy(
+  'boing',
   legs(YELLOW, [-26, -14, 14, 26], 62, 8) +
     paint(
       YELLOW,
@@ -162,6 +170,7 @@ export const acaciaAndGiraffe =
   place(38, 0, giraffe, 0.95);
 
 export const zebra = toy(
+  'zebra',
   legs(WHITE, [-32, -20, 16, 28], 34, 8) +
     paint(
       WHITE,
@@ -173,6 +182,7 @@ export const zebra = toy(
 );
 
 export const lion = toy(
+  'lion',
   legs(YELLOW, [-36, -22, 10, 24], 30, 11) +
     pen('M-42 -46Q-66 -48 -62 -74', 4) +
     paint(BROWN, disc(-62, -76, 6)) +
@@ -189,6 +199,7 @@ export const lion = toy(
 );
 
 export const moose = toy(
+  'moose',
   legs(BROWN, [-40, -26, 14, 28], 46, 9) +
     paint(
       BROWN,
@@ -205,6 +216,7 @@ export const moose = toy(
 
 /** A husky in its harness, for the sled dog race that starts in Anchorage. */
 export const husky = toy(
+  'husky',
   pen('M-34 -42Q-60 -48 -50 -72Q-40 -76 -40 -66', 9) +
     pen('M-34 -42Q-60 -48 -50 -72Q-40 -76 -40 -66', 5, GREY) +
     legs(WHITE, [-28, -16, 14, 26], 30, 9) +
@@ -229,7 +241,7 @@ const bearBody = (color, arms) =>
   eyes(12, -98, 3);
 const raisedArm = (color) => paint(color, 'M20 -50Q46 -66 52 -96Q44 -108 36 -98Q32 -82 14 -72Z');
 /** Stands upright with raised paws, like the bear of Berlin. */
-export const bear = (color) => toy(bearBody(color, bothSides(raisedArm(color))));
+export const bear = (color) => toy('bear', bearBody(color, bothSides(raisedArm(color))));
 
 /** The bear and the strawberry tree, Madrid's coat of arms. */
 export const bearAndStrawberryTree =
@@ -243,6 +255,7 @@ export const bearAndStrawberryTree =
     ),
   ) +
   toy(
+    'bear',
     paint(
       BROWN,
       'M-36 0Q-44 -44 -20 -66Q-18 -92 2 -98L4 -108L12 -100Q24 -100 30 -88Q26 -78 12 -78Q10 -70 8 -64L34 -70L36 -60L8 -48Q8 -26 4 -10L14 -6V0Z',
@@ -253,6 +266,7 @@ export const bearAndStrawberryTree =
 
 export const cat = (color) =>
   toy(
+    'cat',
     pen('M-26 -8Q-52 -12 -44 -40Q-38 -50 -34 -42', 7) +
       pen('M-26 -8Q-52 -12 -44 -40Q-38 -50 -34 -42', 3, color) +
       paint(color, 'M-24 0Q-30 -44 -2 -48Q24 -44 22 0Z') +
@@ -266,6 +280,7 @@ export const cat = (color) =>
 
 /** The waving cat of Japanese shops. */
 export const luckyCat = toy(
+  'cat',
   paint(WHITE, 'M-26 0Q-34 -44 0 -48Q34 -44 26 0Z') +
     paint(WHITE, 'M18 -40Q36 -56 32 -92Q24 -100 18 -90Q18 -66 8 -56Z') +
     paint(WHITE, 'M-28 -62L-26 -92L-12 -80H10L22 -92L24 -62Q20 -42 -2 -42Q-24 -42 -28 -62Z') +
@@ -278,6 +293,7 @@ export const luckyCat = toy(
 );
 
 export const owl = toy(
+  'owl',
   paint(BROWN, 'M-28 -40Q-34 -90 -22 -96L-10 -86H10L22 -96Q34 -90 28 -40Q20 -6 0 -6Q-20 -6 -28 -40Z') +
     paint(SAND, 'M-15 -28Q-17 -56 0 -58Q17 -56 15 -28Q8 -14 0 -14Q-8 -14 -15 -28Z') +
     pen('M-8 -46q4 5 8 0q4 5 8 0M-9 -34q4 5 9 0q4 5 9 0') +
@@ -289,6 +305,7 @@ export const owl = toy(
 
 export const dolphin =
   toy(
+    'dolphin',
     paint(
       BLUE,
       'M-66 -34Q-80 -38 -84 -54Q-70 -54 -60 -46Q-54 -60 -42 -64Q-44 -52 -48 -42Q-30 -70 4 -74Q2 -92 -10 -98Q16 -98 24 -72Q48 -64 56 -48L76 -42Q72 -32 52 -34Q30 -32 10 -40L2 -18Q-10 -26 -8 -42Q-34 -40 -48 -26Q-58 -28 -66 -34Z',
@@ -298,6 +315,7 @@ export const dolphin =
   ) + pen('M-60 0q8 -12 16 0t16 0t16 0t16 0t16 0t16 0t16 0', 3, DARK_BLUE);
 
 export const whale = toy(
+  'whale',
   pen('M6 -66V-84M6 -84q-12 -14 -18 0M6 -84q12 -14 18 0', 3.5, DARK_BLUE) +
     paint(
       DARK_BLUE,
@@ -309,6 +327,7 @@ export const whale = toy(
 );
 
 export const turtle = toy(
+  'boing',
   paint(LIGHT_GREEN, 'M28 -22Q60 -14 58 4Q36 4 18 -12ZM-34 -20Q-58 -14 -58 0Q-38 2 -24 -12Z') +
     paint(LIGHT_GREEN, 'M38 -34Q46 -52 64 -46Q76 -38 66 -28Q52 -20 38 -22Z') +
     paint(GREEN, 'M-46 -18Q-38 -60 2 -60Q40 -58 46 -18Q0 -6 -46 -18Z') +
@@ -318,6 +337,7 @@ export const turtle = toy(
 
 /** The coquí, the singing frog of Puerto Rico. */
 export const frog = toy(
+  'frog',
   paint(LIGHT_GREEN, 'M-46 0Q-52 -28 -26 -34Q-10 -58 20 -52Q46 -52 50 -32Q44 -18 26 -16L34 0H16L10 -12L-10 -10L-4 0Z') +
     paint(LIGHT_GREEN, disc(24, -52, 9)) +
     eye(26, -53, 4) +
@@ -327,6 +347,7 @@ export const frog = toy(
 );
 
 export const crab = toy(
+  'boing',
   pen('M-26 -14L-44 -2M-22 -10L-34 2M26 -14L44 -2M22 -10L34 2M-28 -26L-44 -38M28 -26L44 -38', 4) +
     paint(RED, 'M-34 -22Q-28 -44 0 -44Q28 -44 34 -22Q20 -6 0 -6Q-20 -6 -34 -22Z') +
     paint(
@@ -347,6 +368,7 @@ export const birdInFlight =
 
 /** A flying fox. */
 export const fruitBat = toy(
+  'bat',
   paint(
     DARK_GREY,
     'M0 -14Q-26 -44 -64 -30Q-52 -18 -54 -2Q-40 -10 -32 4Q-20 -6 -8 10L0 18L8 10Q20 -6 32 4Q40 -10 54 -2Q52 -18 64 -30Q26 -44 0 -14Z',
@@ -428,6 +450,7 @@ export const tangoCouple =
   pen('M-20 -66L-34 -58L24 -62M20 -66L40 -76', 4);
 
 export const snowman = toy(
+  'boing',
   paint(WHITE, disc(0, -24, 25)) +
     paint(WHITE, disc(0, -62, 18)) +
     pen('M-22 -34L-42 -52M22 -34L42 -52', 3.5) +

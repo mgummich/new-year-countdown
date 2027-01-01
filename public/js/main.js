@@ -179,8 +179,9 @@ const toys = [
     // Animals in the scenes of the doodle.
     selector: '[data-toy]',
     react({ target }) {
-      town.hop(target.closest('[data-toy]'));
-      sound.hop();
+      const figure = target.closest('[data-toy]');
+      town.hop(figure);
+      sound.playVoice(figure.dataset.toy);
     },
   },
   {

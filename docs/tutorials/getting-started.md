@@ -30,7 +30,7 @@ Tap **Reset** twice. The second tap confirms, so children cannot cancel the coun
 - **At a fixed time:** enter a time, for example 19:30, and tap **Go**. The clocks then reach twelve at half past seven.
 - **At the real New Year:** choose one of 39 cities and tap **Go**. The page shows that city and speaks its language until you reset it.
 
-While you wait, tap around: the sky plays notes, higher ones further up, the moon giggles and the tower clock strikes. In the colourful doodle, animals and the snowman hop. Only the last ten seconds are for counting.
+While you wait, tap around: the sky plays notes, higher ones further up, the moon giggles and the tower clock strikes. In the colourful doodle, animals and the snowman hop, and many animals have a voice of their own. Only the last ten seconds are for counting.
 
 Under **Style** you can swap the red print for a colourful doodle. The page remembers your choice.
 

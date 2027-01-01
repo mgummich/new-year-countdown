@@ -1,6 +1,7 @@
 import { config } from '../../public/js/config.js';
+import { ANIMAL_VOICES } from '../../public/js/device/animal-voices.js';
 import { translations } from '../translations.js';
-import { expect, openSite, openSiteWithPausedClock, savedTarget, test } from './site.js';
+import { expect, openSite, openSiteWithPausedClock, savedTarget, startCity, test } from './site.js';
 import { installFakeAudio } from './stand-ins.js';
 
 const LOWEST_BELL_TONE_HZ = 196;
@@ -44,6 +45,16 @@ test.describe('playing while waiting', () => {
     const tones = await heard(page, () => moon.click());
     expect(tones.length).toBeGreaterThan(1);
     expect(tones).not.toContain(LOWEST_BELL_TONE_HZ);
+  });
+
+  test('animals have their own voices', async ({ page }) => {
+    await page.locator('#design').selectOption('doodle');
+    await startCity(page, 'Pacific/Auckland');
+    const voiceOf = (name) => heard(page, () => page.locator(`[data-toy="${name}"]`).dispatchEvent('pointerup'));
+    const kiwi = await voiceOf('kiwi');
+    const sheep = await voiceOf('sheep');
+    expect(kiwi).toEqual(ANIMAL_VOICES.kiwi.calls.map(([from]) => from));
+    expect(sheep).toEqual(ANIMAL_VOICES.sheep.calls.map(([from]) => from));
   });
 
   test('taps are silent in the final seconds', async ({ page }) => {

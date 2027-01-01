@@ -100,8 +100,11 @@ export const place = (x, y, drawing, scale = 1) => {
   const size = scale === 1 ? '' : ` scale(${scale})" stroke-width="${round(OUTLINE / scale)}`;
   return `<g transform="translate(${x} ${y})${size}">${drawing}</g>`;
 };
-/** Hops when tapped, see Town.hop(). A group of its own, because hopping replaces any other transform. */
-export const toy = (drawing) => `<g data-toy="">${drawing}</g>`;
+/**
+ * Hops when tapped and is heard with a voice from device/animal-voices.js. A group of its own, because
+ * hopping replaces any other transform.
+ */
+export const toy = (voice, drawing) => `<g data-toy="${voice}">${drawing}</g>`;
 export const mirror = (drawing) => `<g transform="scale(-1 1)">${drawing}</g>`;
 
 /** Capital letters as strokes on a grid 10 wide and 14 high, for the few words that belong to a landmark. */

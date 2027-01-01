@@ -1,3 +1,4 @@
+import { ANIMAL_VOICES } from './animal-voices.js';
 import { FIREWORK_SOUNDS } from './firework-sounds.js';
 
 /** Less than 1, so that headphones never leave one ear in silence. */
@@ -9,8 +10,7 @@ const BELL_PARTIALS_HZ = [196, 392, 470, 588];
 /** Pentatonic: any two notes sound good together, whatever children tap. */
 const TAP_NOTES_HZ = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
 const GIGGLE_HZ = [784, 988, 831, 1047, 880, 1175];
-const HOP_HZ = [330, 494, 659];
-const QUICK_NOTE_INTERVAL_S = 0.09;
+const GIGGLE_INTERVAL_S = 0.09;
 
 /** All sounds are synthesised with Web Audio, so there are no audio files to ship or license. */
 export class SoundEngine {
@@ -75,11 +75,23 @@ export class SoundEngine {
   }
 
   giggle() {
-    this.#playQuickNotes(GIGGLE_HZ);
+    if (!this.#isRunning()) return;
+    GIGGLE_HZ.forEach((frequency, index) => {
+      this.#playTone(frequency, this.#context.currentTime + index * GIGGLE_INTERVAL_S, 0.12, 0.2);
+    });
   }
 
-  hop() {
-    this.#playQuickNotes(HOP_HZ);
+  /** @param {string} name one of ANIMAL_VOICES */
+  playVoice(name) {
+    if (!this.#isRunning()) return;
+    const { wave, loudness, calls } = ANIMAL_VOICES[name];
+    let startAt = this.#context.currentTime;
+    for (const [from, to, seconds] of calls) {
+      const { frequency } = this.#playTone(from, startAt, seconds, loudness, wave);
+      frequency.setValueAtTime(from, startAt); // The glide starts from here, not from now.
+      frequency.exponentialRampToValueAtTime(to, startAt + seconds);
+      startAt += seconds;
+    }
   }
 
   /**
@@ -108,13 +120,6 @@ export class SoundEngine {
     source.start();
   }
 
-  #playQuickNotes(frequencies) {
-    if (!this.#isRunning()) return;
-    frequencies.forEach((frequency, index) => {
-      this.#playTone(frequency, this.#context.currentTime + index * QUICK_NOTE_INTERVAL_S, 0.12, 0.2);
-    });
-  }
-
   #recordingOf(name) {
     if (!this.#recordings.has(name)) {
       const { sampleRate } = this.#context;
@@ -134,8 +139,8 @@ export class SoundEngine {
     if (this.#output) this.#output.gain.value = this.#enabled ? this.#volume : 0;
   }
 
-  #playTone(frequency, startAt, duration, volume) {
-    const oscillator = new OscillatorNode(this.#context, { frequency });
+  #playTone(frequency, startAt, duration, volume, type = 'sine') {
+    const oscillator = new OscillatorNode(this.#context, { type, frequency });
     const gain = new GainNode(this.#context, { gain: 0 });
     gain.gain.setValueAtTime(volume, startAt);
     gain.gain.exponentialRampToValueAtTime(0.001, startAt + duration);

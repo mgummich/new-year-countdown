@@ -49,6 +49,7 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `interface/view.js` | texts, buttons and dialog |
 | `interface/i18n.js` | loads languages and translates |
 | `device/sound.js` | synthesises and plays all sounds in the browser |
+| `device/animal-voices.js` | the voices of the animals, as data |
 | `device/firework-sounds.js` | the sounds of the fireworks, as recipes |
 | `device/browser.js` | storage, screen lock, full screen, installing and offline registration |
 
@@ -70,7 +71,7 @@ A kind of firework only says where its sparks come to rest. `sparkAt()` calculat
 
 ## Play during the countdown
 
-The list `toys` in `main.js` says what a tap does while the clock runs: on the moon, on the tower clock, on an animal of the doodle or, everywhere else, on the sky. `toy()` in `pen.js` marks the animals. To add a toy, put its selector and reaction before the sky. The notes are pentatonic, so any tapping sounds like a tune. In the final seconds taps do nothing. With reduced motion, only the sounds remain.
+The list `toys` in `main.js` says what a tap does while the clock runs: on the moon, on the tower clock, on an animal of the doodle or, everywhere else, on the sky. `toy()` in `pen.js` marks the animals and names their voice. To add a toy, put its selector and reaction before the sky. The notes are pentatonic, so any tapping sounds like a tune. In the final seconds taps do nothing. With reduced motion, only the sounds remain.
 
 ## Designs
 
