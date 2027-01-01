@@ -38,6 +38,7 @@ export default {
   qrCodeHint: '请用另一台设备的相机扫描。',
   close: '关闭',
   replaceCountdown: '此设备上已有倒计时在运行。要换成链接中的倒计时吗？',
+  gameHint: '继续即可开始游戏：{count}',
   stopGame: '停止',
   playAgain: '再来一次',
   points: '得分',

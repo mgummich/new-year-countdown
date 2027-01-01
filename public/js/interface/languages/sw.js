@@ -40,6 +40,7 @@ export default {
   qrCodeHint: 'Changanua kwa kamera ya kifaa kingine.',
   close: 'Funga',
   replaceCountdown: 'Tayari kuna hesabu inayoendelea kwenye kifaa hiki. Ibadilishe na ile ya kiungo?',
+  gameHint: 'Endelea ili kuanza mchezo: {count}',
   stopGame: 'Acha',
   playAgain: 'Tena',
   points: 'Pointi',

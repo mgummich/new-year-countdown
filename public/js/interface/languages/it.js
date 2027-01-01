@@ -39,6 +39,7 @@ export default {
   qrCodeHint: 'Scansiona con la fotocamera di un altro dispositivo.',
   close: 'Chiudi',
   replaceCountdown: 'Su questo dispositivo è già in corso un conto alla rovescia. Sostituirlo con quello del link?',
+  gameHint: 'Continua per avviare il gioco: {count}',
   stopGame: 'Ferma',
   playAgain: 'Ancora',
   points: 'Punti',

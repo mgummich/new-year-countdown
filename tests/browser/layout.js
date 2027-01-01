@@ -58,6 +58,22 @@ export function dialogProblems(page) {
   });
 }
 
+export function hintProblems(page) {
+  return page.evaluate(() => {
+    const problems = [];
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const hint = box('#game-hint');
+    const overlaps = ({ left, right, top, bottom }) =>
+      hint.left < right && left < hint.right && hint.top < bottom && top < hint.bottom;
+    if (hint.width === 0) problems.push('no hint');
+    if (hint.left < 0 || hint.right > innerWidth) problems.push('hint cut off');
+    for (const selector of ['.toolbar', '#clock', '#time-left', '#fireworks-at', '.share']) {
+      if (overlaps(box(selector))) problems.push(`hint covers ${selector}`);
+    }
+    return problems;
+  });
+}
+
 /** Also checks the panel that follows a run, without waiting for it. */
 export function gameProblems(page) {
   return page.evaluate(() => {

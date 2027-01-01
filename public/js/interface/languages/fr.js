@@ -39,6 +39,7 @@ export default {
   qrCodeHint: 'À scanner avec l’appareil photo d’un autre appareil.',
   close: 'Fermer',
   replaceCountdown: 'Un compte à rebours est déjà en cours sur cet appareil. Le remplacer par celui du lien ?',
+  gameHint: 'Continue pour lancer le jeu : {count}',
   stopGame: 'Arrêter',
   playAgain: 'Encore',
   points: 'Points',

@@ -55,6 +55,7 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `scenery/fireworks/shows.js` | the shows that take turns, as data |
 | `game/game.js` | the game in front of the town: controls, animal picker and drawing; loads when somebody plays |
 | `game/keys.js` | which keys start the game and jump |
+| `game/start-signal.js` | counts the taps and key presses that start the game; no DOM |
 | `game/run.js` | rules of the game: speed, jumps, obstacles and score; no DOM |
 | `game/runners.js` | which animal runs for which country |
 | `game/obstacles.js` | drawings of the obstacles |
@@ -117,7 +118,7 @@ The list `toys` in `main.js` says what a tap does while the clock runs: on the m
 
 ### The game
 
-The space bar, an arrow key or a tap on the ground starts a jump-and-run game through the town on display. The animal comes from the country of the city or, for a pretend New Year, from the city suggested to the visitor; after a run, children can pick any other. The best score lasts until the page is closed.
+Five taps in quick succession start a jump-and-run game through the town on display, and so do five presses of the space bar, Enter or an arrow key. From the third on, a hint says how many are missing. `gameStart` in `config.js` has the numbers. The animal comes from the country of the city or, for a pretend New Year, from the city suggested to the visitor; after a run, children can pick any other. The best score lasts until the page is closed.
 
 - **Rules apart from drawing:** `Run` in `run.js` moves the animal in seconds and units of the SVG, so a run does not depend on the frame rate or the size of the screen. Tests play it without a browser.
 - **The town repeats:** `town.js` lines up copies of the scene. Each design names a `lap`, a stretch whose two ends look the same, so that no seam shows.

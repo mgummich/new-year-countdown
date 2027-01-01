@@ -18,6 +18,11 @@ export const config = Object.freeze({
   resetConfirmMs: 3000,
   /** How long the share button says that the link was copied. */
   linkCopiedMs: 3000,
+  /**
+   * While the clock runs, this many taps or key presses start the game. The hint appears with the third;
+   * after a longer pause between two of them, counting starts again.
+   */
+  gameStart: Object.freeze({ presses: 5, hintFromPress: 3, maxPauseMs: 1500 }),
   /** How often the page tries again to load the visitor's language if that failed at the start. */
   languageRetryMs: 30_000,
   volume: 0.6,

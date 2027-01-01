@@ -39,6 +39,7 @@ export default {
   qrCodeHint: 'Zeskanuj aparatem innego urządzenia.',
   close: 'Zamknij',
   replaceCountdown: 'Na tym urządzeniu trwa już odliczanie. Zastąpić je tym z linku?',
+  gameHint: 'Jeszcze trochę i zacznie się gra: {count}',
   stopGame: 'Zakończ',
   playAgain: 'Jeszcze raz',
   points: 'Punkty',

@@ -39,6 +39,7 @@ export default {
   qrCodeHint: 'Scan deze met de camera van een ander apparaat.',
   close: 'Sluiten',
   replaceCountdown: 'Op dit apparaat loopt al een countdown. Vervangen door die van de link?',
+  gameHint: 'Ga door om het spel te starten: {count}',
   stopGame: 'Stoppen',
   playAgain: 'Nog eens',
   points: 'Punten',

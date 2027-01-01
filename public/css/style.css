@@ -222,6 +222,24 @@ button {
 [data-game] body {
   touch-action: none; /* No scrolling or zooming between two jumps. */
 }
+/* In front of the tower, where it moves nothing; taps go through. */
+.stage .game-hint {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  text-shadow: none;
+  transform: translateX(-50%);
+}
+.game-hint:empty {
+  display: none;
+}
 .game-panel {
   position: fixed;
   z-index: 1;

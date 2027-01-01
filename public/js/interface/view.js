@@ -28,6 +28,7 @@ export class View {
   #resetTimer = null;
   #shareButton = byId('share');
   #shareTimer = null;
+  #gameHintTimer = null;
   #qrDialog = byId('qr-dialog');
   #language;
   #remaining = null;
@@ -164,6 +165,18 @@ export class View {
     if (phase === Phase.COUNTING) this.#renderClock(remaining);
     if (phase === Phase.FINAL) this.#renderFinalSecond(remaining);
     if (phase === Phase.CELEBRATING) byId('year').textContent = yearToCelebrate(targetMs, this.#timeZone);
+  }
+
+  /** Disappears when counting starts again. */
+  showGameHint(missingPresses) {
+    clearTimeout(this.#gameHintTimer);
+    byId('game-hint').textContent = this.#translate('gameHint', { count: missingPresses });
+    this.#gameHintTimer = setTimeout(() => this.hideGameHint(), this.#config.gameStart.maxPauseMs);
+  }
+
+  hideGameHint() {
+    clearTimeout(this.#gameHintTimer);
+    byId('game-hint').textContent = '';
   }
 
   #renderClock(remaining) {

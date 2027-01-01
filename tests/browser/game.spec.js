@@ -1,6 +1,8 @@
+import { config } from '../../public/js/config.js';
 import { ANIMAL_VOICES } from '../../public/js/device/animal-voices.js';
 import { runners } from '../../public/js/game/runners.js';
-import { expect, openSiteWithPausedClock, savedTarget, startCity, test } from './site.js';
+import { translations } from '../translations.js';
+import { expect, openSiteWithPausedClock, pressKey, savedTarget, startCity, startGame, test } from './site.js';
 import { installFakeAudio } from './stand-ins.js';
 
 /** Long enough to run into the first obstacle and to see the panel. */
@@ -13,17 +15,6 @@ test.describe('the game', () => {
   const streetShift = (page) =>
     page.evaluate(() => document.getElementById('street').transform.baseVal.consolidate()?.matrix.e ?? 0);
   const copies = (page) => page.locator('#street > use');
-
-  /** Browsers take the focus from a hidden button one frame later; until then it would get the key. */
-  async function pressWithoutFocus(page, key) {
-    await expect(page.locator('body')).toBeFocused();
-    await page.keyboard.press(key);
-  }
-
-  async function startGame(page) {
-    await pressWithoutFocus(page, 'Space');
-    await expect(page.locator('#stop-game')).toBeVisible();
-  }
 
   test.beforeEach(async ({ page }) => {
     await installFakeAudio(page);
@@ -44,31 +35,56 @@ test.describe('the game', () => {
     expect(await savedTarget(page)).toEqual(target);
   });
 
-  for (const key of ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
-    test(`${key} starts the game, but only while the clock runs`, async ({ page }) => {
-      await pressWithoutFocus(page, key);
-      await expect(page.locator('#stop-game')).toBeHidden();
+  const { presses, hintFromPress, maxPauseMs } = config.gameStart;
+  const hint = (page) => page.locator('#game-hint');
+  const hintFor = (missing) => translations.en.gameHint.replace('{count}', missing);
+
+  for (const key of ['Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+    test(`${key} starts the game when pressed often enough, but only while the clock runs`, async ({ page }) => {
+      await pressKey(page, key, presses);
       await page.locator('#presets button[data-minutes="5"]').click();
-      await pressWithoutFocus(page, key);
+      await pressKey(page, key, hintFromPress - 1);
+      await expect(hint(page)).toBeHidden();
+      await pressKey(page, key, 1);
+      await expect(hint(page)).toHaveText(hintFor(presses - hintFromPress));
+      await pressKey(page, key, presses - hintFromPress - 1);
+      await expect(hint(page)).toHaveText(hintFor(1));
+      await expect(page.locator('#stop-game')).toBeHidden();
+      await pressKey(page, key, 1);
       await expect(page.locator('#stop-game')).toBeVisible();
+      await expect(hint(page)).toBeHidden();
     });
   }
 
-  test('a tap on the ground starts the game, for phones without keys', async ({ page }) => {
+  test('quick taps start the game, with a hint on the way', async ({ page }) => {
     await page.locator('#presets button[data-minutes="5"]').click();
     const { width, height } = page.viewportSize();
-    await page.mouse.click(width * 0.02, height - 4);
+    const tap = () => page.mouse.click(width * 0.1, height * 0.6);
+    for (let count = 0; count < hintFromPress; count++) await tap();
+    await expect(hint(page)).toHaveText(hintFor(presses - hintFromPress));
+    for (let count = hintFromPress; count < presses; count++) await tap();
     await expect(page.locator('#stop-game')).toBeVisible();
+  });
+
+  test('after a pause the hint disappears and counting starts again', async ({ page }) => {
+    await page.locator('#presets button[data-minutes="5"]').click();
+    await pressKey(page, 'Space', presses - 1);
+    await expect(hint(page)).toBeVisible();
+    await page.clock.runFor(maxPauseMs + 100);
+    await expect(hint(page)).toBeHidden();
+    await pressKey(page, 'Space', 1);
+    await expect(hint(page)).toBeHidden();
+    await expect(page.locator('#stop-game')).toBeHidden();
   });
 
   test('shortcuts and buttons keep their keys', async ({ page }) => {
     await page.locator('#presets button[data-minutes="5"]').click();
-    await page.keyboard.press('Control+ArrowUp');
+    await pressKey(page, 'Control+ArrowUp', presses);
     await page.locator('#sound').focus();
     await page.keyboard.press('Space');
     await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
     await page.locator('#show-qr-code').click();
-    await page.keyboard.press('ArrowUp');
+    for (let count = 0; count < presses; count++) await page.keyboard.press('ArrowUp');
     await expect(page.locator('#qr-dialog')).toBeVisible();
     await expect(page.locator('#stop-game')).toBeHidden();
   });
@@ -137,7 +153,7 @@ test.describe('the game', () => {
   test('without the code of the game, the countdown goes on', async ({ page }) => {
     await page.route('**/game/game.js', (route) => route.abort());
     await page.locator('#presets button[data-minutes="5"]').click();
-    await pressWithoutFocus(page, 'Space');
+    await pressKey(page, 'Space', presses);
     await page.clock.runFor(1000);
     await expect(page.locator('#share')).toBeVisible();
     await expect(page.locator('#stop-game')).toBeHidden();

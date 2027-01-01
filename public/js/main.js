@@ -15,6 +15,7 @@ import {
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
 import { isPlayKey } from './game/keys.js';
+import { StartSignal } from './game/start-signal.js';
 import { languages, loadLanguage } from './interface/i18n.js';
 import { languageStore, ownLanguageLoaded, visitorLanguage } from './interface/own-language.js';
 import { View } from './interface/view.js';
@@ -76,6 +77,7 @@ let currentTimeZone = null;
 let chosenDesign = null;
 /** Null until somebody plays for the first time: most of its code loads only then. */
 let game = null;
+const startSignal = new StartSignal(config.gameStart);
 /** Draws places in the current design; useDesign() sets it. Somebody may start before the saved one has loaded. */
 let { draw: drawPlace } = await loadDesign(DEFAULT_DESIGN);
 
@@ -291,11 +293,6 @@ const toys = [
     },
   },
   {
-    // For phones, which have no keys to start the game with.
-    selector: '#ground, #ground-texture',
-    react: playGame,
-  },
-  {
     selector: '*',
     react(event) {
       sky.scatterStars(event.clientX, event.clientY);
@@ -306,6 +303,17 @@ const toys = [
 
 function play(event) {
   toys.find(({ selector }) => event.target.closest(selector)).react(event);
+}
+
+/** Taps and keys count together. */
+function countTowardsGame() {
+  const { presses, hintFromPress } = config.gameStart;
+  const missing = startSignal.press(performance.now());
+  if (missing === 0) {
+    view.hideGameHint();
+    playGame();
+  } else if (missing <= presses - hintFromPress) view.showGameHint(missing);
+  else view.hideGameHint();
 }
 
 async function playGame() {
@@ -360,7 +368,10 @@ document.addEventListener('pointerup', (event) => {
   if (game?.isOpen) return; // It has its own controls.
   if (!(event.target instanceof Element) || event.target.closest('button, dialog')) return;
   // Not in the final seconds: they belong to counting down together.
-  if (currentPhase === Phase.COUNTING) play(event);
+  if (currentPhase === Phase.COUNTING) {
+    play(event);
+    countTowardsGame();
+  }
   if (currentPhase === Phase.CELEBRATING) {
     sky.launchRocket(event.clientX, Math.min(event.clientY, innerHeight * 0.7));
   }
@@ -369,7 +380,7 @@ document.addEventListener('pointerup', (event) => {
 document.addEventListener('keydown', (event) => {
   if (currentPhase !== Phase.COUNTING || game?.isOpen || !isPlayKey(event)) return;
   event.preventDefault();
-  playGame();
+  countTowardsGame();
 });
 
 await useDesign(firstDesign);

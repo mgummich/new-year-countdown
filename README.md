@@ -50,7 +50,7 @@ There is also a small, locked-down [image to run without a copy of the repositor
 - **The real New Year** in 39 cities, at least one for every whole-hour time zone from UTC+14 to UTC−11, each with its own landmarks and a greeting in its own language
 - **Celebrate together:** share a link to your countdown; on [your own server](docs/guides/hosting.md#live-sessions), guests also see every change at once
 - **Two designs:** a red print, or a colourful doodle with the sights, animals and food of every city
-- **A game for the wait:** jump over gifts and snowballs through the town, with an animal from every country
+- **A game for the wait:** tap five times quickly, then jump over gifts and snowballs through the town, with an animal from every country
 - **21 languages,** chosen from your browser or on the page: Arabic, Bengali, Chinese, Dutch, English, French, German, Greek, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swahili, Thai, Turkish and Ukrainian
 - **Made for children:** while waiting, the sky plays notes, the moon giggles, the tower clock strikes and the animals of the doodle hop; after midnight, every tap launches a rocket; cancelling needs a second tap
 - **An app, if you like:** install it from the page or the browser menu

@@ -46,6 +46,7 @@ const ASSETS = [
   './js/game/obstacles.js',
   './js/game/run.js',
   './js/game/runners.js',
+  './js/game/start-signal.js',
   './js/interface/city-names/ar.js',
   './js/interface/city-names/bn.js',
   './js/interface/city-names/de.js',

@@ -35,6 +35,18 @@ export async function openSiteWithPausedClock(page, language) {
   await page.clock.pauseAt(NOW.getTime() + 60 * 60_000); // Ahead, because the clock ran while the page loaded.
 }
 
+/** Presses a key several times, while no control has the focus. */
+export async function pressKey(page, key, times) {
+  // Browsers take the focus from a hidden button one frame later; until then it would get the key.
+  await expect(page.locator('body')).toBeFocused();
+  for (let count = 0; count < times; count++) await page.keyboard.press(key);
+}
+
+export async function startGame(page) {
+  await pressKey(page, 'Space', config.gameStart.presses);
+  await expect(page.locator('#stop-game')).toBeVisible();
+}
+
 /** What a reload would resume, or null. */
 export async function savedTarget(page) {
   const saved = await page.evaluate((key) => localStorage.getItem(key), config.storageKey);

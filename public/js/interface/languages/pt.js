@@ -39,6 +39,7 @@ export default {
   qrCodeHint: 'Leia com a câmera de outro dispositivo.',
   close: 'Fechar',
   replaceCountdown: 'Já há uma contagem regressiva neste dispositivo. Substituir pela do link?',
+  gameHint: 'Continue para começar o jogo: {count}',
   stopGame: 'Parar',
   playAgain: 'Outra vez',
   points: 'Pontos',

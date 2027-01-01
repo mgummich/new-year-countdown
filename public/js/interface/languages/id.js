@@ -39,6 +39,7 @@ export default {
   qrCodeHint: 'Pindai dengan kamera perangkat lain.',
   close: 'Tutup',
   replaceCountdown: 'Hitung mundur sudah berjalan di perangkat ini. Ganti dengan yang dari tautan?',
+  gameHint: 'Teruskan untuk memulai permainan: {count}',
   stopGame: 'Berhenti',
   playAgain: 'Lagi',
   points: 'Poin',
