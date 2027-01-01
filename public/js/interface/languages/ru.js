@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Салют: {time}',
   shareLink: 'Поделиться',
   linkCopied: 'Ссылка скопирована',
+  replaceCountdown: 'На этом устройстве уже идёт обратный отсчёт. Заменить его отсчётом из ссылки?',
 };

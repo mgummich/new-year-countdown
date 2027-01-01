@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Fireworks at {time}',
   shareLink: 'Share link',
   linkCopied: 'Link copied',
+  replaceCountdown: 'A countdown is already running on this device. Replace it with the one from the link?',
 };

@@ -36,4 +36,5 @@ export default {
   fireworksAt: 'Fataki: {time}',
   shareLink: 'Shiriki kiungo',
   linkCopied: 'Kiungo kimenakiliwa',
+  replaceCountdown: 'Tayari kuna hesabu inayoendelea kwenye kifaa hiki. Ibadilishe na ile ya kiungo?',
 };

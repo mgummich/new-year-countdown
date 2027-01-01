@@ -4,21 +4,22 @@
 export function createTargetStore(key, getStorage = () => globalThis.localStorage) {
   // Even reading `localStorage` can throw (blocked cookies), hence the getter and the try blocks.
   return {
-    /** @returns {{targetMs: number, timeZone: string|null}|null} */
+    /** @returns {{targetMs: number, timeZone: string|null, sessionId: string|null}|null} */
     load() {
       try {
         const saved = JSON.parse(getStorage().getItem(key));
         // Earlier versions saved the plain number.
-        const { targetMs, timeZone = null } = typeof saved === 'number' ? { targetMs: saved } : saved;
-        return Number.isFinite(targetMs) && targetMs > 0 ? { targetMs, timeZone } : null;
+        const { targetMs, timeZone = null, sessionId = null } = typeof saved === 'number' ? { targetMs: saved } : saved;
+        return Number.isFinite(targetMs) && targetMs > 0 ? { targetMs, timeZone, sessionId } : null;
       } catch {
         return null;
       }
     },
-    save(targetMs, timeZone = null) {
+    /** `sessionId` names the live session that the countdown follows. */
+    save(targetMs, timeZone = null, sessionId = null) {
       try {
         if (targetMs === null) getStorage().removeItem(key);
-        else getStorage().setItem(key, JSON.stringify({ targetMs, timeZone }));
+        else getStorage().setItem(key, JSON.stringify({ targetMs, timeZone, sessionId }));
       } catch {
         // Without storage the countdown still works; it just cannot survive a reload.
       }
@@ -26,7 +27,7 @@ export function createTargetStore(key, getStorage = () => globalThis.localStorag
   };
 }
 
-/** Remembers something chosen on the page: the language or the design. */
+/** Remembers one text, such as the chosen language or design. */
 export function createChoiceStore(key, getStorage = () => globalThis.localStorage) {
   return {
     /** @returns {string|null} */
@@ -37,25 +38,16 @@ export function createChoiceStore(key, getStorage = () => globalThis.localStorag
         return null;
       }
     },
+    /** @param {string|null} choice null forgets it */
     save(choice) {
       try {
-        getStorage().setItem(key, choice);
+        if (choice === null) getStorage().removeItem(key);
+        else getStorage().setItem(key, choice);
       } catch {
         // Without storage the choice lasts until the next reload.
       }
     },
   };
-}
-
-/** Changes one parameter of the address without reloading the page; null removes it. */
-export function setAddressParameter(name, value) {
-  const url = new URL(location.href);
-  if (url.searchParams.get(name) === value) return;
-  if (value === null) url.searchParams.delete(name);
-  else url.searchParams.set(name, value);
-  // Slashes are allowed here, and `?city=Asia/Tokyo` is easier to read and to type.
-  url.search = url.searchParams.toString().replaceAll('%2F', '/');
-  history.replaceState(null, '', url);
 }
 
 /** Browsers offer neither way on pages without HTTPS, except on localhost. */

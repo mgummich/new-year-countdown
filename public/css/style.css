@@ -194,18 +194,14 @@ button {
   font-weight: 800;
   font-size: 18px;
 }
-/* Looks like a line of text, because the tower leaves no room for a box. The padding is for fingers. */
+/* At the foot of the tower: clear of the texts, and of the animals beside it. */
 .share {
-  display: block;
-  min-height: 0;
-  margin: -7px auto -11px;
-  padding: 11px 12px;
-  border: 0;
-  background: none;
-  font-size: 18px;
-  line-height: 1.5;
-  text-decoration: underline;
-  text-shadow: inherit;
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  max-width: calc(100% - 32px);
+  padding: 0 16px;
+  transform: translateX(-50%);
   pointer-events: auto;
 }
 .clock {
@@ -441,11 +437,16 @@ button {
   }
   /* Side by side: there is no room for another line above the tower. */
   #time-left,
-  #fireworks-at,
-  .share {
+  #fireworks-at {
     display: inline-block;
     margin-inline: 8px;
     font-size: 15px;
+  }
+  /* Here the animals stand close to the tower; the corner below the toolbar is free. */
+  .share {
+    right: 16px;
+    left: auto;
+    transform: none;
   }
   /* Long titles wrap beside the buttons. */
   .stage h1 {

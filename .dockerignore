@@ -1,4 +1,6 @@
 *
 !public
 !docker
+!server
+!package.json
 **/.DS_Store

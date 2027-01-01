@@ -23,4 +23,5 @@
 - [Decision 1](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/adr/0001-current-architecture.md): why there is no build step
 - [Decision 2](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/adr/0002-second-design.md): why there are two designs
 - [Decision 3](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/adr/0003-minimal-image.md): what the Docker image contains and why
+- [Decision 4](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/adr/0004-live-sessions.md): why live sessions need your own server
 - [AGENTS.md](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/AGENTS.md): commands and rules for changes

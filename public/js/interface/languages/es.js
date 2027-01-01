@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Fuegos artificiales: {time}',
   shareLink: 'Compartir',
   linkCopied: 'Enlace copiado',
+  replaceCountdown: 'Ya hay una cuenta atrás en este dispositivo. ¿Reemplazarla por la del enlace?',
 };

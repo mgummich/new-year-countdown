@@ -34,4 +34,5 @@ export default {
   fireworksAt: '烟花：{time}',
   shareLink: '分享链接',
   linkCopied: '链接已复制',
+  replaceCountdown: '此设备上已有倒计时在运行。要换成链接中的倒计时吗？',
 };

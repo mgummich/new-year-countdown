@@ -34,4 +34,5 @@ export default {
   fireworksAt: 'আতশবাজি: {time}',
   shareLink: 'লিংক শেয়ার করুন',
   linkCopied: 'লিংক কপি হয়েছে',
+  replaceCountdown: 'এই ডিভাইসে একটি কাউন্টডাউন চলছে। লিংকের কাউন্টডাউন দিয়ে বদলাবেন?',
 };

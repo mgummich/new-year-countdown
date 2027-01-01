@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Fogos: {time}',
   shareLink: 'Compartilhar',
   linkCopied: 'Link copiado',
+  replaceCountdown: 'Já há uma contagem regressiva neste dispositivo. Substituir pela do link?',
 };

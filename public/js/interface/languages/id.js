@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Kembang api pukul {time}',
   shareLink: 'Bagikan',
   linkCopied: 'Tautan disalin',
+  replaceCountdown: 'Hitung mundur sudah berjalan di perangkat ini. Ganti dengan yang dari tautan?',
 };

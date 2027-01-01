@@ -28,9 +28,11 @@ Tap **Reset** twice. The second tap confirms, so children cannot cancel the coun
 
 - **In a few minutes:** tap a button from 1 to 60 minutes.
 - **At a fixed time:** the page suggests 19:00, or the next half hour when it is later. Change it if you like, for example to 19:30, and tap **Go**. The clocks then reach twelve at half past seven, and the page shows when the fireworks begin.
-- **At the real New Year:** choose one of 39 cities and tap **Go**. The page shows that city, still in your language. At midnight the greeting appears in the language of the city too. To celebrate with family elsewhere, tap **Share link** below the clock: the link opens the same countdown, in the language of each guest. Where the device has no share menu, the button copies the link.
+- **At the real New Year:** choose one of 39 cities and tap **Go**. The page shows that city, still in your language. At midnight the greeting appears in the language of the city too.
 
 While you wait, tap around: the sky plays notes, higher ones further up, the moon giggles and the tower clock strikes. In the colourful doodle, animals and the snowman hop, and many animals have a voice of their own. Only the last ten seconds are for counting.
+
+To celebrate with family elsewhere, tap **Share link** at the bottom of the page. The link opens the same countdown, in the language of each guest. Where the device has no share menu, the button copies the link.
 
 Under **Style**, below the start buttons, you can swap the red print for a colourful doodle. The page remembers your choice.
 

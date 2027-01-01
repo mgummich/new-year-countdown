@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Fajerwerki: {time}',
   shareLink: 'Udostępnij',
   linkCopied: 'Skopiowano link',
+  replaceCountdown: 'Na tym urządzeniu trwa już odliczanie. Zastąpić je tym z linku?',
 };

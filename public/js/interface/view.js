@@ -25,7 +25,6 @@ export class View {
   #resetTimer = null;
   #shareButton = byId('share');
   #shareTimer = null;
-  #canShare;
   #language;
   #remaining = null;
   #targetMs = null;
@@ -38,11 +37,11 @@ export class View {
    * @param {string[]} options.languages fills the language picker
    * @param {string[]} options.timeZones fills the city picker
    * @param {string} options.suggestedTimeZone preselected city
-   * @param {boolean} options.canShare whether to offer links to the countdown of a city
+   * @param {boolean} options.canShare whether to offer links to the countdown
    */
   constructor({ language, config, languages, timeZones, suggestedTimeZone, canShare }) {
     this.#config = config;
-    this.#canShare = canShare;
+    this.#shareButton.hidden = !canShare;
     this.#renderPresets();
     this.#renderLanguages(languages);
     this.#renderCities(timeZones, suggestedTimeZone);
@@ -114,7 +113,6 @@ export class View {
   /** @param {string|null} timeZone null for a pretend New Year */
   setCity(timeZone) {
     this.#timeZone = timeZone;
-    this.#shareButton.hidden = timeZone === null || !this.#canShare;
     byId('countdown-title').textContent = timeZone
       ? this.#translate('newYearIn', { city: this.#translate(timeZone) })
       : this.#translate('almostNewYear');
@@ -126,6 +124,11 @@ export class View {
     greeting.hidden = language === null;
     greeting.lang = language ?? '';
     greeting.textContent = language ? createTranslator(language)('happyNewYear') : '';
+  }
+
+  /** @returns {boolean} whether a countdown from a link may replace the running one */
+  confirmReplacing() {
+    return confirm(this.#translate('replaceCountdown'));
   }
 
   render({ phase, remaining, targetMs }) {

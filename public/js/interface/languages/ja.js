@@ -34,4 +34,5 @@ export default {
   fireworksAt: '花火は{time}',
   shareLink: 'リンクを共有',
   linkCopied: 'コピーしました',
+  replaceCountdown: 'この端末ではすでにカウントダウンが動いています。リンクのものに置き換えますか？',
 };

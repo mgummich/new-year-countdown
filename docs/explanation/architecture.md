@@ -16,6 +16,8 @@ flowchart LR
   main --> sound[sound.js]
   main <-->|saved target, screen lock| browser[browser.js]
   worker[sw.js] -.->|files when offline| user
+  main <-->|own server only| session[live-session.js]
+  session <-.->|countdown| server[server/]
 ```
 
 `Countdown` is a state machine with four phases: idle, counting, final seconds and celebrating. It reports every change through `onChange({ phase, remaining, targetMs })`, and `main.js` passes that on.
@@ -28,6 +30,9 @@ Modules are grouped by feature. `main.js` connects the groups.
 | --- | --- |
 | `main.js` | entry point; the only module that wires others together |
 | `config.js` | settings such as minute buttons and volume |
+| `deployment.js` | whether this copy has a session server; `compose.yaml` replaces it |
+| `sharing/countdown-link.js` | writes countdowns into addresses and reads them; no DOM |
+| `sharing/live-session.js` | host or guest of a live session |
 | `countdown/countdown.js` | state machine of the countdown; no DOM |
 | `countdown/time.js` | pure time calculations, including time zones; no DOM |
 | `scenery/cities.js` | cities with time zone, language and scenery |
@@ -57,7 +62,7 @@ The texts are in `interface/languages/` and the names of the cities in `interfac
 
 ## Offline mode
 
-`public/sw.js` asks the network first, so a new version shows up on the next visit. It always checks with the server whether a file has changed, so versions do not mix after a deployment. It answers from its copy when the network fails, stalls for 3 seconds, or the server reports an error. Files that no longer belong to the site are removed from the copy. A test makes sure it lists every file of the site. It ignores this documentation, which is published below the site at `docs/`.
+`public/sw.js` asks the network first, so a new version shows up on the next visit. It always checks with the server whether a file has changed, so versions do not mix after a deployment. It answers from its copy when the network fails, stalls for 3 seconds, or the server reports an error. Files that no longer belong to the site are removed from the copy. A test makes sure it lists every file of the site. It ignores this documentation, which is published below the site at `docs/`, and live sessions below `api/`.
 
 ## Languages and places
 
@@ -65,7 +70,23 @@ A pretend countdown shows a village, a real one a city. The page always speaks t
 
 The year on display is the one after the year that is ending just before the target. A pretend New Year on 1 January 2027 therefore celebrates 2028. For a city, its own time zone decides.
 
-While the countdown of a city runs, the address names it, as in `?city=Asia/Tokyo`, and so works as a link to the same countdown. The share button passes on that link without `lang`, so that guests see their own language; it is missing where the browser can neither share nor copy, such as on pages without HTTPS. Such a link replaces a countdown saved on the device. For the first 5 minutes after midnight it joins the celebration; later it counts down to the next New Year.
+## Sharing
+
+While a countdown runs, the address contains its target time and, for a real New Year, its city: `?at=2026-12-31T15:00Z&city=Asia/Tokyo`. So the address is a link to the same countdown. The share button passes it on without `lang`, so that guests see their own language. The button is missing where the browser can neither share nor copy, such as on pages without HTTPS.
+
+Such a link gives every guest an independent copy. If another countdown runs on the guest's device, the page asks before it replaces that one. For the first 5 minutes after midnight a link joins the celebration; after that it opens the start screen.
+
+### Live sessions
+
+Only a copy with its own server has them, see [Hosting](../guides/hosting.md#live-sessions). There the link also names a session, and guests see every change of the host at once.
+
+- **Host:** the device that tapped the share button. It keeps a random key and sends each start and reset to `PUT api/sessions/<id>`.
+- **Guests:** devices that opened the link. They only listen, to server-sent events from `api/sessions/<id>/events`. Resetting or starting a countdown of their own means leaving.
+- **Nobody can take over a session:** its id is the SHA-256 hash of the key. The server checks that both belong together, and nobody can calculate the key from the id in the link.
+- **The link keeps working without the server,** because it also carries the countdown. Host and guests keep trying to reconnect.
+- **The session ends** when the host opens the page again and no countdown is left to resume. The next one gets a new id.
+
+The server in `server/` consists of `server.js` (HTTP), `session-store.js` (who listens to what) and `main.js` (start and stop). It has no dependencies, writes no log and keeps countdowns only in memory. The reasons are in [decision 4](../adr/0004-live-sessions.md).
 
 ## Fireworks
 

@@ -1,7 +1,7 @@
 import { config } from '../../public/js/config.js';
 import { translations } from '../translations.js';
 import { stageProblems } from './layout.js';
-import { expect, NOW, openSite, openSiteWithPausedClock, savedTarget, startCity, test } from './site.js';
+import { celebrate, expect, NOW, openSite, openSiteWithPausedClock, savedTarget, startCity, test } from './site.js';
 
 const MINUTE_MS = 60_000;
 
@@ -126,7 +126,7 @@ test.describe('links to a city', () => {
     await page.clock.setFixedTime(NOW);
     await openSite(page, 'de');
     await startCity(page, 'America/New_York');
-    await expect(page).toHaveURL(/\?lang=de&city=America\/New_York$/);
+    await expect(page).toHaveURL(/\?lang=de&at=2027-01-01T05:00Z&city=America\/New_York$/);
     await expect(page.locator('#fireworks-at')).toBeHidden();
 
     await page.evaluate(() => localStorage.clear()); // Like a visitor who only has the link.
@@ -135,10 +135,54 @@ test.describe('links to a city', () => {
     expect(await savedTarget(page)).toEqual(inNewYork);
   });
 
-  test('a link beats a saved countdown, and a reset leaves the city', async ({ page }) => {
+  test('a link replaces a running countdown only after a question', async ({ page }) => {
     await page.clock.setFixedTime(NOW);
     await openSite(page, 'en');
     await page.locator('#presets button').first().click();
+    const own = await savedTarget(page);
+    const questions = [];
+    page.on('dialog', (dialog) => {
+      questions.push(dialog.message());
+      return questions.length === 1 ? dialog.dismiss() : dialog.accept();
+    });
+
+    await page.goto('./?city=America/New_York');
+    await expect(clock(page)).toBeVisible();
+    expect(await savedTarget(page)).toEqual(own);
+    await expect(page).not.toHaveURL(/city/);
+
+    await page.goto('./?city=America/New_York');
+    await expect(page.locator('#countdown-title')).toContainText('New York');
+    await page.reload();
+    await expect(clock(page)).toBeVisible();
+    expect(questions).toEqual(Array(2).fill(translations.en.replaceCountdown));
+  });
+
+  test('a party that is over is replaced without a question', async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    await openSite(page, 'en');
+    await celebrate(page);
+    // An unanswered question would be dismissed, and the celebration would stay.
+    await page.goto('./?city=America/New_York');
+    await expect(page.locator('#countdown-title')).toContainText('New York');
+  });
+
+  test('a countdown at a chosen time has a link too', async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    await page.goto('./?at=2026-12-15T18:30Z');
+    await expect(clock(page)).toBeVisible();
+    expect(await savedTarget(page)).toEqual({ midnight: '2026-12-15T18:30:00.000Z', timeZone: null });
+  });
+
+  test('a link to a party that is over opens the start screen', async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    await page.goto('./?at=2026-12-14T18:30Z&city=Asia/Tokyo');
+    await expect(page.locator('#setup')).toBeVisible();
+    await expect(page).not.toHaveURL(/at=|city/);
+  });
+
+  test('a reset leaves the city', async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
     await page.goto('./?city=America/New_York');
     await expect(clock(page)).toBeVisible();
     expect(await savedTarget(page)).toEqual(inNewYork);

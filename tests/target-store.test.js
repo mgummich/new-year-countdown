@@ -16,9 +16,9 @@ test('saves, loads and clears the target', () => {
   const store = createTargetStore('target', () => storage);
   assert.equal(store.load(), null);
   store.save(1234);
-  assert.deepEqual(store.load(), { targetMs: 1234, timeZone: null });
-  store.save(5678, 'Asia/Tokyo');
-  assert.deepEqual(store.load(), { targetMs: 5678, timeZone: 'Asia/Tokyo' });
+  assert.deepEqual(store.load(), { targetMs: 1234, timeZone: null, sessionId: null });
+  store.save(5678, 'Asia/Tokyo', 'session');
+  assert.deepEqual(store.load(), { targetMs: 5678, timeZone: 'Asia/Tokyo', sessionId: 'session' });
   store.save(null);
   assert.equal(store.load(), null);
 });
@@ -34,7 +34,11 @@ test('ignores damaged values', () => {
 test('still reads the plain number that earlier versions saved', () => {
   const storage = createFakeStorage();
   storage.setItem('target', '1234');
-  assert.deepEqual(createTargetStore('target', () => storage).load(), { targetMs: 1234, timeZone: null });
+  assert.deepEqual(createTargetStore('target', () => storage).load(), {
+    targetMs: 1234,
+    timeZone: null,
+    sessionId: null,
+  });
 });
 
 test('survives blocked storage', () => {

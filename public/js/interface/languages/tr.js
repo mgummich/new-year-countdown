@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Havai fişek: {time}',
   shareLink: 'Bağlantıyı paylaş',
   linkCopied: 'Bağlantı kopyalandı',
+  replaceCountdown: 'Bu cihazda zaten bir geri sayım var. Bağlantıdakiyle değiştirilsin mi?',
 };

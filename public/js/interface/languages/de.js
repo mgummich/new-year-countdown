@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Feuerwerk um {time}',
   shareLink: 'Link teilen',
   linkCopied: 'Link kopiert',
+  replaceCountdown: 'Auf diesem Gerät läuft schon ein Countdown. Durch den aus dem Link ersetzen?',
 };

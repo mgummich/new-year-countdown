@@ -211,6 +211,11 @@ test('the documentation below the site is left to the browser', async () => {
   assert.equal(await worker.get('docs/guides/hosting/'), undefined);
 });
 
+test('live sessions are left to the browser', async () => {
+  const worker = await loadServiceWorker();
+  assert.equal(await worker.get('api/sessions/abc/events'), undefined);
+});
+
 test('a server error is answered from the offline copy and not stored', async () => {
   const worker = await loadServiceWorker();
   await worker.dispatch('install');

@@ -22,4 +22,5 @@ export const config = Object.freeze({
   storageKey: 'silvester-countdown:target',
   languageStorageKey: 'silvester-countdown:language',
   designStorageKey: 'silvester-countdown:design',
+  sessionStorageKey: 'silvester-countdown:session',
 });

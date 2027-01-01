@@ -9,11 +9,15 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { createIdentity } from '../../public/js/sharing/live-session.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const publicDirectory = path.join(root, 'public');
 const SERVICE = 'silvester-countdown';
+const SESSION_SERVICE = 'sessions';
 const SITE_DIRECTORY = 'srv/countdown/';
+/** compose.yaml replaces it, to announce the session server. */
+const DEPLOYMENT_FILE = path.join('js', 'deployment.js');
 
 // Port 0 lets Docker choose a free one; the project name keeps a running countdown untouched.
 const run = (command, ...args) =>
@@ -22,6 +26,7 @@ const compose = (...args) => run('docker', 'compose', '--project-name', 'countdo
 
 let site;
 let container;
+let sessionContainer;
 
 async function findPublicFiles() {
   const entries = await readdir(publicDirectory, { recursive: true, withFileTypes: true });
@@ -45,18 +50,25 @@ async function waitUntilReady() {
 before(async () => {
   compose('up', '--detach', '--no-build');
   container = compose('ps', '--all', '--quiet', SERVICE);
+  sessionContainer = compose('ps', '--all', '--quiet', SESSION_SERVICE);
   site = `http://localhost:${compose('port', SERVICE, '8080').split(':').at(-1)}/`;
   await waitUntilReady();
 });
 
 after(() => compose('down'));
 
-test('the container runs locked down', () => {
-  const [{ Config, HostConfig }] = JSON.parse(run('docker', 'inspect', container));
-  assert.match(Config.User, /^[1-9]\d*$/);
-  assert.equal(HostConfig.ReadonlyRootfs, true);
-  assert.deepEqual(HostConfig.CapDrop, ['ALL']);
-  assert.deepEqual(HostConfig.SecurityOpt, ['no-new-privileges:true']);
+test('both containers run locked down, and only the site has a public port', () => {
+  const containers = JSON.parse(run('docker', 'inspect', container, sessionContainer));
+  for (const { Config, HostConfig } of containers) {
+    assert.match(Config.User, /^[1-9]\d*$/);
+    assert.equal(HostConfig.ReadonlyRootfs, true);
+    assert.deepEqual(HostConfig.CapDrop, ['ALL']);
+    assert.deepEqual(HostConfig.SecurityOpt, ['no-new-privileges:true']);
+  }
+  assert.deepEqual(
+    containers.map(({ HostConfig }) => Object.keys(HostConfig.PortBindings)),
+    [['8080/tcp'], []],
+  );
 });
 
 test('the image contains the site and nginx, but no shell or package manager', async () => {
@@ -68,11 +80,21 @@ test('the image contains the site and nginx, but no shell or package manager', a
   assert.deepEqual(site.sort(), (await findPublicFiles()).sort());
 });
 
+test('the session server has no shell or package manager', () => {
+  const files = run('sh', '-c', `docker export ${sessionContainer} | tar -t`).split('\n');
+  assert.deepEqual(
+    files.filter((file) => /(^|\/)s?bin\/(ba|da|a)?sh$|(^|\/)(apk|busybox|npm)$/.test(file)),
+    [],
+  );
+});
+
 test('every file of the site is served unchanged', async () => {
   for (const file of await findPublicFiles()) {
     const response = await fetch(new URL(file, site));
     assert.equal(response.status, 200, file);
-    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(path.join(publicDirectory, file)), file);
+    const source =
+      file === DEPLOYMENT_FILE ? path.join(root, 'docker/deployment.js') : path.join(publicDirectory, file);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(source), file);
   }
 });
 
@@ -109,6 +131,34 @@ test('unchanged files are answered with 304', async () => {
 test('uploads are refused', async () => {
   assert.equal((await fetch(site, { method: 'POST', body: 'small' })).status, 405);
   assert.equal((await fetch(site, { method: 'POST', body: 'x'.repeat(10_000) })).status, 413);
+});
+
+test('a live session passes through nginx without delay', { timeout: 10_000 }, async () => {
+  const { id, key } = await createIdentity();
+  const session = new URL(`api/sessions/${id}`, site);
+  const events = await fetch(`${session}/events`);
+  assert.equal(events.headers.get('Content-Type'), 'text/event-stream');
+  assert.equal(events.headers.get('X-Content-Type-Options'), 'nosniff');
+
+  const countdown = { targetMs: 1_800_000_000_000, timeZone: null };
+  const publish = (authorization) =>
+    fetch(session, { method: 'PUT', headers: { Authorization: authorization }, body: JSON.stringify(countdown) });
+  assert.equal((await publish(`Bearer ${id}`)).status, 403);
+  assert.equal((await publish(`Bearer ${key}`)).status, 204);
+
+  const reader = events.body.getReader();
+  const { value } = await reader.read();
+  assert.equal(new TextDecoder().decode(value), `data: ${JSON.stringify(countdown)}\n\n`);
+  await reader.cancel();
+});
+
+test('the site works without the session server', { timeout: 30_000 }, async () => {
+  compose('stop', SESSION_SERVICE);
+  compose('restart', SERVICE);
+  site = `http://localhost:${compose('port', SERVICE, '8080').split(':').at(-1)}/`;
+  await waitUntilReady();
+  assert.equal((await fetch(site)).status, 200);
+  assert.ok((await fetch(new URL(`api/sessions/${'a'.repeat(43)}/events`, site))).status >= 500);
 });
 
 test('visits leave no trace in the log', async () => {

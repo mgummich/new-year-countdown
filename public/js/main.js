@@ -2,13 +2,13 @@
 import { config } from './config.js';
 import { Countdown, Phase } from './countdown/countdown.js';
 import { nextNewYear, nextOccurrence, pretendSecondOfDay, suggestStartTime } from './countdown/time.js';
+import { deployment } from './deployment.js';
 import {
   canShareLinks,
   createChoiceStore,
   createScreenWakeLock,
   createTargetStore,
   registerServiceWorker,
-  setAddressParameter,
   setUpFullscreenButton,
   setUpInstallButton,
   shareLink,
@@ -20,6 +20,8 @@ import { cities, suggestCity } from './scenery/cities.js';
 import { DEFAULT_DESIGN, loadDesign } from './scenery/designs.js';
 import { Sky } from './scenery/sky.js';
 import { Town } from './scenery/town.js';
+import { countdownParameters, readCountdownLink, withParameters } from './sharing/countdown-link.js';
+import { LiveSession } from './sharing/live-session.js';
 
 /** What the tower clock shows behind the setup dialog: five to twelve. */
 const IDLE_REMAINING_SECONDS = 300;
@@ -27,9 +29,7 @@ const IDLE_REMAINING_SECONDS = 300;
 // Before anything is awaited: the browser makes its offer only once.
 setUpInstallButton(document.getElementById('install'));
 
-const addressParameters = new URLSearchParams(location.search);
-const requestedLanguage = addressParameters.get('lang');
-const requestedCity = addressParameters.get('city');
+const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const languageStore = createChoiceStore(config.languageStorageKey);
 const designStore = createChoiceStore(config.designStorageKey);
 /** The visitor's language. The page always speaks it, whatever city is on display. */
@@ -60,8 +60,15 @@ const view = new View({
 });
 const wakeLock = createScreenWakeLock();
 const targetStore = createTargetStore(config.storageKey);
+const session = new LiveSession({
+  isAvailable: deployment.liveSessions,
+  store: createChoiceStore(config.sessionStorageKey),
+  onChange: followHost,
+});
 
 let currentPhase = Phase.IDLE;
+/** Null while no countdown runs. */
+let currentTargetMs = null;
 /** The city on display, or null for the village. */
 let currentTimeZone = null;
 /** The latest choice in the language picker; earlier ones may still be loading. */
@@ -112,21 +119,93 @@ async function greetInLanguageOf(city) {
 
 /** `timeZone` is set for a real New Year and null for a pretend one. */
 function begin(targetMs, timeZone = null) {
-  targetStore.save(targetMs, timeZone);
-  setAddressParameter('city', timeZone); // Makes the address a link to this countdown.
+  targetStore.save(targetMs, timeZone, session.followedId);
   showPlace(timeZone);
   wakeLock.enable();
   countdown.start(targetMs);
+  announceCountdown(targetMs);
 }
 
 function reset() {
   targetStore.save(null);
-  setAddressParameter('city', null);
   view.suggestStartTime(suggestStartTime(config.suggestedStartTime, new Date()));
   wakeLock.disable();
   sound.stopBells();
   showPlace(null);
   countdown.stop();
+  announceCountdown(null);
+}
+
+/** Somebody who starts a countdown of their own no longer wants to follow another one. */
+function beginOwn(targetMs, timeZone = null) {
+  session.stopFollowing();
+  begin(targetMs, timeZone);
+}
+
+/** Keeps the address a link to the countdown on display, and tells guests about it. */
+function announceCountdown(targetMs) {
+  currentTargetMs = targetMs;
+  changeAddress(addressOfCountdown(session.followedId));
+  publishCountdown();
+}
+
+const publishCountdown = () => session.publish({ targetMs: currentTargetMs, timeZone: currentTimeZone });
+
+const addressOfCountdown = (sessionId) =>
+  countdownParameters({ targetMs: currentTargetMs, timeZone: currentTimeZone, sessionId });
+
+const changeAddress = (parameters) => history.replaceState(null, '', withParameters(location.href, parameters));
+
+const isCity = (timeZone) => Object.hasOwn(cities, timeZone);
+/** Looks back a little, so that a reload or a late guest joins the celebration. */
+const earliestTargetMs = () => Date.now() - config.resumeWindowMs;
+
+/** The host of the followed session has started or reset a countdown. */
+function followHost({ targetMs, timeZone }) {
+  const isRunning = targetMs !== null && targetMs > earliestTargetMs();
+  if (!isRunning) {
+    // The fireworks of the guests go on when the host has seen enough.
+    if (currentPhase !== Phase.IDLE && currentPhase !== Phase.CELEBRATING) reset();
+    return;
+  }
+  const city = isCity(timeZone) ? timeZone : null;
+  if (targetMs !== currentTargetMs || city !== currentTimeZone) begin(targetMs, city);
+}
+
+/** @returns {{targetMs: number, timeZone: string|null, sessionId: string|null}|null} */
+function loadSavedCountdown() {
+  const saved = targetStore.load();
+  if (saved === null || saved.targetMs <= earliestTargetMs()) return null;
+  // The city may be gone from the list since it was saved.
+  return { ...saved, timeZone: isCity(saved.timeZone) ? saved.timeZone : null };
+}
+
+/** Opens a link or resumes the countdown of this device. A link replaces another countdown only after a question. */
+function openCountdown() {
+  const saved = loadSavedCountdown();
+  const linked = readCountdownLink(location.href, {
+    isCity,
+    earliestMs: earliestTargetMs(),
+    canFollow: deployment.liveSessions,
+  });
+  const opened = saved !== null && linked !== null && !mayReplace(saved, linked) ? saved : (linked ?? saved);
+  if (opened === null) {
+    session.stopHosting(); // The party is over: old links must not lead to the next one.
+    reset();
+    return;
+  }
+  session.follow(opened.sessionId);
+  if (opened.targetMs === null) reset();
+  else begin(opened.targetMs, opened.timeZone);
+}
+
+function mayReplace(saved, linked) {
+  // In the same session, the saved countdown is newer than the one in the link.
+  if (session.isOwn(linked.sessionId)) return false;
+  if (linked.sessionId !== null && linked.sessionId === saved.sessionId) return false;
+  const isOver = saved.targetMs <= Date.now();
+  const isSame = linked.targetMs === saved.targetMs && linked.timeZone === saved.timeZone;
+  return isOver || isSame || view.confirmReplacing();
 }
 
 async function chooseLanguage(language) {
@@ -137,7 +216,7 @@ async function chooseLanguage(language) {
     ownLanguage = language;
     languageStore.save(language);
     // Otherwise a `?lang=` in the address would win again after a reload.
-    setAddressParameter('lang', null);
+    changeAddress({ lang: null });
   }
   // Also after a failure, to reset the picker. A countdown may have started in the meantime.
   showPlace(currentTimeZone);
@@ -209,22 +288,28 @@ view.bind({
   onChooseDesign: chooseDesign,
   onStartIn(seconds) {
     sound.unlock();
-    begin(Date.now() + seconds * 1000);
+    beginOwn(Date.now() + seconds * 1000);
   },
   onStartAt(time) {
     sound.unlock();
-    begin(nextOccurrence(time, new Date()));
+    beginOwn(nextOccurrence(time, new Date()));
   },
   onStartCity(timeZone) {
     sound.unlock();
-    begin(nextNewYear(timeZone, new Date()), timeZone);
+    beginOwn(nextNewYear(timeZone, new Date()), timeZone);
   },
   onShare() {
+    session.host();
+    publishCountdown();
     // Without `lang`, so that the page greets every guest in their own language.
-    const { href } = new URL(`?city=${currentTimeZone}`, location.href);
-    return shareLink({ title: document.title, url: href });
+    const page = location.origin + location.pathname;
+    const url = withParameters(page, addressOfCountdown(session.linkId));
+    return shareLink({ title: document.title, url });
   },
-  onReset: reset,
+  onReset() {
+    session.stopFollowing();
+    reset();
+  },
   onToggleSound() {
     sound.unlock();
     return sound.toggle();
@@ -247,13 +332,7 @@ await useDesign(designStore.load() ?? DEFAULT_DESIGN);
 setUpFullscreenButton(document.getElementById('fullscreen'));
 sky.start();
 
-const saved = targetStore.load();
-if (Object.hasOwn(cities, requestedCity)) {
-  // Looks back a little, so that a reload or a late guest joins the celebration instead of waiting a year.
-  begin(nextNewYear(requestedCity, new Date(Date.now() - config.resumeWindowMs)), requestedCity);
-} else if (saved !== null && saved.targetMs > Date.now() - config.resumeWindowMs) {
-  // The city may be gone from the list since it was saved.
-  begin(saved.targetMs, Object.hasOwn(cities, saved.timeZone) ? saved.timeZone : null);
-} else reset();
+await session.prepare();
+openCountdown();
 
 registerServiceWorker('sw.js');

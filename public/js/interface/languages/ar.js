@@ -34,4 +34,5 @@ export default {
   fireworksAt: 'الألعاب النارية: {time}',
   shareLink: 'شارك الرابط',
   linkCopied: 'تم نسخ الرابط',
+  replaceCountdown: 'يعمل عد تنازلي بالفعل على هذا الجهاز. هل تريد استبداله بالعد من الرابط؟',
 };

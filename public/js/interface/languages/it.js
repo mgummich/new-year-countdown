@@ -35,4 +35,5 @@ export default {
   fireworksAt: 'Fuochi d’artificio: {time}',
   shareLink: 'Condividi',
   linkCopied: 'Link copiato',
+  replaceCountdown: 'Su questo dispositivo è già in corso un conto alla rovescia. Sostituirlo con quello del link?',
 };

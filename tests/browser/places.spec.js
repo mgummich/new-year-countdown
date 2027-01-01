@@ -34,6 +34,7 @@ for (const language of languages) {
     for (const label of ['shareLink', 'linkCopied']) {
       await expect(page.locator('#share')).toHaveText(translations[language][label]);
       expect(await stageProblems(page, 'countdown')).toEqual([]);
+      expect(await toolbarProblems(page)).toEqual([]);
       await page.locator('#share').click();
     }
   });

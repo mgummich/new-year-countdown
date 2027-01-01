@@ -34,4 +34,5 @@ export default {
   fireworksAt: '불꽃놀이: {time}',
   shareLink: '링크 공유',
   linkCopied: '링크 복사됨',
+  replaceCountdown: '이 기기에서 이미 카운트다운이 진행 중이에요. 링크의 카운트다운으로 바꿀까요?',
 };

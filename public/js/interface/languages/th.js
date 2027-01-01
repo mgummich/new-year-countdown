@@ -34,4 +34,5 @@ export default {
   fireworksAt: 'พลุ: {time}',
   shareLink: 'แชร์ลิงก์',
   linkCopied: 'คัดลอกลิงก์แล้ว',
+  replaceCountdown: 'อุปกรณ์นี้กำลังนับถอยหลังอยู่แล้ว เปลี่ยนเป็นการนับถอยหลังจากลิงก์ไหม?',
 };
