@@ -39,4 +39,11 @@ export default {
   qrCodeHint: 'Scan this with the camera of another device.',
   close: 'Close',
   replaceCountdown: 'A countdown is already running on this device. Replace it with the one from the link?',
+  play: 'Play',
+  stopGame: 'Stop',
+  playAgain: 'Again',
+  points: 'Points',
+  bestScore: 'Best',
+  animal: 'Animal',
+  jumpHint: 'Tap or press the space bar to jump.',
 };

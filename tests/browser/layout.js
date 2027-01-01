@@ -58,6 +58,27 @@ export function dialogProblems(page) {
   });
 }
 
+/** Also checks the panel that follows a run, without waiting for it. */
+export function gameProblems(page) {
+  return page.evaluate(() => {
+    const problems = [];
+    const panel = document.getElementById('game-panel');
+    const wasHidden = panel.hidden;
+    panel.hidden = false;
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const [card, status, runner] = [box('#game-panel'), box('.game-status'), box('#game-runner')];
+    if (card.left < 0 || card.right > innerWidth || card.bottom > innerHeight) problems.push('panel cut off');
+    if (panel.scrollWidth > panel.clientWidth) problems.push('panel scrolls sideways');
+    if (overlap(card, status)) problems.push('panel covers the score');
+    if (overlap(card, box('.toolbar'))) problems.push('panel covers the buttons');
+    if (overlap(card, runner)) problems.push('panel covers the animal');
+    if (runner.left < 0 || runner.bottom > innerHeight) problems.push('animal cut off');
+    panel.hidden = wasHidden;
+    return problems;
+  });
+}
+
 /** For the countdown and the celebration, by the id of their section. */
 export function stageProblems(page, sectionId) {
   return page.evaluate(async (id) => {

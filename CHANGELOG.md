@@ -16,6 +16,7 @@ First version:
 - Short explanation and a link to the source code on the page
 - Two designs to choose from: a print with one ink on paper, and a colourful hand-drawn doodle with sights, animals, vehicles and food of every city
 - Play while waiting: the sky scatters stars and plays notes in stereo, the moon winks and giggles, the tower clock wobbles and strikes, and the animals of the doodle hop, each with its own voice from its own side
+- Jump-and-run game through the town while waiting, with an animal for each of the 32 countries and territories
 - Installable as an app, with a button where the browser supports it
 - Offline mode that also steps in after 3 seconds on a stalled connection and when the server reports an error
 - Quick start on slow connections, and a sky that gets coarser instead of stuttering on slow devices

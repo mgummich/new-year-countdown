@@ -39,4 +39,11 @@ export default {
   qrCodeHint: 'Scansiona con la fotocamera di un altro dispositivo.',
   close: 'Chiudi',
   replaceCountdown: 'Su questo dispositivo è già in corso un conto alla rovescia. Sostituirlo con quello del link?',
+  play: 'Gioca',
+  stopGame: 'Ferma',
+  playAgain: 'Ancora',
+  points: 'Punti',
+  bestScore: 'Record',
+  animal: 'Animale',
+  jumpHint: 'Tocca o premi la barra spaziatrice per saltare.',
 };

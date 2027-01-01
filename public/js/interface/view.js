@@ -89,6 +89,7 @@ export class View {
    * @param {(seconds: number) => void} handlers.onStartIn
    * @param {(time: string) => void} handlers.onStartAt receives "HH:MM"
    * @param {(timeZone: string) => void} handlers.onStartCity
+   * @param {() => void} handlers.onPlay
    * @param {() => Promise<boolean>} handlers.onShare resolves to whether the link was copied
    * @param {() => boolean[][]} handlers.onShowQrCode returns the modules of the code
    * @param {() => void} handlers.onReset
@@ -100,6 +101,7 @@ export class View {
     onStartIn,
     onStartAt,
     onStartCity,
+    onPlay,
     onShare,
     onShowQrCode,
     onReset,
@@ -117,6 +119,7 @@ export class View {
       onStartAt(byId('start-time').value);
     });
     byId('start-city').addEventListener('click', () => onStartCity(byId('city').value));
+    byId('play').addEventListener('click', onPlay);
     this.#shareButton.addEventListener('click', async () => {
       if (await onShare()) this.#confirmCopy();
     });

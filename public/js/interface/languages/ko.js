@@ -38,4 +38,11 @@ export default {
   qrCodeHint: '다른 기기의 카메라로 스캔하세요.',
   close: '닫기',
   replaceCountdown: '이 기기에서 이미 카운트다운이 진행 중이에요. 링크의 카운트다운으로 바꿀까요?',
+  play: '놀기',
+  stopGame: '그만',
+  playAgain: '다시',
+  points: '점수',
+  bestScore: '최고',
+  animal: '동물',
+  jumpHint: '탭하거나 스페이스 바를 눌러 점프하세요.',
 };

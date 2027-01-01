@@ -44,14 +44,19 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `scenery/doodle/scenes.js` | scenes of the doodle: what stands where in each city |
 | `scenery/doodle/landmarks.js` | buildings, bridges and mountains |
 | `scenery/doodle/creatures.js` | animals, people, plants and food |
+| `scenery/doodle/wildlife.js` | animals that only run in the game |
 | `scenery/doodle/vehicles.js` | cars, trains and boats |
 | `scenery/doodle/props.js` | trees, houses, flags and the clock tower |
 | `scenery/doodle/pen.js` | colours and the hand-drawn line |
-| `scenery/town.js` | shows a scene; tower clock |
+| `scenery/town.js` | shows a scene and scrolls it in the game; tower clock |
 | `scenery/sky.js` | stars and snow on a canvas; runs the fireworks |
 | `scenery/fireworks/fireworks.js` | rockets and sparks: when they fly and how they are drawn |
 | `scenery/fireworks/bursts.js` | the kinds of fireworks, as data |
 | `scenery/fireworks/shows.js` | the shows that take turns, as data |
+| `game/game.js` | the game in front of the town: controls, animal picker and drawing; loads when somebody plays |
+| `game/run.js` | rules of the game: speed, jumps, obstacles and score; no DOM |
+| `game/runners.js` | which animal runs for which country |
+| `game/obstacles.js` | drawings of the obstacles |
 | `interface/view.js` | texts, buttons and dialog |
 | `interface/i18n.js` | loads languages and translates |
 | `interface/own-language.js` | finds and loads the visitor's language; starts before `main.js` |
@@ -108,6 +113,16 @@ A kind of firework only says where its sparks come to rest. `sparkAt()` calculat
 ## Play during the countdown
 
 The list `toys` in `main.js` says what a tap does while the clock runs: on the moon, on the tower clock, on an animal of the doodle or, everywhere else, on the sky. `toy()` in `pen.js` marks the animals and names their voice, which comes from the side where they stand. To add a toy, put its selector and reaction before the sky. The notes are pentatonic, so any tapping sounds like a tune, and come from the side that was tapped. In the final seconds taps do nothing. With reduced motion, only the sounds remain.
+
+### The game
+
+**Play** starts a jump-and-run game through the town on display. The animal comes from the country of the city or, for a pretend New Year, from the city suggested to the visitor; after a run, children can pick any other. The best score lasts until the page is closed.
+
+- **Rules apart from drawing:** `Run` in `run.js` moves the animal in seconds and units of the SVG, so a run does not depend on the frame rate or the size of the screen. Tests play it without a browser.
+- **The town repeats:** `town.js` lines up copies of the scene. Each design names a `lap`, a stretch whose two ends look the same, so that no seam shows.
+- **Nothing in the way:** while `data-game` is on the `html` element, `style.css` hides the title, the share buttons, the foreground and the reset button. They are back when the game stops, at the latest for the final seconds.
+- **One drawing per animal:** `style.css` reduces the colours to ink and paper for the print.
+- With reduced motion, the town stands still and only the obstacles move.
 
 ## Designs
 

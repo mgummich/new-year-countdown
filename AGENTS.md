@@ -30,7 +30,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 
 `public/` is the published site, byte for byte. `docs/explanation/architecture.md` has the data flow and lists every module; `docs/adr/` records the reasons.
 
-- `public/js/` is grouped by feature: `countdown/` (logic), `scenery/` (drawings), `interface/` (texts and controls), `device/` (sound and browser features), `sharing/` (links and live sessions).
+- `public/js/` is grouped by feature: `countdown/` (logic), `scenery/` (drawings), `interface/` (texts and controls), `game/` (the jump-and-run game), `device/` (sound and browser features), `sharing/` (links and live sessions).
 - `main.js` is the entry point and the only module that wires others together.
 - `countdown.js` (state machine) and `time.js` (pure functions) hold the logic and touch no DOM.
 - `view.js`, `sky.js` and `town.js` draw; `sound.js` and `browser.js` wrap browser features.
@@ -49,6 +49,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 - Derive the remaining time from the target time; never count ticks.
 - Let optional browser features fail softly: storage, wake lock, fullscreen, audio and offline mode may all be missing.
 - Draw every city in both designs (tested). The print uses only `--ink` and `--paper`; `designs.js`, the icons, the manifest, `theme-color` and `docs/stylesheets/print.css` repeat them. The doodle takes its colours from `scenery/doodle/pen.js`.
+- Give every country in `cities.js` an animal in `game/runners.js` (tested).
 - Use only the colour variables from `style.css` for controls, so that they follow the design.
 - Use relative URLs: the site must work below a sub-path such as `/<repo>/`. Only `og:image` needs a full address.
 - Let links carry the whole countdown, so that they work without the session server.

@@ -2,12 +2,19 @@ import { clockHandAngles } from '../countdown/time.js';
 
 const CLOCK_CENTER = '400 200';
 
+/** Level, so that the animals of the game have a path to run on. */
+const LEVEL_GROUND = 'M-3000 518H5000V610H-3000Z';
+
 const clockMarkMarkup = (_, hour) => `<path d="M400 152v8" transform="rotate(${hour * 30} ${CLOCK_CENTER})"/>`;
 
-/** The scenery below the sky, including the tower clock. What it shows comes from a design. */
+/** The scenery below the sky, including the tower clock. What it shows comes from a design. Scrolls in the game. */
 export class Town {
   #hands;
   #reducedMotion;
+  /** The part of the scene that repeats while it scrolls: where it starts and how long it is. */
+  #lap;
+  /** The uneven ground of the scene at rest. */
+  #groundPath = document.getElementById('ground').getAttribute('d');
 
   constructor({ reducedMotion = false } = {}) {
     this.#reducedMotion = reducedMotion;
@@ -21,19 +28,58 @@ export class Town {
 
   /**
    * @param {object} scene all markup is in the coordinates of the page's SVG
+   * @param {string} [scene.clouds] stay in place while the rest scrolls
    * @param {string} scene.scenery between the hills and the tower
    * @param {string} scene.tower the clock tower without its clock
    * @param {string} [scene.foreground] in front of the tower
    * @param {string} scene.ground a texture of index.html
    * @param {string} [scene.groundColor] paper by default
+   * @param {{start: number, length: number}} scene.lap what to repeat in the game: both ends must look the same
    */
-  showScene({ scenery, tower, foreground = '', ground, groundColor = 'var(--paper)' }) {
+  showScene({ clouds = '', scenery, tower, foreground = '', ground, groundColor = 'var(--paper)', lap }) {
+    this.#lap = lap;
     // innerHTML is safe here: the markup is built from constants only.
+    document.getElementById('clouds').innerHTML = clouds;
     document.getElementById('scenery').innerHTML = scenery;
     document.getElementById('tower-body').innerHTML = tower;
     document.getElementById('foreground').innerHTML = foreground;
     document.getElementById('ground').setAttribute('fill', groundColor);
     document.getElementById('ground-texture').setAttribute('fill', `url(#${ground})`);
+  }
+
+  /**
+   * Lines up enough copies of the scene to fill the view at every distance. Call it again when the view changes.
+   * @param {{left: number, width: number}} view the visible part of the SVG
+   */
+  startScrolling({ left, width }) {
+    this.stopScrolling();
+    const { start, length } = this.#lap;
+    const clip = document.querySelector('#lap rect');
+    clip.setAttribute('x', start);
+    clip.setAttribute('width', length + 1); // Overlaps the next copy, or a hairline would show between them.
+    document.getElementById('street-scene').setAttribute('clip-path', 'url(#lap)');
+    document.getElementById('ground').setAttribute('d', LEVEL_GROUND);
+    const first = Math.floor((left - start) / length);
+    const last = Math.floor((left + width - start) / length) + 1;
+    for (let index = first; index <= last; index++) {
+      if (index === 0) continue; // The original.
+      const copy = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      copy.setAttribute('href', '#street-scene');
+      copy.setAttribute('x', index * length);
+      document.getElementById('street').append(copy);
+    }
+  }
+
+  scrollTo(distance) {
+    document.getElementById('street').setAttribute('transform', `translate(${-(distance % this.#lap.length)})`);
+  }
+
+  stopScrolling() {
+    const street = document.getElementById('street');
+    for (const copy of street.querySelectorAll(':scope > use')) copy.remove();
+    street.removeAttribute('transform');
+    document.getElementById('street-scene').removeAttribute('clip-path');
+    document.getElementById('ground').setAttribute('d', this.#groundPath);
   }
 
   wobbleClock() {

@@ -61,6 +61,7 @@
       both sides for wide screens.
     -->
     <svg
+      id="town"
       class="town"
       viewBox="0 0 800 600"
       fill="var(--paper)"
@@ -94,6 +95,7 @@
         <mask id="hill-shade" maskUnits="userSpaceOnUse" x="-1600" y="240" width="4000" height="370">
           <path d="M-1600 240H2400V610H-1600Z" fill="url(#fade)" stroke="none" />
         </mask>
+        <clipPath id="lap"><rect y="-400" height="1020" /></clipPath>
       </defs>
       <g class="print-only" stroke-width="2">
         <use href="#cloud" x="60" y="190" />
@@ -106,22 +108,32 @@
       <path id="back-hill" d="M-1600 330Q-1400 250 -1200 330T-800 330T-400 330T0 330Q130 220 270 310T540 290T800 320Q1000 250 1200 320T1600 320T2000 320T2400 320V610H-1600Z" />
       <use class="print-only" href="#back-hill" fill="url(#dots)" stroke="none" mask="url(#hill-shade)" />
       <path id="front-hill" d="M-1600 420Q-1400 360 -1200 420T-800 420T-400 420T0 420Q200 330 400 400T800 390Q1000 330 1200 390T1600 390T2000 390T2400 390V610H-1600Z" />
-      <g id="scenery"></g>
-      <g>
-        <g id="tower-body"></g>
-        <g id="tower-clock">
-          <circle cx="400" cy="200" r="60" fill="var(--ink)" />
-          <circle cx="400" cy="200" r="51" />
-          <g id="clock-marks" stroke-width="4"></g>
-          <path id="hour-hand" d="M400 206V172" stroke-width="8" />
-          <path id="minute-hand" d="M400 208V156" stroke-width="5" />
-          <path id="second-hand" d="M400 212V154" stroke-width="2" />
+      <g id="clouds"></g>
+      <!-- Everything that passes by in the game; town.js repeats it. -->
+      <g id="street">
+        <g id="street-scene">
+          <g id="scenery"></g>
+          <g>
+            <g id="tower-body"></g>
+            <g id="tower-clock">
+              <circle cx="400" cy="200" r="60" fill="var(--ink)" />
+              <circle cx="400" cy="200" r="51" />
+              <g id="clock-marks" stroke-width="4"></g>
+              <path id="hour-hand" d="M400 206V172" stroke-width="8" />
+              <path id="minute-hand" d="M400 208V156" stroke-width="5" />
+              <path id="second-hand" d="M400 212V154" stroke-width="2" />
+            </g>
+            <path id="tower-windows" d="M380 330v-24a20 20 0 0 1 40 0v24ZM380 420v-24a20 20 0 0 1 40 0v24Z" fill="var(--ink)" />
+          </g>
+          <path id="ground" d="M-1600 540Q-1400 500 -1200 540T-800 540T-400 540T0 540Q200 490 400 525T800 510Q1000 470 1200 510T1600 510T2000 510T2400 510V610H-1600Z" />
+          <use id="ground-texture" href="#ground" />
         </g>
-        <path id="tower-windows" d="M380 330v-24a20 20 0 0 1 40 0v24ZM380 420v-24a20 20 0 0 1 40 0v24Z" fill="var(--ink)" />
       </g>
-      <path id="ground" d="M-1600 540Q-1400 500 -1200 540T-800 540T-400 540T0 540Q200 490 400 525T800 510Q1000 470 1200 510T1600 510T2000 510T2400 510V610H-1600Z" />
-      <use id="ground-texture" href="#ground" />
       <g id="foreground"></g>
+      <g id="game-scene">
+        <g id="game-obstacles"></g>
+        <g id="game-runner"><g id="game-drawing"></g></g>
+      </g>
     </svg>
     <canvas id="sky" class="sky" aria-hidden="true"></canvas>
     <div class="moon" aria-hidden="true">
@@ -133,6 +145,7 @@
     </div>
 
     <div class="toolbar">
+      <button id="stop-game" type="button" data-i18n="stopGame" hidden>Stop</button>
       <button id="reset" type="button" data-i18n="reset" hidden>Reset</button>
       <button id="sound" type="button" aria-pressed="true" data-i18n="soundOn">Sound on</button>
       <button id="fullscreen" type="button" data-i18n="fullscreen">Full screen</button>
@@ -144,10 +157,24 @@
         <div id="clock" class="clock display"></div>
         <p id="time-left"></p>
         <p id="fireworks-at" dir="auto"></p>
+        <p class="game-status">
+          <span data-i18n="points">Points</span> <span id="game-score">0</span> ·
+          <span data-i18n="bestScore">Best</span> <span id="game-best">0</span>
+        </p>
         <div class="share">
+          <button id="play" type="button" data-i18n="play">Play</button>
           <button id="show-qr-code" type="button" data-i18n="qrCode">QR code</button>
           <button id="share" type="button" aria-live="polite" data-i18n="shareLink">Share link</button>
         </div>
+      </section>
+
+      <section id="game-panel" class="game-panel" hidden>
+        <div class="time-row">
+          <label for="game-animal" data-i18n="animal">Animal</label>
+          <select id="game-animal"></select>
+        </div>
+        <p data-i18n="jumpHint">Tap or press the space bar to jump.</p>
+        <button id="game-again" type="button" data-i18n="playAgain">Again</button>
       </section>
 
       <dialog id="qr-dialog" class="qr-dialog" aria-labelledby="qr-hint">

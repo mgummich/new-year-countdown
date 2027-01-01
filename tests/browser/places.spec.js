@@ -1,7 +1,7 @@
 import { languages, textDirection } from '../../public/js/interface/i18n.js';
 import { cities } from '../../public/js/scenery/cities.js';
 import { translations } from '../translations.js';
-import { dialogProblems, setupProblems, stageProblems, toolbarProblems } from './layout.js';
+import { dialogProblems, gameProblems, setupProblems, stageProblems, toolbarProblems } from './layout.js';
 import { celebrate, expect, NOW, openSite, startCity, test, wrongTexts } from './site.js';
 import { offerOnlyCopying, useWideSystemFonts } from './stand-ins.js';
 
@@ -21,6 +21,12 @@ for (const language of languages) {
     await expect(page.locator('#countdown')).toBeVisible();
     expect(await stageProblems(page, 'countdown')).toEqual([]);
     expect(await toolbarProblems(page)).toEqual([]);
+
+    await page.locator('#play').click();
+    await expect(page.locator('#stop-game')).toBeVisible();
+    expect(await gameProblems(page)).toEqual([]);
+    expect(await toolbarProblems(page)).toEqual([]);
+    await page.locator('#stop-game').click();
 
     // These two labels are often longer than the usual ones.
     await page.locator('#sound').click();

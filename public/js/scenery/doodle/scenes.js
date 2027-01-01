@@ -341,15 +341,20 @@ const CLOUDS =
   cloud(940, 210, BLUE) +
   cloud(1330, 130, PALE_BLUE);
 
+/** Both ends cut through the same tree of the village, and between two houses of the city: see `surroundings`. */
+const LAP = { start: -648, length: 2420 };
+
 /** The scene of a time zone from cities.js, or of the village for null. See Town.showScene. */
 export function drawDoodle(timeZone) {
   const { tower, behind = '', left, right, front } = timeZone === null ? VILLAGE : SCENES[timeZone];
   const { backdrop = 'village', ground = 'snow' } = cities[timeZone] ?? {};
   return {
-    scenery: CLOUDS + behind + props.surroundings[backdrop] + place(...LEFT, left) + place(...RIGHT, right),
+    clouds: CLOUDS,
+    scenery: behind + props.surroundings[backdrop] + place(...LEFT, left) + place(...RIGHT, right),
     tower: props.clockTower(tower),
     foreground: place(...FRONT_LEFT, front[0]) + place(...FRONT_RIGHT, front[1]),
     ground,
     groundColor: GROUND_COLORS[ground],
+    lap: LAP,
   };
 }

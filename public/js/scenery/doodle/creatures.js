@@ -29,9 +29,9 @@ import {
   YELLOW,
 } from './pen.js';
 
-const eye = (x, y, radius = 2.6) => tint(BLACK, disc(x, y, radius));
+export const eye = (x, y, radius = 2.6) => tint(BLACK, disc(x, y, radius));
 const eyes = (distance, y, radius) => eye(-distance, y, radius) + eye(distance, y, radius);
-const legs = (color, positions, height, width = 9) =>
+export const legs = (color, positions, height, width = 9) =>
   paint(
     color,
     repeat(positions, (x) => box(x - width / 2, -height, width, height)),

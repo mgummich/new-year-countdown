@@ -44,16 +44,18 @@ const sky = new Sky(document.getElementById('sky'), {
   onSound: (name, position) => sound.playFirework(name, position),
 });
 const town = new Town({ reducedMotion });
+/** The city of the visitor, or the closest one. */
+const suggestedTimeZone = suggestCity({
+  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  language: visitorLanguage.current,
+  now: new Date(),
+});
 const view = new View({
   language: visitorLanguage.current,
   config,
   languages,
   timeZones: Object.keys(cities),
-  suggestedTimeZone: suggestCity({
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    language: visitorLanguage.current,
-    now: new Date(),
-  }),
+  suggestedTimeZone,
   canShare: canShareLinks(),
 });
 const wakeLock = createScreenWakeLock();
@@ -71,6 +73,8 @@ let currentTargetMs = null;
 let currentTimeZone = null;
 /** The latest choice in the design picker; earlier ones may still be loading. */
 let chosenDesign = null;
+/** Null until somebody plays for the first time: most of its code loads only then. */
+let game = null;
 /** Draws places in the current design; useDesign() sets it. Somebody may start before the saved one has loaded. */
 let { draw: drawPlace } = await loadDesign(DEFAULT_DESIGN);
 
@@ -80,6 +84,7 @@ const countdown = new Countdown({
     const { phase, remaining } = state;
     if (phase !== currentPhase) sky.setCelebrating(phase === Phase.CELEBRATING);
     currentPhase = phase;
+    if (phase !== Phase.COUNTING) game?.close(); // The final seconds belong to counting down together.
 
     view.render(state);
     town.showTime(pretendSecondOfDay(phase === Phase.IDLE ? IDLE_REMAINING_SECONDS : Math.max(remaining, 0)));
@@ -114,6 +119,7 @@ async function greetInLanguageOf(city) {
 
 /** `timeZone` is set for a real New Year and null for a pretend one. */
 function begin(targetMs, timeZone = null) {
+  game?.close(); // A host may start another countdown while a guest plays.
   targetStore.save(targetMs, timeZone, session.followedId);
   showPlace(timeZone);
   wakeLock.enable();
@@ -296,6 +302,24 @@ function play(event) {
   toys.find(({ selector }) => event.target.closest(selector)).react(event);
 }
 
+async function playGame() {
+  sound.unlock();
+  try {
+    const { Game } = await import('./game/game.js');
+    game ??= new Game({
+      town,
+      reducedMotion,
+      onJump: (voice) => sound.playVoice(voice),
+      onCrash: () => sound.playNote(0),
+    });
+  } catch (error) {
+    console.warn('Game not loaded:', error);
+    return;
+  }
+  // The countdown may have moved on while the game was loading.
+  if (currentPhase === Phase.COUNTING) game.open(cities[currentTimeZone ?? suggestedTimeZone].country);
+}
+
 view.bind({
   onChooseLanguage: chooseLanguage,
   onChooseDesign: chooseDesign,
@@ -311,6 +335,7 @@ view.bind({
     sound.unlock();
     beginOwn(nextNewYear(timeZone, new Date()), timeZone);
   },
+  onPlay: playGame,
   onShare: () => shareLink({ title: document.title, url: createLinkForGuests() }),
   onShowQrCode: () => createQrCode(createLinkForGuests()),
   onReset() {
@@ -327,6 +352,7 @@ view.bind({
 document.addEventListener('pointerup', (event) => {
   if (currentPhase === Phase.IDLE) return;
   sound.unlock(); // Needed after a reload, when no start button was pressed.
+  if (game?.isOpen) return; // It has its own controls.
   if (!(event.target instanceof Element) || event.target.closest('button, dialog')) return;
   // Not in the final seconds: they belong to counting down together.
   if (currentPhase === Phase.COUNTING) play(event);

@@ -38,4 +38,11 @@ export default {
   qrCodeHint: 'ほかの端末のカメラで読み取ってください。',
   close: '閉じる',
   replaceCountdown: 'この端末ではすでにカウントダウンが動いています。リンクのものに置き換えますか？',
+  play: 'あそぶ',
+  stopGame: 'やめる',
+  playAgain: 'もう一度',
+  points: '得点',
+  bestScore: '最高',
+  animal: 'どうぶつ',
+  jumpHint: 'タップかスペースキーでジャンプ。',
 };

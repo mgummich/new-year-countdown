@@ -39,4 +39,11 @@ export default {
   qrCodeHint: 'Mit der Kamera eines anderen Geräts scannen.',
   close: 'Schließen',
   replaceCountdown: 'Auf diesem Gerät läuft schon ein Countdown. Durch den aus dem Link ersetzen?',
+  play: 'Spielen',
+  stopGame: 'Beenden',
+  playAgain: 'Noch mal',
+  points: 'Punkte',
+  bestScore: 'Rekord',
+  animal: 'Tier',
+  jumpHint: 'Zum Springen tippen oder die Leertaste drücken.',
 };
