@@ -9,7 +9,8 @@ const BELL_PARTIALS_HZ = [196, 392, 470, 588];
 /** Pentatonic: any two notes sound good together, whatever children tap. */
 const TAP_NOTES_HZ = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
 const GIGGLE_HZ = [784, 988, 831, 1047, 880, 1175];
-const GIGGLE_INTERVAL_S = 0.09;
+const HOP_HZ = [330, 494, 659];
+const QUICK_NOTE_INTERVAL_S = 0.09;
 
 /** All sounds are synthesised with Web Audio, so there are no audio files to ship or license. */
 export class SoundEngine {
@@ -74,10 +75,11 @@ export class SoundEngine {
   }
 
   giggle() {
-    if (!this.#isRunning()) return;
-    GIGGLE_HZ.forEach((frequency, index) => {
-      this.#playTone(frequency, this.#context.currentTime + index * GIGGLE_INTERVAL_S, 0.12, 0.2);
-    });
+    this.#playQuickNotes(GIGGLE_HZ);
+  }
+
+  hop() {
+    this.#playQuickNotes(HOP_HZ);
   }
 
   /**
@@ -104,6 +106,13 @@ export class SoundEngine {
     const pan = Math.min(Math.max(side, -1), 1) * STEREO_WIDTH;
     gain.connect(new StereoPannerNode(context, { pan })).connect(this.#output);
     source.start();
+  }
+
+  #playQuickNotes(frequencies) {
+    if (!this.#isRunning()) return;
+    frequencies.forEach((frequency, index) => {
+      this.#playTone(frequency, this.#context.currentTime + index * QUICK_NOTE_INTERVAL_S, 0.12, 0.2);
+    });
   }
 
   #recordingOf(name) {

@@ -38,15 +38,22 @@ export class Town {
 
   wobbleClock() {
     const turns = [0, -12, 10, -7, 4, 0].map((angle) => `rotate(${angle}deg)`);
-    this.#animate('tower-clock', turns, 900);
+    this.#animate(document.getElementById('tower-clock'), turns, 900);
   }
 
   winkMoon() {
-    this.#animate('moon-wink', ['scaleY(1)', 'scaleY(0.1)', 'scaleY(0.1)', 'scaleY(1)'], 500);
+    const blink = [1, 0.1, 0.1, 1].map((height) => `scaleY(${height})`);
+    this.#animate(document.getElementById('moon-wink'), blink, 500);
   }
 
-  #animate(id, transform, duration) {
-    if (!this.#reducedMotion) document.getElementById(id).animate({ transform }, duration);
+  /** @param {Element} figure part of a scene, marked with `data-toy` */
+  hop(figure) {
+    const jumps = [0, -26, 0, -12, 0].map((height) => `translateY(${height}px)`);
+    this.#animate(figure, jumps, 700);
+  }
+
+  #animate(element, transform, duration) {
+    if (!this.#reducedMotion) element.animate({ transform }, duration);
   }
 
   showTime(secondOfDay) {

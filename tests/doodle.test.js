@@ -25,6 +25,17 @@ test('relative and absolute paths give the same drawing', () => {
   );
 });
 
+test('the village and many cities have something that hops when tapped', () => {
+  const toysIn = (timeZone) => {
+    const { scenery, foreground } = drawDoodle(timeZone);
+    return (scenery + foreground).split('data-toy').length - 1;
+  };
+  assert.equal(toysIn(null), 1); // The snowman.
+  assert.equal(toysIn('Pacific/Auckland'), 2); // Kiwi and sheep.
+  assert.equal(toysIn('Africa/Nairobi'), 3); // Lion, zebra and the giraffe in the sights.
+  assert.ok(Object.keys(cities).filter(toysIn).length >= 15);
+});
+
 test('every place has a complete doodle of its own', () => {
   const scenes = [null, ...Object.keys(cities)].map((timeZone) => {
     const { scenery, tower, foreground } = drawDoodle(timeZone);

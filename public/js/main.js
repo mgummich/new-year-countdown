@@ -176,6 +176,14 @@ const toys = [
     },
   },
   {
+    // Animals in the scenes of the doodle.
+    selector: '[data-toy]',
+    react({ target }) {
+      town.hop(target.closest('[data-toy]'));
+      sound.hop();
+    },
+  },
+  {
     selector: '*',
     react({ clientX, clientY }) {
       sky.scatterStars(clientX, clientY);

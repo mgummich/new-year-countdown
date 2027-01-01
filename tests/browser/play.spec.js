@@ -57,6 +57,16 @@ test.describe('playing while waiting', () => {
   test.describe('with motion', () => {
     test.use({ reducedMotion: 'no-preference' });
 
+    test('the snowman of the doodle hops and sounds', async ({ page }) => {
+      await page.locator('#design').selectOption('doodle');
+      const snowman = page.locator('[data-toy]');
+      await expect(snowman).toHaveCount(1);
+      await page.locator('#presets button[data-minutes="5"]').click();
+      const tones = await heard(page, () => snowman.click());
+      expect(tones.length).toBeGreaterThan(1); // The sky plays a single note.
+      expect(await snowman.evaluate((element) => element.getAnimations().length)).toBe(1);
+    });
+
     test('the clock and the moon move', async ({ page }) => {
       await page.locator('#presets button[data-minutes="5"]').click();
       const isMoving = (id) => page.evaluate((name) => document.getElementById(name).getAnimations().length > 0, id);
