@@ -21,4 +21,4 @@ Families open the page on whatever phone, tablet or TV is at hand, often on weak
 - Hosting means copying a folder, and there is no toolchain to keep alive.
 - Without a bundler, every module is a request of its own, and `sw.js` must list each file. A test checks this.
 - Browsers must support JavaScript modules.
-- This documentation does have a build step (MkDocs). It stays separate, so the countdown never depends on it.
+- This documentation does have a build step (Zensical). It stays separate, so the countdown never depends on it.

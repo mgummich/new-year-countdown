@@ -12,7 +12,7 @@ just fmt                              # format
 just check                            # formatting, linter and tests; run before finishing
 just test-browser                     # the site in three browsers, about a minute; run after changes to public/
 just docs                             # preview the documentation on http://localhost:8000
-just docs-check                       # documentation links and a strict MkDocs build
+just docs-check                       # documentation links and a strict Zensical build without foreign scripts
 just build                            # Docker image
 just test-image                       # the built images, locked down; run after changes to Dockerfile, docker/, server/ or compose.yaml
 ```
@@ -22,8 +22,8 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 ## Stack
 
 - Plain JavaScript modules, CSS and HTML; Node.js 22 or later for tooling and for `server/`
-- Tests: `node --test` for logic (`tests/*.test.js`), Playwright for the site in real browsers (`tests/browser/*.spec.js`), `tests/image/image.js` for the Docker image
-- Documentation: MkDocs with the Material theme, pinned in `docs/requirements.txt`
+- Tests: `node --test` for logic (`tests/*.test.js`), Playwright for the site in real browsers (`tests/browser/*.spec.js`), `tests/image/image.js` for the Docker image, `tests/docs-build.js` for the built documentation
+- Documentation: Zensical, which reads `mkdocs.yml`; pinned in `docs/requirements.txt`
 - Published to GitHub Pages (`.github/workflows/ci.yml`) or as an nginx image (`Dockerfile`, `.github/workflows/image.yml`)
 
 ## Architecture

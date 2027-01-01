@@ -34,9 +34,11 @@ jobs:
       - name: Assemble the site
         env:
           DOCS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/docs/
+          SITE_DIR: _site/docs
         run: |
           cp -R public _site
-          mkdocs build --site-dir _site/docs
+          zensical build --strict
+          node --test tests/docs-build.js
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:
