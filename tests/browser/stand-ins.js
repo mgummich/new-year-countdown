@@ -1,0 +1,83 @@
+/**
+ * Stand-ins for browser features that a test machine lacks or cannot observe.
+ * Each `install…` function runs inside the page before its scripts, so it cannot use anything from this file.
+ */
+
+/** Records what would be heard, in `window.fakeAudio`. */
+export const installFakeAudio = (page) =>
+  page.addInitScript(() => {
+    const audio = { tones: [], output: null };
+    window.fakeAudio = audio;
+
+    class FakeNode {
+      connect(target) {
+        return target;
+      }
+      start() {}
+      stop() {}
+    }
+    window.BiquadFilterNode = FakeNode;
+    window.AudioBufferSourceNode = FakeNode;
+    window.GainNode = class extends FakeNode {
+      gain = { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {} };
+    };
+    window.OscillatorNode = class extends FakeNode {
+      constructor(_context, { frequency }) {
+        super();
+        this.tone = { frequency, startAt: null, silenced: false };
+        audio.tones.push(this.tone);
+      }
+      start(at) {
+        this.tone.startAt = at;
+      }
+      stop(at) {
+        // Every tone gets an end time in advance; only a stop without one cuts it off.
+        if (at === undefined) this.tone.silenced = true;
+      }
+    };
+    window.AudioContext = class {
+      state = 'suspended';
+      currentTime = 0;
+      sampleRate = 100;
+      destination = new FakeNode();
+      createGain() {
+        audio.output = new GainNode();
+        return audio.output;
+      }
+      createBuffer(_channels, length) {
+        return { getChannelData: () => new Float32Array(length) };
+      }
+      async resume() {
+        this.state = 'running';
+      }
+    };
+  });
+
+/** Counts the screen locks held, and lets a test hide the page like switching to another app does. */
+export const installFakeScreen = (page, { refuses = false } = {}) =>
+  page.addInitScript((isRefused) => {
+    const held = new Set();
+    let isHidden = false;
+    window.fakeScreen = {
+      locksHeld: () => held.size,
+      setHidden(value) {
+        isHidden = value;
+        if (isHidden) for (const lock of held) lock.release(); // Real browsers do this too.
+        document.dispatchEvent(new Event('visibilitychange'));
+      },
+    };
+    Object.defineProperty(document, 'hidden', { get: () => isHidden });
+    const request = async () => {
+      if (isRefused) throw new DOMException('Battery saver', 'NotAllowedError');
+      const lock = {
+        released: false,
+        async release() {
+          lock.released = true;
+          held.delete(lock);
+        },
+      };
+      held.add(lock);
+      return lock;
+    };
+    Object.defineProperty(navigator, 'wakeLock', { value: { request } });
+  }, refuses);

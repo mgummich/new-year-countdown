@@ -20,6 +20,11 @@ for (const language of languages) {
     expect(await stageProblems(page, 'countdown')).toEqual([]);
     expect(await toolbarProblems(page)).toEqual([]);
 
+    // These two labels are often longer than the usual ones.
+    await page.locator('#sound').click();
+    await page.locator('#reset').click();
+    expect(await toolbarProblems(page)).toEqual([]);
+
     await celebrate(page);
     expect(await stageProblems(page, 'celebration')).toEqual([]);
   });

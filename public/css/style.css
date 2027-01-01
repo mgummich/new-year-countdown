@@ -145,10 +145,14 @@ button {
   right: 16px;
   display: flex;
   gap: 8px;
+  /* Leaves room for the moon: long labels wrap instead of covering it. */
+  max-width: calc(100% - 96px);
 }
 .toolbar button {
   padding: 0 10px;
   font-size: 15px;
+  line-height: 1.15;
+  min-width: min-content;
 }
 
 /* --- Countdown and celebration --- */
@@ -337,7 +341,7 @@ button {
   margin-top: 14px;
 }
 
-/* Long button labels, such as the Greek ones, must not cover the moon. */
+/* Keeps most button labels on one line. */
 @media (max-width: 400px) {
   .toolbar {
     gap: 6px;
@@ -352,6 +356,9 @@ button {
 @media (max-width: 340px) {
   .moon {
     display: none;
+  }
+  .toolbar {
+    max-width: calc(100% - 32px);
   }
 }
 

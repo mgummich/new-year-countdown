@@ -10,8 +10,8 @@ export function toolbarProblems(page) {
     if (moon.width > 0 && moon.right > toolbar.left) problems.push('buttons cover the moon');
     for (const button of document.querySelectorAll('button')) {
       const isVisible = button.offsetWidth > 0;
-      if (isVisible && button.scrollWidth > button.clientWidth + 1)
-        problems.push(`text cut off: ${button.textContent}`);
+      const isCutOff = button.scrollWidth > button.clientWidth + 1 || button.scrollHeight > button.clientHeight + 1;
+      if (isVisible && isCutOff) problems.push(`text cut off: ${button.textContent}`);
     }
     return problems;
   });

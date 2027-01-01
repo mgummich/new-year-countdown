@@ -27,6 +27,21 @@ export async function openSite(page, language) {
   await expect(page.locator('#language')).toHaveValue(language);
 }
 
+/** From here on, time passes only through `page.clock`. */
+export async function openSiteWithPausedClock(page, language) {
+  await page.clock.install({ time: NOW });
+  await openSite(page, language);
+  await page.clock.pauseAt(NOW.getTime() + 60 * 60_000); // Ahead, because the clock ran while the page loaded.
+}
+
+/** What a reload would resume, or null. */
+export async function savedTarget(page) {
+  const saved = await page.evaluate((key) => localStorage.getItem(key), config.storageKey);
+  if (saved === null) return null;
+  const { targetMs, timeZone } = JSON.parse(saved);
+  return { midnight: new Date(targetMs).toISOString(), timeZone };
+}
+
 export async function startCity(page, timeZone) {
   await page.locator('#city').selectOption(timeZone);
   await page.locator('#start-city').click();

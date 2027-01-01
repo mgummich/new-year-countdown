@@ -18,7 +18,7 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   projects: [
-    screen('phone', 'webkit', 390, 664),
+    screen('phone', 'webkit', 360, 640),
     screen('small phone', 'firefox', 320, 568),
     screen('phone held sideways', 'chromium', 667, 375),
     screen('desktop', 'chromium', 1280, 720),
