@@ -42,7 +42,10 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `scenery/doodle/props.js` | trees, houses, flags and the clock tower |
 | `scenery/doodle/pen.js` | colours and the hand-drawn line |
 | `scenery/town.js` | shows a scene; tower clock |
-| `scenery/sky.js` | stars, snow and fireworks on a canvas |
+| `scenery/sky.js` | stars and snow on a canvas; runs the fireworks |
+| `scenery/fireworks/fireworks.js` | rockets and sparks: when they fly and how they are drawn |
+| `scenery/fireworks/bursts.js` | the kinds of fireworks, as data |
+| `scenery/fireworks/shows.js` | the shows that take turns, as data |
 | `interface/view.js` | texts, buttons and dialog |
 | `interface/i18n.js` | loads languages and translates |
 | `device/sound.js` | synthesises all sounds in the browser |
@@ -57,6 +60,12 @@ The texts are in `interface/languages/`, one file per language. The page loads t
 ## Languages and places
 
 A pretend countdown shows a village in the visitor's language. A real one shows a city and speaks its language; at midnight the greeting is repeated in the visitor's own. `showPlace()` in `main.js` switches both.
+
+## Fireworks
+
+A celebration goes through five shows of 12 seconds each. The first round follows the list in `shows.js`, later rounds are shuffled. A tap adds a rocket that fits the current show.
+
+A kind of firework only says where its sparks come to rest. `sparkAt()` calculates the way there from the age of the spark, so the picture does not depend on the frame rate. To add a kind, describe it in `bursts.js` and name it in a show. With reduced motion, the sky shows a still picture instead.
 
 ## Designs
 
