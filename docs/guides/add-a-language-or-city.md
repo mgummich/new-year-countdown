@@ -1,6 +1,6 @@
 # Add a language or city
 
-Start the site with `just dev` and run `just check` when you are done. Tests report anything missing.
+Start the site with `just dev` and run `just check` and `just test-browser` when you are done. The tests report anything missing, and texts that do not fit on the screen.
 
 ## A language
 

@@ -20,11 +20,16 @@ fmt:
 lint:
     npm run lint
 
-# Run all tests
+# Run the unit tests
 test:
     npm test
 
-# Everything CI checks
+# Test the site in Chrome, Firefox and WebKit; the first run downloads these browsers
+test-browser:
+    npx playwright install chromium firefox webkit
+    npm run test:browser
+
+# Formatting, linter and unit tests
 check:
     npm run check
 

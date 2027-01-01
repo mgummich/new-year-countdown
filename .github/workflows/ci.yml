@@ -41,8 +41,23 @@ jobs:
         with:
           path: _site
 
+  # Same as `just test-browser`, separate so that both jobs run at the same time.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # --with-deps also installs fonts for the scripts that Ubuntu lacks.
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:browser
+
   deploy:
-    needs: check
+    needs: [check, browser]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

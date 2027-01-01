@@ -10,6 +10,7 @@ just dev                              # http://localhost:8080
 node --test tests/countdown.test.js   # a single test file
 just fmt                              # format
 just check                            # formatting, linter and tests; run before finishing
+just test-browser                     # the site in three browsers, about a minute; run after changes to public/
 just docs                             # preview the documentation on http://localhost:8000
 just docs-check                       # documentation links and a strict MkDocs build
 just build                            # Docker image
@@ -20,7 +21,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 ## Stack
 
 - Plain JavaScript modules, CSS and HTML; Node.js 22 or later for tooling only
-- Tests: `node --test`, no framework
+- Tests: `node --test` for logic (`tests/*.test.js`), Playwright for the site in real browsers (`tests/browser/*.spec.js`)
 - Documentation: MkDocs with the Material theme, pinned in `docs/requirements.txt`
 - Published to GitHub Pages (`.github/workflows/ci.yml`) or as an nginx image (`Dockerfile`)
 
