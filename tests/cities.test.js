@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { cities, suggestCity } from '../public/js/scenery/cities.js';
-import { translations } from '../public/js/interface/i18n.js';
 import { nextNewYear } from '../public/js/countdown/time.js';
+import { translations } from './translations.js';
 
 test('every city has a known time zone, a name and a supported language', () => {
   for (const [timeZone, city] of Object.entries(cities)) {

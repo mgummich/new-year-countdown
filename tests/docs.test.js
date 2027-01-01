@@ -42,6 +42,8 @@ test('the architecture page describes every module', async () => {
   const table = page.split('\n').filter((line) => line.startsWith('| `'));
   const documented = table.flatMap((line) => line.split('|')[1].match(/[\w/-]+\.js/g));
   const files = await readdir(path.join(root, 'public/js'), { recursive: true });
-  const modules = files.filter((file) => file.endsWith('.js')).map((file) => file.split(path.sep).join('/'));
+  const modules = files
+    .filter((file) => file.endsWith('.js') && !file.includes('languages'))
+    .map((file) => file.split(path.sep).join('/'));
   assert.deepEqual(documented.sort(), modules.sort());
 });

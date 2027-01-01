@@ -41,13 +41,13 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 **ALWAYS**
 
 - List new files from `public/` in `public/sw.js` (tested).
-- Give every language in `i18n.js` the same keys and placeholders (tested).
+- Give every language in `interface/languages/` the same keys and placeholders (tested).
 - Derive the remaining time from the target time; never count ticks.
 - Let optional browser features fail softly: storage, wake lock, fullscreen, audio and offline mode may all be missing.
 - Use only `--ink` and `--paper` from `style.css` for drawings and controls; `sky.js`, the icons, the manifest, `theme-color` and `docs/stylesheets/print.css` repeat them.
 - Use relative URLs: the site must work below a sub-path such as `/<repo>/`.
 - Keep tests outside `public/`, or they get published.
-- Write documentation, code and comments in English. Texts on the page live in `i18n.js`.
+- Write documentation, code and comments in English. Texts on the page live in `interface/languages/`.
 
 **ASK FIRST**
 
