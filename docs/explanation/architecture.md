@@ -54,6 +54,7 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `scenery/fireworks/shows.js` | the shows that take turns, as data |
 | `interface/view.js` | texts, buttons and dialog |
 | `interface/i18n.js` | loads languages and translates |
+| `interface/visitor-language.js` | decides which language the page speaks, also when one loads late or not at all |
 | `device/sound.js` | synthesises and plays all sounds in the browser |
 | `device/animal-voices.js` | the voices of the animals, as data |
 | `device/firework-sounds.js` | the sounds of the fireworks, as recipes |

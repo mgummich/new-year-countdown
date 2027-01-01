@@ -120,6 +120,30 @@ test.describe('a language that cannot be loaded', () => {
     });
   }
 
+  test('is loaded once the connection is back, even if choosing it again has failed', async ({ page }) => {
+    await makeUnavailable(page, 'fr');
+    await page.goto('./?lang=fr');
+    await page.locator('#language').selectOption('fr');
+    await expect(page.locator('#language')).toHaveValue('en');
+
+    await page.unroute(languageFile('fr'));
+    await reconnect(page);
+    await expect(html(page)).toHaveAttribute('lang', 'fr');
+  });
+
+  test('is used once the connection is back, even if a city has loaded it since', async ({ page }) => {
+    await makeUnavailable(page, 'fr');
+    await page.goto('./?lang=fr');
+    await expect(page.locator('#language')).toHaveValue('en');
+    await page.unroute(languageFile('fr'));
+    await startCity(page, 'Europe/Paris');
+    await expect(secondGreeting(page)).toHaveText(translations.fr.happyNewYear);
+
+    await reconnect(page);
+    await expect(html(page)).toHaveAttribute('lang', 'fr');
+    await expect(secondGreeting(page)).toHaveText('');
+  });
+
   test('does not replace a later choice once the connection is back', async ({ page }) => {
     await makeUnavailable(page, 'fr');
     await page.goto('./?lang=fr');

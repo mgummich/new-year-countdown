@@ -86,6 +86,7 @@ const ASSETS = [
   './js/interface/languages/uk.js',
   './js/interface/languages/zh.js',
   './js/interface/view.js',
+  './js/interface/visitor-language.js',
   './js/main.js',
   './js/scenery/cities.js',
   './js/scenery/designs.js',

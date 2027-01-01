@@ -14,8 +14,9 @@ import {
   shareLink,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
-import { FALLBACK_LANGUAGE, isLoaded, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
+import { languages, loadLanguage, pickLanguage } from './interface/i18n.js';
 import { View } from './interface/view.js';
+import { VisitorLanguage } from './interface/visitor-language.js';
 import { cities, suggestCity } from './scenery/cities.js';
 import { DEFAULT_DESIGN, loadDesign } from './scenery/designs.js';
 import { Sky } from './scenery/sky.js';
@@ -33,13 +34,11 @@ setUpInstallButton(document.getElementById('install'));
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const languageStore = createChoiceStore(config.languageStorageKey);
 const designStore = createChoiceStore(config.designStorageKey);
-const preferredLanguage = pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]);
-/** The visitor's language. The page always speaks it, whatever city is on display. */
-let ownLanguage = preferredLanguage;
-if (!(await loadLanguage(ownLanguage))) {
-  ownLanguage = FALLBACK_LANGUAGE;
-  await loadLanguage(ownLanguage);
-}
+/** The page always speaks it, whatever city is on display. */
+const visitorLanguage = new VisitorLanguage(
+  pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]),
+);
+await visitorLanguage.start();
 
 const sound = new SoundEngine({ volume: config.volume });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,13 +48,13 @@ const sky = new Sky(document.getElementById('sky'), {
 });
 const town = new Town({ reducedMotion });
 const view = new View({
-  language: ownLanguage,
+  language: visitorLanguage.current,
   config,
   languages,
   timeZones: Object.keys(cities),
   suggestedTimeZone: suggestCity({
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    language: ownLanguage,
+    language: visitorLanguage.current,
     now: new Date(),
   }),
   canShare: canShareLinks(),
@@ -73,10 +72,7 @@ let currentPhase = Phase.IDLE;
 let currentTargetMs = null;
 /** The city on display, or null for the village. */
 let currentTimeZone = null;
-/** The latest choice in the language picker; earlier ones may still be loading. */
-let chosenLanguage = null;
-
-/** The latest choice in the design picker, for the same reason. */
+/** The latest choice in the design picker; earlier ones may still be loading. */
 let chosenDesign = null;
 /** Draws places in the current design; useDesign() sets it. Somebody may start before the saved one has loaded. */
 let { draw: drawPlace } = await loadDesign(DEFAULT_DESIGN);
@@ -104,7 +100,7 @@ function showPlace(timeZone) {
   currentTimeZone = timeZone;
   town.showScene(drawPlace(timeZone));
   sky.setSnowing(city?.snows ?? true);
-  view.setLanguage(ownLanguage);
+  view.setLanguage(visitorLanguage.current);
   view.setCity(timeZone);
   greetInLanguageOf(city);
 }
@@ -112,11 +108,11 @@ function showPlace(timeZone) {
 /** At midnight a city greets in its own language too. That language may arrive late or never: nothing waits for it. */
 async function greetInLanguageOf(city) {
   const timeZone = currentTimeZone;
-  const language = city?.language ?? ownLanguage;
+  const language = city?.language ?? visitorLanguage.current;
   view.setSecondGreeting(null);
-  if (language === ownLanguage || !(await loadLanguage(language))) return;
+  if (language === visitorLanguage.current || !(await loadLanguage(language))) return;
   // The place and the visitor's language may have changed in the meantime.
-  if (timeZone === currentTimeZone && language !== ownLanguage) view.setSecondGreeting(language);
+  if (timeZone === currentTimeZone && language !== visitorLanguage.current) view.setSecondGreeting(language);
 }
 
 /** `timeZone` is set for a real New Year and null for a pretend one. */
@@ -228,11 +224,8 @@ function mayReplace(saved, linked) {
 }
 
 async function chooseLanguage(language) {
-  chosenLanguage = language;
-  const canSpeak = await loadLanguage(language);
-  if (language !== chosenLanguage) return;
-  if (canSpeak) {
-    ownLanguage = language;
+  if (!(await visitorLanguage.choose(language))) return;
+  if (visitorLanguage.current === language) {
     languageStore.save(language);
     // Otherwise a `?lang=` in the address would win again after a reload.
     changeAddress({ lang: null });
@@ -241,11 +234,8 @@ async function chooseLanguage(language) {
   showPlace(currentTimeZone);
 }
 
-/** Makes up for a language that could not be loaded at the start, unless the visitor has chosen one since. */
-async function retryPreferredLanguage() {
-  if (isLoaded(preferredLanguage) || !(await loadLanguage(preferredLanguage)) || chosenLanguage !== null) return;
-  ownLanguage = preferredLanguage;
-  showPlace(currentTimeZone);
+async function retryLanguage() {
+  if (await visitorLanguage.retry()) showPlace(currentTimeZone);
 }
 
 async function useDesign(name) {
@@ -354,6 +344,6 @@ sky.start();
 
 await session.prepare();
 openCountdown();
-addEventListener('online', retryPreferredLanguage);
+addEventListener('online', retryLanguage);
 
 registerServiceWorker('sw.js');
