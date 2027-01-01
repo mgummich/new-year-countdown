@@ -10,6 +10,13 @@ const CRASH_PAUSE_MS = 700;
 
 const byId = (id) => document.getElementById(id);
 
+/** Called in every frame: writing the same number again would make the browser lay out its text again. */
+function showNumber(id, number) {
+  const element = byId(id);
+  const text = String(number);
+  if (element.textContent !== text) element.textContent = text;
+}
+
 /**
  * The jump-and-run game in front of the town. Owns the controls and the panel while it is open, GameScene draws;
  * `data-game` on the root element lets style.css hide everything that would be in the way.
@@ -169,8 +176,8 @@ export class Game {
   }
 
   #renderScore() {
-    byId('game-score').textContent = this.#run.score;
-    byId('game-best').textContent = this.#bestScore;
+    showNumber('game-score', this.#run.score);
+    showNumber('game-best', this.#bestScore);
   }
 
   #showRunner(country) {

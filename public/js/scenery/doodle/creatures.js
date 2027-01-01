@@ -147,7 +147,7 @@ export const elephant = toy(
     pen('M-35 -68H5M-28 -58v8M-16 -58v8M-4 -58v8', 3, GOLD),
 );
 
-export const giraffe = toy(
+const giraffe = toy(
   'boing',
   legs(YELLOW, [-26, -14, 14, 26], 62, 8) +
     paint(

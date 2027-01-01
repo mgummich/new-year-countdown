@@ -29,7 +29,8 @@ export async function loadDesign(name) {
   if (!Object.hasOwn(LOADERS, name)) return null;
   try {
     return await LOADERS[name]();
-  } catch {
+  } catch (error) {
+    console.warn(`Design "${name}" not loaded:`, error);
     return null;
   }
 }
