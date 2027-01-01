@@ -13,7 +13,7 @@ First version:
 - 21 languages, with a language picker on the page
 - Short explanation and a link to the source code on the page
 - Two designs to choose from: a print with one ink on paper, and a colourful hand-drawn doodle with sights, animals, vehicles and food of every city
-- Play while waiting: the sky scatters stars and plays notes, the moon winks and giggles, the tower clock wobbles and strikes, and the animals of the doodle hop, each with its own voice
+- Play while waiting: the sky scatters stars and plays notes, the moon winks and giggles, the tower clock wobbles and strikes, and the animals of the doodle hop, each with its own voice, in stereo
 - Installable as an app, with a button where the browser supports it
 - Offline mode that also steps in after 3 seconds on a stalled connection and when the server reports an error
 - Publishing through GitHub Pages or Docker

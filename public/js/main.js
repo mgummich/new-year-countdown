@@ -178,10 +178,10 @@ const toys = [
   {
     // Animals in the scenes of the doodle.
     selector: '[data-toy]',
-    react({ target }) {
+    react({ target, clientX }) {
       const figure = target.closest('[data-toy]');
       town.hop(figure);
-      sound.playVoice(figure.dataset.toy);
+      sound.playVoice(figure.dataset.toy, { side: (clientX / innerWidth) * 2 - 1 });
     },
   },
   {

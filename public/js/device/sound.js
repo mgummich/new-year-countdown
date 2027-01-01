@@ -81,13 +81,18 @@ export class SoundEngine {
     });
   }
 
-  /** @param {string} name one of ANIMAL_VOICES */
-  playVoice(name) {
+  /**
+   * @param {string} name one of ANIMAL_VOICES
+   * @param {object} [position]
+   * @param {number} [position.side] from -1 on the left to 1 on the right
+   */
+  playVoice(name, { side = 0 } = {}) {
     if (!this.#isRunning()) return;
     const { wave, loudness, calls } = ANIMAL_VOICES[name];
+    const output = this.#outputAt(side);
     let startAt = this.#context.currentTime;
     for (const [from, to, seconds] of calls) {
-      const { frequency } = this.#playTone(from, startAt, seconds, loudness, wave);
+      const { frequency } = this.#playTone(from, startAt, seconds, loudness, { type: wave, output });
       frequency.setValueAtTime(from, startAt); // The glide starts from here, not from now.
       frequency.exponentialRampToValueAtTime(to, startAt + seconds);
       startAt += seconds;
@@ -114,10 +119,17 @@ export class SoundEngine {
       const frequency = min + Math.random() * (max - min);
       source.connect(new BiquadFilterNode(context, { type: 'lowpass', frequency })).connect(gain);
     } else source.connect(gain);
+    gain.connect(this.#outputAt(side));
+    source.start();
+  }
+
+  /** Where to connect a sound that comes from one side. */
+  #outputAt(side) {
     // A window that became smaller can leave a burst outside.
     const pan = Math.min(Math.max(side, -1), 1) * STEREO_WIDTH;
-    gain.connect(new StereoPannerNode(context, { pan })).connect(this.#output);
-    source.start();
+    const panner = new StereoPannerNode(this.#context, { pan });
+    panner.connect(this.#output);
+    return panner;
   }
 
   #recordingOf(name) {
@@ -139,12 +151,12 @@ export class SoundEngine {
     if (this.#output) this.#output.gain.value = this.#enabled ? this.#volume : 0;
   }
 
-  #playTone(frequency, startAt, duration, volume, type = 'sine') {
+  #playTone(frequency, startAt, duration, volume, { type = 'sine', output = this.#output } = {}) {
     const oscillator = new OscillatorNode(this.#context, { type, frequency });
     const gain = new GainNode(this.#context, { gain: 0 });
     gain.gain.setValueAtTime(volume, startAt);
     gain.gain.exponentialRampToValueAtTime(0.001, startAt + duration);
-    oscillator.connect(gain).connect(this.#output);
+    oscillator.connect(gain).connect(output);
     oscillator.start(startAt);
     oscillator.stop(startAt + duration);
     return oscillator;

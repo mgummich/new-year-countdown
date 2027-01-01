@@ -57,6 +57,19 @@ test.describe('playing while waiting', () => {
     expect(sheep).toEqual(ANIMAL_VOICES.sheep.calls.map(([from]) => from));
   });
 
+  test('animals are heard from the side where they stand', async ({ page }) => {
+    await page.locator('#design').selectOption('doodle');
+    await startCity(page, 'Pacific/Auckland');
+    for (const name of ['kiwi', 'sheep']) {
+      const animal = page.locator(`[data-toy="${name}"]`);
+      const { x, width } = await animal.boundingBox();
+      await animal.dispatchEvent('pointerup', { clientX: x + width / 2 });
+    }
+    const [kiwiSide, sheepSide] = await page.evaluate(() => window.fakeAudio.sides);
+    expect(kiwiSide).toBeLessThan(0);
+    expect(sheepSide).toBeGreaterThan(0);
+  });
+
   test('taps are silent in the final seconds', async ({ page }) => {
     await page.locator('#rehearsal').click();
     await page.clock.runFor((config.rehearsalSeconds - config.finalSeconds + 1) * 1000);
