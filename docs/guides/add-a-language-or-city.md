@@ -4,7 +4,7 @@ Start the site with `just dev` and run `just check` when you are done. Tests rep
 
 ## A language
 
-1. Copy one block in `public/js/interface/i18n.js` and translate it. Keep the placeholders such as `{minutes}`.
+1. Copy one block in `public/js/interface/i18n.js` and translate it. The language picker lists it by itself. Keep the placeholders such as `{minutes}`.
 2. If the language is written from right to left, add its code to `RIGHT_TO_LEFT_LANGUAGES` in the same file.
 3. If the display font Lilita One lacks letters of the language, add its code to the `h1:is(:lang(…))` rule in `public/css/style.css`.
 4. Add `?lang=` and the language code to the address to try it, for example `http://localhost:8080/?lang=el`.

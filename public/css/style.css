@@ -60,10 +60,24 @@ h1,
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 1.05;
+  text-wrap: balance;
 }
 
 /* Lilita One lacks letters of these languages; mixing two fonts within a word looks broken. */
-h1:is(:lang(ar), :lang(bn), :lang(el), :lang(ja), :lang(th), :lang(tr), :lang(zh)) {
+h1:is(
+  :lang(ar),
+  :lang(bn),
+  :lang(el),
+  :lang(hi),
+  :lang(ja),
+  :lang(ko),
+  :lang(pl),
+  :lang(ru),
+  :lang(th),
+  :lang(tr),
+  :lang(uk),
+  :lang(zh)
+) {
   font-family: system-ui, sans-serif;
   font-weight: 800;
   line-height: 1.25;
@@ -204,6 +218,10 @@ button {
 .celebration h1:where(:lang(ja)) {
   font-size: min(8vw, 88px);
 }
+/* The longest greeting: on one line on large screens, or the year would cover the clock. */
+.celebration h1:where(:lang(pl)) {
+  font-size: clamp(27px, 5vw, 88px);
+}
 .celebration .second-greeting {
   font-weight: 800;
   font-size: clamp(24px, 5vw, 48px);
@@ -228,7 +246,9 @@ button {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 84px 16px 16px;
+  /* Keeps the scrolling content from passing under the toolbar. */
+  border-top: 76px solid transparent;
+  padding: 8px 16px 16px;
   overflow: auto;
   background: #faf6eab3;
 }
@@ -286,6 +306,32 @@ button {
 .city-row label {
   flex-basis: 100%;
 }
+.language-row {
+  margin: 0 0 14px;
+}
+.language-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.globe {
+  width: 24px;
+  height: 24px;
+}
+.about {
+  margin-top: 14px;
+}
+.about summary {
+  padding: 8px 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+.source {
+  display: inline-block;
+  padding: 8px 0;
+  color: inherit;
+  font-weight: 800;
+}
 .secondary {
   width: 100%;
   margin-top: 14px;
@@ -330,11 +376,17 @@ button {
   .clock {
     font-size: 72px;
   }
+  /* Long titles wrap beside the buttons. */
   .stage h1 {
-    font-size: 30px;
+    padding-inline: 170px;
+    font-size: min(30px, 3.6vw);
   }
   .year {
     font-size: 120px;
+  }
+  .setup {
+    border-top: 0;
+    padding: 16px 160px 16px 16px;
   }
 }
 

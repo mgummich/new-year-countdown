@@ -26,6 +26,27 @@ export function createTargetStore(key, getStorage = () => globalThis.localStorag
   };
 }
 
+/** Remembers the language chosen on the page. */
+export function createLanguageStore(key, getStorage = () => globalThis.localStorage) {
+  return {
+    /** @returns {string|null} */
+    load() {
+      try {
+        return getStorage().getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    save(language) {
+      try {
+        getStorage().setItem(key, language);
+      } catch {
+        // Without storage the choice lasts until the next reload.
+      }
+    },
+  };
+}
+
 /** Keeps the screen on while enabled. */
 export function createScreenWakeLock() {
   let wanted = false;

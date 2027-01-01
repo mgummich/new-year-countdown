@@ -12,7 +12,7 @@ The site reads its settings from [`public/js/config.js`](https://github.com/mgum
 
 | Parameter | Effect |
 | --- | --- |
-| `?lang=de` | Sets the language. Available: `ar`, `bn`, `de`, `el`, `en`, `ja`, `pt`, `th`, `tr`, `zh`. Without it, the page follows the browser and falls back to English. |
+| `?lang=de` | Sets the language. Available: `ar`, `bn`, `de`, `el`, `en`, `es`, `fr`, `hi`, `id`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `sw`, `th`, `tr`, `uk`, `zh`. Without it, the page uses the language chosen on the page, then the one of the browser, then English. |
 
 ## Docker
 

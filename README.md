@@ -47,8 +47,8 @@ Without Docker, copy the contents of `public/` to any web server. There is no bu
 ## Features
 
 - **Your midnight:** start in 1 to 60 minutes, at a fixed time, or with a 15-second rehearsal
-- **The real New Year** in 17 cities from Kiritimati to Honolulu, each with its own landmarks and in its own language
-- **Ten languages:** Arabic, Bengali, Chinese, English, German, Greek, Japanese, Portuguese, Thai and Turkish
+- **The real New Year** in 39 cities, at least one for every whole-hour time zone from UTC+14 to UTC−11, each with its own landmarks and in its own language
+- **21 languages,** chosen from your browser or on the page: Arabic, Bengali, Chinese, Dutch, English, French, German, Greek, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swahili, Thai, Turkish and Ukrainian
 - **Made for children:** every tap launches a rocket, and cancelling needs a second tap
 - **Reliable:** survives a reload, works offline after the first visit, and keeps the screen on where the browser allows it
 - **Private:** no tracking, no cookies, no requests to other servers
