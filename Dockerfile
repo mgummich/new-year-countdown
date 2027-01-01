@@ -1,4 +1,14 @@
-# Runs as a non-root user and listens on port 8080.
-FROM nginxinc/nginx-unprivileged:stable-alpine
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY public/ /usr/share/nginx/html/
+# nginx without a shell or package manager, running as a non-root user. Reasons: docs/adr/0003-minimal-image.md
+# COPY alone runs nothing, so every platform builds without emulation.
+FROM cgr.dev/chainguard/nginx:latest@sha256:87f510fa94ad0a5b217424a61b974ba09e5a5a16918681b85c726e3303720d5d
+# Replaces the labels of the base image, which would name its publisher.
+LABEL org.opencontainers.image.title="New Year's Eve countdown" \
+      org.opencontainers.image.description="A New Year's Eve countdown for families: midnight is whenever you say it is." \
+      org.opencontainers.image.source="https://github.com/mgummich/new-year-countdown" \
+      org.opencontainers.image.url="https://github.com/mgummich/new-year-countdown" \
+      org.opencontainers.image.authors="https://github.com/mgummich" \
+      org.opencontainers.image.vendor="" \
+      org.opencontainers.image.licenses="MIT"
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY public/ /srv/countdown/
+EXPOSE 8080

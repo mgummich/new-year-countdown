@@ -21,4 +21,4 @@ The site reads its settings from [`public/js/config.js`](https://github.com/mgum
 | --- | --- | --- |
 | `PORT` | `8080` | Port on your computer, read by `docker compose` |
 
-Inside the container nginx always listens on port 8080.
+Inside the container nginx always listens on port 8080. The published image is `ghcr.io/mgummich/new-year-countdown`; its tags are `latest` and the full commit hash of every version of `main`.

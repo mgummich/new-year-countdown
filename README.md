@@ -39,7 +39,7 @@ cd new-year-countdown
 docker compose up -d  # http://localhost:8080
 ```
 
-Without Docker, copy the contents of `public/` to any web server. There is no build step.
+There is also a small, locked-down [image to run without a copy of the repository](docs/guides/hosting.md#docker). Without Docker, copy the contents of `public/` to any web server. There is no build step.
 
 > [!IMPORTANT]
 > Offline mode, installing the site as an app and keeping the screen on need HTTPS or `localhost`. See [Hosting](docs/guides/hosting.md).
