@@ -123,6 +123,7 @@ function begin(targetMs, timeZone = null) {
   targetStore.save(targetMs, timeZone, session.followedId);
   showPlace(timeZone);
   wakeLock.enable();
+  sound.stopBells(); // A host may start the next countdown while guests still celebrate.
   countdown.start(targetMs);
   announceCountdown(targetMs);
 }

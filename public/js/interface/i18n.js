@@ -54,10 +54,13 @@ export function textDirection(language) {
   return RIGHT_TO_LEFT_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
 }
 
-/** The language must be loaded. @returns {(key: string, params?: Record<string, string|number>) => string} */
+/**
+ * If not even English could be loaded, keys stand in for the texts: the countdown must work all the same.
+ * @returns {(key: string, params?: Record<string, string|number>) => string}
+ */
 export function createTranslator(language) {
-  const messages = loadedMessages.get(language);
-  return (key, params = {}) => messages[key].replace(/\{(\w+)\}/g, (_, name) => String(params[name]));
+  const messages = loadedMessages.get(language) ?? {};
+  return (key, params = {}) => (messages[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => String(params[name]));
 }
 
 export function describeTimeLeft(remaining, translate) {

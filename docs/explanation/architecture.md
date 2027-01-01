@@ -59,7 +59,7 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `device/firework-sounds.js` | the sounds of the fireworks, as recipes |
 | `device/browser.js` | storage, screen lock, full screen, sharing, installing and offline registration |
 
-The texts are in `interface/languages/` and the names of the cities in `interface/city-names/`, one file per language each. The page loads the visitor's language first and the one of a city when its countdown starts. It needs the second one only for a greeting at midnight, so a slow connection never delays a countdown.
+The texts are in `interface/languages/` and the names of the cities in `interface/city-names/`, one file per language each. The page loads the visitor's language first and the one of a city when its countdown starts. It needs the second one only for a greeting at midnight, so a slow connection never delays a countdown. If not even English can be loaded, the page keeps the English texts of `index.html`, and the countdown still works.
 
 ## Offline mode
 

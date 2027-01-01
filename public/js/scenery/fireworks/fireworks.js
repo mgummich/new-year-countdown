@@ -86,6 +86,11 @@ export class Fireworks {
     this.#height = height;
   }
 
+  /** Whether anything moves. */
+  get isActive() {
+    return this.#isRunning || this.#rockets.length > 0 || this.#sparks.length > 0;
+  }
+
   /** @param {{star: string, sparks: string[]}} colors */
   setColors(colors) {
     this.#colors = colors;

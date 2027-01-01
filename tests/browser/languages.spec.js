@@ -90,6 +90,18 @@ test.describe('a language that cannot be loaded', () => {
     await expect(page.locator('#setup h1')).toHaveText(translations.en.setupTitle);
   });
 
+  test('does not stop the countdown, even if English is missing too', async ({ page }) => {
+    await makeUnavailable(page, '*');
+    await page.goto('./?lang=fr');
+    const button = page.locator('#presets button[data-minutes="5"]');
+    await expect(button).toHaveText('5 min');
+    await expect(page.locator('#setup h1')).toHaveText(translations.en.setupTitle);
+    await button.click();
+    await expect(page.locator('#clock')).toBeVisible();
+    await page.locator('#reset').dblclick();
+    await expect(page.locator('#setup')).toBeVisible();
+  });
+
   test('resets the picker', async ({ page }) => {
     await openSite(page, 'de');
     await makeUnavailable(page, 'fr');

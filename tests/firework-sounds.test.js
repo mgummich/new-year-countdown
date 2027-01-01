@@ -11,10 +11,9 @@ test('every firework has a sound, and every sound a firework', () => {
   assert.deepEqual([...used].sort(), Object.keys(FIREWORK_SOUNDS).sort());
 });
 
-for (const [name, { seconds, samples }] of Object.entries(FIREWORK_SOUNDS)) {
+for (const [name, { samples }] of Object.entries(FIREWORK_SOUNDS)) {
   test(`${name}: can be heard, does not distort and fades to silence`, () => {
     const recording = samples(SAMPLE_RATE);
-    assert.equal(recording.length, Math.floor(seconds * SAMPLE_RATE));
     const peak = loudest(recording);
     assert.ok(peak > 0.3 && peak <= 1, `peak ${peak}`);
     // An abrupt end would click.

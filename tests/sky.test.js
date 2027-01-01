@@ -53,26 +53,67 @@ test('with reduced motion, midnight shows one still picture, also after turning 
   );
 });
 
-test('a firework sounds from the side where it bursts', (t) => {
-  const context = new Proxy({}, { get: () => () => {}, set: () => true });
+/** Starts a moving sky. `run` lets time pass and returns how many frames were drawn. */
+function startMovingSky(t, options) {
+  let framesDrawn = 0;
+  const context = new Proxy(
+    {},
+    { get: (_, name) => () => (framesDrawn += name === 'clearRect' ? 1 : 0), set: () => true },
+  );
   t.after(() => {
     for (const name of ['innerWidth', 'innerHeight', 'devicePixelRatio', 'addEventListener', 'requestAnimationFrame'])
       delete globalThis[name];
   });
   let drawFrame;
+  let resize;
   Object.assign(globalThis, {
     innerWidth: 400,
     innerHeight: 800,
     devicePixelRatio: 1,
-    addEventListener: () => {},
+    addEventListener: (_, listener) => (resize = listener),
     requestAnimationFrame: (callback) => (drawFrame = callback),
   });
-  const sides = [];
-  const sky = new Sky({ getContext: () => context }, { onSound: (_, { side }) => sides.push(side) });
+  const sky = new Sky({ getContext: () => context }, options);
   sky.start();
+  let now = 0;
+  const run = (milliseconds) => {
+    framesDrawn = 0;
+    for (const end = now + milliseconds; now < end; now += 20) drawFrame(now);
+    return framesDrawn;
+  };
+  return { sky, run, resize: () => resize() };
+}
+
+test('a firework sounds from the side where it bursts', (t) => {
+  const sides = [];
+  const { sky, run } = startMovingSky(t, { onSound: (_, { side }) => sides.push(side) });
   for (const x of [0, 200, 400]) sky.launchRocket(x, 300);
-  for (let time = 0; time < 1500; time += 20) drawFrame(time);
+  run(1500);
   assert.deepEqual(sides.slice(0, 3), [-1, 0, 1]);
+});
+
+test('a sky in which nothing moves is not drawn again', (t) => {
+  const { sky, run, resize } = startMovingSky(t);
+  assert.equal(run(1000), 50, 'snow moves in every frame');
+
+  sky.setSnowing(false);
+  assert.equal(run(1000), 1, 'once, to remove the snow');
+  assert.equal(run(1000), 0);
+
+  const colors = { paper: '#fff', ink: '#000', star: '#000', sparks: ['#000'] };
+  for (const change of [resize, () => sky.setColors(colors), () => sky.setSnowing(false)]) {
+    change();
+    assert.equal(run(1000), 1);
+  }
+
+  sky.scatterStars(200, 300);
+  assert.ok(run(10_000) > 10);
+  assert.equal(run(1000), 0, 'the stars are gone');
+
+  sky.setCelebrating(true);
+  assert.equal(run(5000), 250);
+  sky.setCelebrating(false);
+  assert.equal(run(1000), 1, 'once, to remove the fireworks');
 });
 
 test('snow spreads out once a window without a size gets one', (t) => {

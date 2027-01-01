@@ -20,16 +20,19 @@ function isHost(request, id) {
   return key !== undefined && createHash('sha256').update(key).digest('base64url') === id;
 }
 
-/** @returns {Promise<string|null>} null if it is too long */
+/**
+ * Reads to the end even if the body is too long, but keeps nothing more of it: hanging up on a busy sender
+ * would lose the answer. Node.js ends requests that take longer than 5 minutes.
+ * @returns {Promise<string|null>} null if it is too long
+ */
 async function readBody(request) {
   const chunks = [];
   let length = 0;
   for await (const chunk of request) {
     length += chunk.length;
-    if (length > MAX_BODY_BYTES) return null;
-    chunks.push(chunk);
+    if (length <= MAX_BODY_BYTES) chunks.push(chunk);
   }
-  return Buffer.concat(chunks).toString();
+  return length > MAX_BODY_BYTES ? null : Buffer.concat(chunks).toString();
 }
 
 /** @returns {{targetMs: number|null, timeZone: string|null}|null} only the known fields, or null if they are invalid */
@@ -62,7 +65,7 @@ export function createSessionServer({ maxSessions = 10_000, maxListeners = 1000,
   async function publish(request, response, id) {
     if (!isHost(request, id)) return response.writeHead(403).end();
     const body = await readBody(request);
-    if (body === null) return response.writeHead(413, { Connection: 'close' }).end();
+    if (body === null) return response.writeHead(413).end();
     const countdown = parseCountdown(body);
     if (countdown === null) return response.writeHead(400).end();
     store.update(id, countdown);
