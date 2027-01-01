@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { connect } from 'node:net';
 import { after, before, test } from 'node:test';
 import { createIdentity } from '../public/js/sharing/live-session.js';
-import { createSessionServer, parseCountdown } from '../server/server.js';
+import { createSessionServer, parseCountdown, writeToGuest } from '../server/server.js';
 
 const party = { targetMs: 1_800_000_000_000, timeZone: 'Asia/Tokyo' };
 const openStreams = [];
@@ -119,24 +118,17 @@ test('memory and connections are limited', { timeout: 5000 }, async () => {
   assert.equal(status, 200);
 });
 
-test('a guest who does not read is disconnected', { timeout: 60_000 }, async () => {
-  const host = await createIdentity();
-  const { port, pathname } = new URL(`${site}${host.id}/events`);
-  const guest = connect(port, 'localhost');
-  guest.write(`GET ${pathname} HTTP/1.1\r\nHost: localhost\r\n\r\n`);
-  await once(guest, 'readable'); // Without reading any further.
-
-  // Fills the buffers of the operating system first, which hold up to a few megabytes.
-  let isClosed = false;
-  guest.on('close', () => {
-    isClosed = true;
+test('a guest who does not read is disconnected', () => {
+  // A stand-in: how much a real connection swallows first depends on the operating system.
+  const calls = [];
+  const guest = (writableLength) => ({
+    writableLength,
+    write: (text) => calls.push(text),
+    destroy: () => calls.push('destroyed'),
   });
-  guest.on('error', () => {});
-  const publishMany = () => Promise.all(Array.from({ length: 100 }, () => publish(host, party)));
-  for (let round = 0; round < 200; round += 1) await publishMany();
-  guest.resume();
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  assert.ok(isClosed);
+  writeToGuest(guest(0), 'hello');
+  writeToGuest(guest(1_000_000), 'hello');
+  assert.deepEqual(calls, ['hello', 'destroyed']);
 });
 
 test('quiet connections get a sign of life', { timeout: 5000 }, async () => {

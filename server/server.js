@@ -44,6 +44,12 @@ export function parseCountdown(json) {
   }
 }
 
+/** Disconnects guests who do not read: messages for them would fill the memory. Browsers reconnect by themselves. */
+export function writeToGuest(response, text) {
+  if (response.writableLength > MAX_PENDING_BYTES) response.destroy();
+  else response.write(text);
+}
+
 /**
  * @param {object} [options]
  * @param {number} [options.maxSessions] the one updated longest ago makes room for a new one
@@ -65,16 +71,11 @@ export function createSessionServer({ maxSessions = 10_000, maxListeners = 1000,
 
   function streamTo(response, id) {
     response.setHeader('Content-Type', 'text/event-stream');
-    const write = (text) => {
-      // Otherwise messages for a guest who does not read them would fill the memory. Browsers reconnect.
-      if (response.writableLength > MAX_PENDING_BYTES) response.destroy();
-      else response.write(text);
-    };
-    const send = (countdown) => write(`data: ${JSON.stringify(countdown)}\n\n`);
+    const send = (countdown) => writeToGuest(response, `data: ${JSON.stringify(countdown)}\n\n`);
     const stopListening = store.listen(id, send);
     if (stopListening === null) return response.writeHead(503).end();
     response.flushHeaders(); // Tells the guest that the connection stands, even without a countdown yet.
-    const heartbeat = setInterval(() => write(':\n\n'), heartbeatMs);
+    const heartbeat = setInterval(() => writeToGuest(response, ':\n\n'), heartbeatMs);
     response.on('close', () => {
       clearInterval(heartbeat);
       stopListening();

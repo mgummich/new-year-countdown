@@ -1,5 +1,5 @@
 # The server for live sessions, see docs/adr/0004-live-sessions.md. Only compose.yaml builds and runs it.
-FROM cgr.dev/chainguard/node:latest-slim@sha256:536120901f773f50dd86982aab864d4e498dcc0ae20dde215ce9a020f26b6b8b AS sessions
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe AS sessions
 LABEL org.opencontainers.image.title="New Year's Eve countdown: live sessions" \
       org.opencontainers.image.description="Passes countdowns from hosts to their guests." \
       org.opencontainers.image.source="https://github.com/mgummich/new-year-countdown" \
@@ -7,7 +7,8 @@ LABEL org.opencontainers.image.title="New Year's Eve countdown: live sessions" \
       org.opencontainers.image.authors="https://github.com/mgummich" \
       org.opencontainers.image.vendor="" \
       org.opencontainers.image.licenses="MIT"
-COPY package.json server/ /app/
+WORKDIR /app
+COPY package.json server/ ./
 CMD ["main.js"]
 
 # The site, and the default target.
