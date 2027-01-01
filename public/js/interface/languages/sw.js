@@ -36,5 +36,8 @@ export default {
   fireworksAt: 'Fataki: {time}',
   shareLink: 'Shiriki kiungo',
   linkCopied: 'Kiungo kimenakiliwa',
+  qrCode: 'Msimbo wa QR',
+  qrCodeHint: 'Changanua kwa kamera ya kifaa kingine.',
+  close: 'Funga',
   replaceCountdown: 'Tayari kuna hesabu inayoendelea kwenye kifaa hiki. Ibadilishe na ile ya kiungo?',
 };

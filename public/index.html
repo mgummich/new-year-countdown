@@ -118,8 +118,21 @@
         <div id="clock" class="clock display"></div>
         <p id="time-left"></p>
         <p id="fireworks-at" dir="auto"></p>
-        <button id="share" class="share" type="button" aria-live="polite" data-i18n="shareLink">Share link</button>
+        <div class="share">
+          <button id="show-qr-code" type="button" data-i18n="qrCode">QR code</button>
+          <button id="share" type="button" aria-live="polite" data-i18n="shareLink">Share link</button>
+        </div>
       </section>
+
+      <dialog id="qr-dialog" class="qr-dialog" aria-labelledby="qr-hint">
+        <svg class="qr-code" shape-rendering="crispEdges" aria-hidden="true">
+          <path id="qr-modules" fill="var(--ink)" />
+        </svg>
+        <p id="qr-hint" data-i18n="qrCodeHint">Scan this with the camera of another device.</p>
+        <form method="dialog">
+          <button data-i18n="close">Close</button>
+        </form>
+      </dialog>
 
       <div id="final-seconds" class="final-seconds display" aria-live="assertive" hidden></div>
 

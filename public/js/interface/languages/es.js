@@ -35,5 +35,8 @@ export default {
   fireworksAt: 'Fuegos artificiales: {time}',
   shareLink: 'Compartir',
   linkCopied: 'Enlace copiado',
+  qrCode: 'Código QR',
+  qrCodeHint: 'Escanéalo con la cámara de otro dispositivo.',
+  close: 'Cerrar',
   replaceCountdown: 'Ya hay una cuenta atrás en este dispositivo. ¿Reemplazarla por la del enlace?',
 };

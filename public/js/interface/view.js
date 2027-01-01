@@ -2,6 +2,9 @@ import { Phase } from '../countdown/countdown.js';
 import { formatClock, pretendSecondOfDay, yearToCelebrate } from '../countdown/time.js';
 import { createTranslator, describeTimeLeft, formatTimeOfDay, textDirection } from './i18n.js';
 
+/** Scanners need this many light modules around a QR code. */
+const QUIET_ZONE = 4;
+
 const byId = (id) => document.getElementById(id);
 
 /** For example "Français": browsers know the names, but write some of them in lower case. */
@@ -25,6 +28,7 @@ export class View {
   #resetTimer = null;
   #shareButton = byId('share');
   #shareTimer = null;
+  #qrDialog = byId('qr-dialog');
   #language;
   #remaining = null;
   #targetMs = null;
@@ -82,10 +86,21 @@ export class View {
    * @param {(time: string) => void} handlers.onStartAt receives "HH:MM"
    * @param {(timeZone: string) => void} handlers.onStartCity
    * @param {() => Promise<boolean>} handlers.onShare resolves to whether the link was copied
+   * @param {() => boolean[][]} handlers.onShowQrCode returns the modules of the code
    * @param {() => void} handlers.onReset
    * @param {() => boolean} handlers.onToggleSound returns the new state
    */
-  bind({ onChooseLanguage, onChooseDesign, onStartIn, onStartAt, onStartCity, onShare, onReset, onToggleSound }) {
+  bind({
+    onChooseLanguage,
+    onChooseDesign,
+    onStartIn,
+    onStartAt,
+    onStartCity,
+    onShare,
+    onShowQrCode,
+    onReset,
+    onToggleSound,
+  }) {
     byId('language').addEventListener('change', (event) => onChooseLanguage(event.target.value));
     byId('design').addEventListener('change', (event) => onChooseDesign(event.target.value));
     byId('presets').addEventListener('click', (event) => {
@@ -100,6 +115,10 @@ export class View {
     byId('start-city').addEventListener('click', () => onStartCity(byId('city').value));
     this.#shareButton.addEventListener('click', async () => {
       if (await onShare()) this.#confirmCopy();
+    });
+    byId('show-qr-code').addEventListener('click', () => {
+      this.#drawQrCode(onShowQrCode());
+      this.#qrDialog.showModal();
     });
     this.#resetButton.addEventListener('click', () => this.#handleResetClick(onReset));
     this.#soundButton.addEventListener('click', () => {
@@ -134,6 +153,8 @@ export class View {
   render({ phase, remaining, targetMs }) {
     for (const [name, panel] of Object.entries(this.#panels)) panel.hidden = name !== phase;
     this.#resetButton.hidden = phase === Phase.IDLE;
+    // The code would be outdated, or cover the last seconds.
+    if (phase !== Phase.COUNTING || targetMs !== this.#targetMs) this.#qrDialog.close();
     this.#targetMs = targetMs;
     if (phase === Phase.COUNTING) this.#renderClock(remaining);
     if (phase === Phase.FINAL) this.#renderFinalSecond(remaining);
@@ -166,6 +187,14 @@ export class View {
     const number = document.createElement('span');
     number.textContent = remaining;
     this.#panels[Phase.FINAL].replaceChildren(number);
+  }
+
+  #drawQrCode(modules) {
+    const path = byId('qr-modules');
+    const size = modules.length + 2 * QUIET_ZONE;
+    path.ownerSVGElement.setAttribute('viewBox', `${-QUIET_ZONE} ${-QUIET_ZONE} ${size} ${size}`);
+    const squares = modules.flatMap((row, y) => row.map((isDark, x) => (isDark ? `M${x} ${y}h1v1h-1Z` : '')));
+    path.setAttribute('d', squares.join(''));
   }
 
   #confirmCopy() {

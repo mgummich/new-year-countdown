@@ -34,5 +34,8 @@ export default {
   fireworksAt: 'พลุ: {time}',
   shareLink: 'แชร์ลิงก์',
   linkCopied: 'คัดลอกลิงก์แล้ว',
+  qrCode: 'คิวอาร์โค้ด',
+  qrCodeHint: 'สแกนด้วยกล้องของอุปกรณ์อื่น',
+  close: 'ปิด',
   replaceCountdown: 'อุปกรณ์นี้กำลังนับถอยหลังอยู่แล้ว เปลี่ยนเป็นการนับถอยหลังจากลิงก์ไหม?',
 };

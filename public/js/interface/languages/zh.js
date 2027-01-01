@@ -34,5 +34,8 @@ export default {
   fireworksAt: '烟花：{time}',
   shareLink: '分享链接',
   linkCopied: '链接已复制',
+  qrCode: '二维码',
+  qrCodeHint: '请用另一台设备的相机扫描。',
+  close: '关闭',
   replaceCountdown: '此设备上已有倒计时在运行。要换成链接中的倒计时吗？',
 };

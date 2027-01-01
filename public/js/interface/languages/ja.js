@@ -34,5 +34,8 @@ export default {
   fireworksAt: '花火は{time}',
   shareLink: 'リンクを共有',
   linkCopied: 'コピーしました',
+  qrCode: 'QRコード',
+  qrCodeHint: 'ほかの端末のカメラで読み取ってください。',
+  close: '閉じる',
   replaceCountdown: 'この端末ではすでにカウントダウンが動いています。リンクのものに置き換えますか？',
 };

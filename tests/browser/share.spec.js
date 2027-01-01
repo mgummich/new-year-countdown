@@ -1,8 +1,16 @@
+import { config } from '../../public/js/config.js';
+import { createQrCode } from '../../public/js/sharing/qr-code.js';
 import { translations } from '../translations.js';
-import { expect, NOW, openSite, startCity, test } from './site.js';
+import { expect, NOW, openSite, openSiteWithPausedClock, startCity, test } from './site.js';
 import { offerOnlyCopying, offerShareSheet } from './stand-ins.js';
 
 const shareButton = (page) => page.locator('#share');
+
+/** Like a page without HTTPS. */
+const withoutSharing = (page) =>
+  page.addInitScript(() => {
+    for (const name of ['share', 'clipboard']) Object.defineProperty(navigator, name, { value: undefined });
+  });
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(NOW));
 
@@ -42,10 +50,33 @@ test('a countdown at a chosen time can be shared too', async ({ page, baseURL })
   await expect.poll(sheet.sharedUrl).toBe(`${baseURL}?at=2026-12-15T12:05Z`);
 });
 
+test('a QR code shows the same link, also where the browser can neither share nor copy', async ({ page, baseURL }) => {
+  await withoutSharing(page);
+  await openSite(page, 'de');
+  await startCity(page, 'Asia/Tokyo');
+  await page.locator('#show-qr-code').click();
+  await expect(page.locator('#qr-dialog')).toBeVisible();
+  const darkModules = createQrCode(`${baseURL}?at=2026-12-31T15:00Z&city=Asia/Tokyo`).flat().filter(Boolean).length;
+  const drawing = await page.locator('#qr-modules').getAttribute('d');
+  expect(drawing.match(/M/g)).toHaveLength(darkModules);
+
+  await page.locator('#qr-dialog button').click();
+  await expect(page.locator('#qr-dialog')).toBeHidden();
+  await expect(page.locator('#clock')).toBeVisible();
+});
+
+test('the QR code makes way for the last seconds', async ({ page }) => {
+  await openSiteWithPausedClock(page, 'de');
+  await page.locator('#rehearsal').click();
+  await page.locator('#show-qr-code').click();
+  await expect(page.locator('#qr-dialog')).toBeVisible();
+  await page.clock.runFor((config.rehearsalSeconds - config.finalSeconds + 1) * 1000);
+  await expect(page.locator('#final-seconds')).toBeVisible();
+  await expect(page.locator('#qr-dialog')).toBeHidden();
+});
+
 test('the button is missing where the browser can neither share nor copy', async ({ page }) => {
-  await page.addInitScript(() => {
-    for (const name of ['share', 'clipboard']) Object.defineProperty(navigator, name, { value: undefined });
-  });
+  await withoutSharing(page);
   await openSite(page, 'de');
   await startCity(page, 'Asia/Tokyo');
   await expect(page.locator('#clock')).toBeVisible();

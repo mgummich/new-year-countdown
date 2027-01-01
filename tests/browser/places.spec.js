@@ -1,14 +1,15 @@
 import { languages, textDirection } from '../../public/js/interface/i18n.js';
 import { cities } from '../../public/js/scenery/cities.js';
 import { translations } from '../translations.js';
-import { setupProblems, stageProblems, toolbarProblems } from './layout.js';
+import { dialogProblems, setupProblems, stageProblems, toolbarProblems } from './layout.js';
 import { celebrate, expect, NOW, openSite, startCity, test, wrongTexts } from './site.js';
-import { offerOnlyCopying } from './stand-ins.js';
+import { offerOnlyCopying, useWideSystemFonts } from './stand-ins.js';
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(NOW));
 
 for (const language of languages) {
   test(`language ${language}: texts and layout`, async ({ page }) => {
+    await useWideSystemFonts(page);
     await openSite(page, language);
     await expect(page.locator('html')).toHaveAttribute('dir', textDirection(language));
     expect(await wrongTexts(page, language)).toEqual([]);
@@ -31,6 +32,10 @@ for (const language of languages) {
 
     await offerOnlyCopying(page);
     await page.goto(`./?lang=${language}&city=America/Argentina/Buenos_Aires`);
+    await page.locator('#show-qr-code').click();
+    expect(await dialogProblems(page)).toEqual([]);
+    expect(await toolbarProblems(page)).toEqual([]);
+    await page.locator('#qr-dialog button').click();
     for (const label of ['shareLink', 'linkCopied']) {
       await expect(page.locator('#share')).toHaveText(translations[language][label]);
       expect(await stageProblems(page, 'countdown')).toEqual([]);

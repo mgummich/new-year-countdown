@@ -35,5 +35,8 @@ export default {
   fireworksAt: 'Feuerwerk um {time}',
   shareLink: 'Link teilen',
   linkCopied: 'Link kopiert',
+  qrCode: 'QR-Code',
+  qrCodeHint: 'Mit der Kamera eines anderen Geräts scannen.',
+  close: 'Schließen',
   replaceCountdown: 'Auf diesem Gerät läuft schon ein Countdown. Durch den aus dem Link ersetzen?',
 };

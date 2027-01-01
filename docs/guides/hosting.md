@@ -47,7 +47,7 @@ With `docker compose`, guests who open a shared link follow your countdown: when
 
 There is nothing to set up, but three things to know:
 
-- Sharing needs [HTTPS](#use-https).
+- Live sessions and the share button need [HTTPS](#use-https). Without it, the QR code still passes on a copy of the countdown.
 - A reverse proxy must not buffer `api/`, and must allow connections that stay quiet for 25 seconds.
 - The server keeps countdowns in memory and logs nothing. It limits the number of sessions and guests, but not the requests of a single visitor. If your copy is open to everybody, do that in the reverse proxy.
 

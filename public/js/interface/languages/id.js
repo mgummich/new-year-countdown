@@ -35,5 +35,8 @@ export default {
   fireworksAt: 'Kembang api pukul {time}',
   shareLink: 'Bagikan',
   linkCopied: 'Tautan disalin',
+  qrCode: 'Kode QR',
+  qrCodeHint: 'Pindai dengan kamera perangkat lain.',
+  close: 'Tutup',
   replaceCountdown: 'Hitung mundur sudah berjalan di perangkat ini. Ganti dengan yang dari tautan?',
 };

@@ -34,5 +34,8 @@ export default {
   fireworksAt: 'আতশবাজি: {time}',
   shareLink: 'লিংক শেয়ার করুন',
   linkCopied: 'লিংক কপি হয়েছে',
+  qrCode: 'QR কোড',
+  qrCodeHint: 'অন্য ডিভাইসের ক্যামেরা দিয়ে স্ক্যান করুন।',
+  close: 'বন্ধ করুন',
   replaceCountdown: 'এই ডিভাইসে একটি কাউন্টডাউন চলছে। লিংকের কাউন্টডাউন দিয়ে বদলাবেন?',
 };

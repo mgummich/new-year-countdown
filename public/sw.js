@@ -105,6 +105,7 @@ const ASSETS = [
   './js/scenery/town.js',
   './js/sharing/countdown-link.js',
   './js/sharing/live-session.js',
+  './js/sharing/qr-code.js',
 ];
 
 self.addEventListener('install', (event) => {

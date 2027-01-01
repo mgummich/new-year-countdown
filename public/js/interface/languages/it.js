@@ -35,5 +35,8 @@ export default {
   fireworksAt: 'Fuochi d’artificio: {time}',
   shareLink: 'Condividi',
   linkCopied: 'Link copiato',
+  qrCode: 'Codice QR',
+  qrCodeHint: 'Scansiona con la fotocamera di un altro dispositivo.',
+  close: 'Chiudi',
   replaceCountdown: 'Su questo dispositivo è già in corso un conto alla rovescia. Sostituirlo con quello del link?',
 };
