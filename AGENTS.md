@@ -14,6 +14,7 @@ just test-browser                     # the site in three browsers, about a minu
 just docs                             # preview the documentation on http://localhost:8000
 just docs-check                       # documentation links and a strict MkDocs build
 just build                            # Docker image
+just test-image                       # the built image, locked down; run after changes to Dockerfile, docker/ or compose.yaml
 ```
 
 Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipes only call other tools. The two docs recipes need [uv](https://docs.astral.sh/uv/).
@@ -21,9 +22,9 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 ## Stack
 
 - Plain JavaScript modules, CSS and HTML; Node.js 22 or later for tooling only
-- Tests: `node --test` for logic (`tests/*.test.js`), Playwright for the site in real browsers (`tests/browser/*.spec.js`)
+- Tests: `node --test` for logic (`tests/*.test.js`), Playwright for the site in real browsers (`tests/browser/*.spec.js`), `tests/image/image.js` for the Docker image
 - Documentation: MkDocs with the Material theme, pinned in `docs/requirements.txt`
-- Published to GitHub Pages (`.github/workflows/ci.yml`) or as an nginx image (`Dockerfile`)
+- Published to GitHub Pages (`.github/workflows/ci.yml`) or as an nginx image (`Dockerfile`, `.github/workflows/image.yml`)
 
 ## Architecture
 
@@ -49,6 +50,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 - Use only the colour variables from `style.css` for controls, so that they follow the design.
 - Use relative URLs: the site must work below a sub-path such as `/<repo>/`.
 - Keep tests outside `public/`, or they get published.
+- Pin GitHub Actions to a commit and the base image to a digest (actions tested).
 - Write documentation, code and comments in English. Texts on the page live in `interface/languages/`.
 
 **ASK FIRST**

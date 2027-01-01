@@ -8,7 +8,7 @@ updates:
     schedule: { interval: monthly }
   - package-ecosystem: docker
     directory: /
-    schedule: { interval: monthly }
+    schedule: { interval: weekly } # The image gets security fixes only through its base.
   - package-ecosystem: pip
     directory: /docs
     schedule: { interval: monthly }

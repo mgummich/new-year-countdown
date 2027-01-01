@@ -17,7 +17,27 @@ docker compose up -d            # http://localhost:8080
 PORT=9000 docker compose up -d  # another port
 ```
 
-The image contains nginx, runs without root rights and serves only the countdown, not this documentation.
+This builds the image from your copy of the repository. To run the published one instead, for Intel and ARM computers:
+
+```sh
+docker run -d --name countdown -p 8080:8080 --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  ghcr.io/mgummich/new-year-countdown
+```
+
+The image contains only nginx and the countdown, not this documentation. It has no shell, runs without root rights, and needs neither a writable file system nor any capability. `compose.yaml` sets the same restrictions.
+
+**Logs:** the server keeps no record of visits and no IP addresses. A reverse proxy in front of it may do so.
+
+**Embedding:** the image forbids other pages to show the countdown in a frame.
+
+**Health checks:** the image has no program that could check itself. Let your monitoring or orchestrator request `/` on port 8080.
+
+To check that GitHub built the image from this repository:
+
+```sh
+gh attestation verify oci://ghcr.io/mgummich/new-year-countdown:latest --repo mgummich/new-year-countdown
+```
 
 ## Any web server
 
@@ -26,7 +46,7 @@ Copy the contents of `public/` to your server. Two settings help:
 - Send `Cache-Control: no-cache`, so that browsers ask for updates on every visit.
 - Serve `manifest.webmanifest` as `application/manifest+json`.
 
-`docker/nginx.conf` in the repository shows both.
+`docker/nginx.conf` in the repository shows both, and the security headers of the image.
 
 ## Use HTTPS
 
