@@ -35,6 +35,7 @@ const ASSETS = [
   './js/config.js',
   './js/countdown/countdown.js',
   './js/countdown/time.js',
+  './js/device/animal-voices.js',
   './js/device/browser.js',
   './js/device/firework-sounds.js',
   './js/device/sound.js',

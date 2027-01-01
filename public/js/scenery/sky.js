@@ -67,6 +67,10 @@ export class Sky {
     if (!this.#reducedMotion) this.#fireworks.launch(x, y);
   }
 
+  scatterStars(x, y) {
+    if (!this.#reducedMotion) this.#fireworks.scatterStars(x, y);
+  }
+
   #resize() {
     const ratio = Math.min(devicePixelRatio || 1, MAX_PIXEL_RATIO);
     const scaleX = innerWidth / this.#width;

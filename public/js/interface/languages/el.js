@@ -20,6 +20,7 @@ export default {
   realNewYearIn: 'Πραγματική Πρωτοχρονιά:',
   newYearIn: 'Πρωτοχρονιά: {city}',
   rehearsal: 'Πρόβα ({seconds} δευτερόλεπτα)',
+  install: 'Εγκατάσταση ως εφαρμογή',
   setupHint: 'Για να γυρίσεις εδώ, πάτησε δύο φορές Πίσω.',
   aboutTitle: 'Τι είναι αυτό;',
   aboutPretend:

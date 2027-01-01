@@ -20,6 +20,7 @@ export default {
   realNewYearIn: 'Gerçek yılbaşı:',
   newYearIn: 'Yılbaşı: {city}',
   rehearsal: 'Prova ({seconds} saniye)',
+  install: 'Uygulama olarak yükle',
   setupHint: 'Buraya dönmek için Sıfırla düğmesine iki kez dokun.',
   aboutTitle: 'Bu nedir?',
   aboutPretend:

@@ -21,6 +21,7 @@ export default {
   realNewYearIn: 'Tahun Baru asli di',
   newYearIn: 'Tahun Baru di {city}',
   rehearsal: 'Latihan ({seconds} detik)',
+  install: 'Pasang sebagai aplikasi',
   setupHint: 'Untuk kembali ke sini, ketuk Kembali dua kali.',
   aboutTitle: 'Apa ini?',
   aboutPretend:

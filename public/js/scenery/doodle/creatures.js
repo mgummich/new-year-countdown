@@ -24,6 +24,7 @@ import {
   SAND,
   TEAL,
   tint,
+  toy,
   WHITE,
   YELLOW,
 } from './pen.js';
@@ -38,32 +39,38 @@ const legs = (color, positions, height, width = 9) =>
 const bothSides = (drawing) => drawing + mirror(drawing);
 
 // --- Animals ---
-export const kiwi =
+export const kiwi = toy(
+  'kiwi',
   pen('M-10 -20V0h12M8 -20V0h12', 4) +
-  paint(SAND, 'M34 -66Q62 -56 72 -32Q54 -48 32 -52Z') +
-  paint(BROWN, 'M-38 -34Q-36 -72 0 -66Q8 -84 26 -80Q44 -76 40 -58Q34 -46 26 -40Q16 -14 -10 -16Q-36 -16 -38 -34Z') +
-  pen('M-24 -44q4 6 2 12M-10 -52q4 6 2 12M4 -46q4 6 2 12M-12 -30q4 4 2 8') +
-  eye(28, -66);
+    paint(SAND, 'M34 -66Q62 -56 72 -32Q54 -48 32 -52Z') +
+    paint(BROWN, 'M-38 -34Q-36 -72 0 -66Q8 -84 26 -80Q44 -76 40 -58Q34 -46 26 -40Q16 -14 -10 -16Q-36 -16 -38 -34Z') +
+    pen('M-24 -44q4 6 2 12M-10 -52q4 6 2 12M4 -46q4 6 2 12M-12 -30q4 4 2 8') +
+    eye(28, -66),
+);
 
-export const sheep =
+export const sheep = toy(
+  'sheep',
   legs(BLACK, [-24, -12, 12, 24], 22, 6) +
-  paint(
-    WHITE,
-    'M-34 -18q-18 -4 -12 -18q-8 -16 10 -20q6 -14 22 -8q12 -10 24 0q16 -4 20 10q14 8 6 20q2 16 -16 16q-10 10 -24 2q-16 8 -30 -2Z',
-  ) +
-  pen('M-24 -36q4 -8 10 0M-4 -48q4 -8 10 0M-6 -28q4 -8 10 0') +
-  paint(BLACK, 'M26 -60Q40 -70 52 -56Q56 -40 46 -34Q32 -32 28 -46Z') +
-  tint(WHITE, disc(40, -52, 3.5));
+    paint(
+      WHITE,
+      'M-34 -18q-18 -4 -12 -18q-8 -16 10 -20q6 -14 22 -8q12 -10 24 0q16 -4 20 10q14 8 6 20q2 16 -16 16q-10 10 -24 2q-16 8 -30 -2Z',
+    ) +
+    pen('M-24 -36q4 -8 10 0M-4 -48q4 -8 10 0M-6 -28q4 -8 10 0') +
+    paint(BLACK, 'M26 -60Q40 -70 52 -56Q56 -40 46 -34Q32 -32 28 -46Z') +
+    tint(WHITE, disc(40, -52, 3.5)),
+);
 
-export const kangaroo =
+export const kangaroo = toy(
+  'boing',
   paint(
     ORANGE,
     'M-66 0Q-46 -8 -36 -20Q-34 -48 -8 -62Q4 -74 6 -90Q2 -106 6 -120Q16 -112 17 -102Q20 -116 28 -120Q30 -108 26 -98Q42 -92 46 -84Q38 -74 22 -76Q24 -60 20 -48L38 -44V-37L16 -36Q14 -18 6 -11L32 -8V0H-12Q-14 -12 -24 -12Q-38 0 -66 0Z',
   ) +
-  tint(PEACH, 'M12 -56Q18 -40 8 -24Q2 -36 12 -56Z') +
-  pen('M-22 -14Q-28 -34 -8 -36Q6 -34 2 -14') +
-  eye(28, -89) +
-  eye(44, -85, 3);
+    tint(PEACH, 'M12 -56Q18 -40 8 -24Q2 -36 12 -56Z') +
+    pen('M-22 -14Q-28 -34 -8 -36Q6 -34 2 -14') +
+    eye(28, -89) +
+    eye(44, -85, 3),
+);
 
 export const koalaTree =
   paint(
@@ -88,61 +95,72 @@ export const koalaTree =
   place(
     6,
     -76,
-    paint(DARK_GREY, 'M-34 0Q-40 -52 0 -56Q40 -52 34 0Q0 18 -34 0Z') +
-      tint(WHITE, 'M-14 -4Q-16 -36 0 -38Q16 -36 14 -4Q0 4 -14 -4Z') +
-      paint(GREY, disc(-31, -82, 15) + disc(31, -82, 15)) +
-      tint(PINK, disc(-31, -82, 7) + disc(31, -82, 7)) +
-      paint(GREY, 'M-32 -66Q-32 -94 0 -96Q32 -94 32 -66Q28 -40 0 -40Q-28 -40 -32 -66Z') +
-      paint(BLACK, 'M-7 -58Q-8 -76 0 -77Q8 -76 7 -58Q0 -52 -7 -58Z') +
-      eyes(17, -70, 3) +
-      paint(DARK_GREY, 'M-36 -30q16 -10 30 -2q2 10 -8 11q-14 2 -22 -9ZM36 -24q-16 -10 -30 -2q-2 10 8 11q14 2 22 -9Z'),
+    toy(
+      'koala',
+      paint(DARK_GREY, 'M-34 0Q-40 -52 0 -56Q40 -52 34 0Q0 18 -34 0Z') +
+        tint(WHITE, 'M-14 -4Q-16 -36 0 -38Q16 -36 14 -4Q0 4 -14 -4Z') +
+        paint(GREY, disc(-31, -82, 15) + disc(31, -82, 15)) +
+        tint(PINK, disc(-31, -82, 7) + disc(31, -82, 7)) +
+        paint(GREY, 'M-32 -66Q-32 -94 0 -96Q32 -94 32 -66Q28 -40 0 -40Q-28 -40 -32 -66Z') +
+        paint(BLACK, 'M-7 -58Q-8 -76 0 -77Q8 -76 7 -58Q0 -52 -7 -58Z') +
+        eyes(17, -70, 3) +
+        paint(DARK_GREY, 'M-36 -30q16 -10 30 -2q2 10 -8 11q-14 2 -22 -9ZM36 -24q-16 -10 -30 -2q-2 10 8 11q14 2 22 -9Z'),
+    ),
   );
 
 /** Brisbane's "bin chicken". */
-export const ibis =
+export const ibis = toy(
+  'ibis',
   pen('M-8 -38L-12 0h12M8 -38L10 0h12', 3.5) +
-  paint(BLACK, 'M-30 -52L-56 -38L-40 -60Z') +
-  paint(WHITE, 'M-44 -58Q-20 -84 12 -72Q30 -56 14 -42Q-14 -28 -44 -58Z') +
-  pen('M-28 -58Q-8 -44 10 -54') +
-  paint(BLACK, 'M12 -70Q16 -96 30 -104Q44 -110 48 -98Q76 -90 82 -58Q64 -82 42 -88Q30 -84 24 -60Z') +
-  tint(WHITE, disc(40, -98, 2.4));
+    paint(BLACK, 'M-30 -52L-56 -38L-40 -60Z') +
+    paint(WHITE, 'M-44 -58Q-20 -84 12 -72Q30 -56 14 -42Q-14 -28 -44 -58Z') +
+    pen('M-28 -58Q-8 -44 10 -54') +
+    paint(BLACK, 'M12 -70Q16 -96 30 -104Q44 -110 48 -98Q76 -90 82 -58Q64 -82 42 -88Q30 -84 24 -60Z') +
+    tint(WHITE, disc(40, -98, 2.4)),
+);
 
 const camelBody =
   'M-54 -46Q-56 -62 -40 -66Q-28 -102 -14 -68Q-6 -62 4 -68Q16 -102 28 -66Q40 -62 44 -80L48 -102Q50 -114 62 -112L80 -104Q82 -94 64 -94Q62 -62 46 -44Q0 -30 -54 -46Z';
-export const camel =
+export const camel = toy(
+  'camel',
   legs(SAND, [-44, -28, 24, 39], 46) +
-  pen('M-54 -58q-12 8 -8 24', 3.5) +
-  paint(SAND, camelBody) +
-  paint(RED, 'M-20 -68Q-6 -60 10 -69L14 -46H-22Z') +
-  pen('M-21 -56L12 -58M-14 -46v7M-4 -46v7M6 -46v7', 2.4, 'currentColor') +
-  eye(63, -104) +
-  pen('M68 -97h10');
+    pen('M-54 -58q-12 8 -8 24', 3.5) +
+    paint(SAND, camelBody) +
+    paint(RED, 'M-20 -68Q-6 -60 10 -69L14 -46H-22Z') +
+    pen('M-21 -56L12 -58M-14 -46v7M-4 -46v7M6 -46v7', 2.4, 'currentColor') +
+    eye(63, -104) +
+    pen('M68 -97h10'),
+);
 
-export const elephant =
+export const elephant = toy(
+  'elephant',
   legs(DARK_GREY, [-38, -18, 14, 32], 34, 15) +
-  pen('M-54 -60q-12 10 -8 26', 3.5) +
-  paint(
-    GREY,
-    'M-54 -32Q-64 -92 -10 -92Q10 -92 20 -84Q40 -104 60 -84Q72 -66 70 -38Q70 -20 84 -22L86 -12Q62 -6 58 -28Q56 -44 50 -46Q44 -28 36 -28Q-10 -18 -54 -32Z',
-  ) +
-  paint(PINK, 'M18 -82Q38 -76 34 -50Q28 -34 14 -46Q2 -62 18 -82Z') +
-  paint(WHITE, 'M54 -50q4 14 18 12q-8 -4 -8 -14Z') +
-  eye(52, -76) +
-  paint(RED, 'M-34 -92Q-16 -98 4 -92L6 -58H-36Z') +
-  pen('M-35 -68H5M-28 -58v8M-16 -58v8M-4 -58v8', 3, GOLD);
+    pen('M-54 -60q-12 10 -8 26', 3.5) +
+    paint(
+      GREY,
+      'M-54 -32Q-64 -92 -10 -92Q10 -92 20 -84Q40 -104 60 -84Q72 -66 70 -38Q70 -20 84 -22L86 -12Q62 -6 58 -28Q56 -44 50 -46Q44 -28 36 -28Q-10 -18 -54 -32Z',
+    ) +
+    paint(PINK, 'M18 -82Q38 -76 34 -50Q28 -34 14 -46Q2 -62 18 -82Z') +
+    paint(WHITE, 'M54 -50q4 14 18 12q-8 -4 -8 -14Z') +
+    eye(52, -76) +
+    paint(RED, 'M-34 -92Q-16 -98 4 -92L6 -58H-36Z') +
+    pen('M-35 -68H5M-28 -58v8M-16 -58v8M-4 -58v8', 3, GOLD),
+);
 
-export const giraffe =
+export const giraffe = toy(
+  'boing',
   legs(YELLOW, [-26, -14, 14, 26], 62, 8) +
-  paint(
-    YELLOW,
-    'M-32 -56Q-34 -86 -8 -88Q10 -90 18 -108L30 -182Q32 -200 46 -198L68 -186Q68 -174 48 -174L34 -92Q34 -62 28 -54Q0 -46 -32 -56Z',
-  ) +
-  tint(
-    BROWN,
-    `M-24 -62l2 -14l12 -2l2 12ZM-4 -60l2 -14h12l-2 14ZM14 -76l2 -14l12 -2v14ZM22 -102l3 -14l8 2l-2 12ZM26 -124l3 -14l8 2l-2 12ZM30 -148l2 -14l9 2l-2 12ZM16 -56l4 -10l10 -2l-2 10Z`,
-  ) +
-  pen('M36 -198l-2 -14M45 -199l2 -14M-32 -74q-10 8 -8 26', 3.5) +
-  eye(49, -189);
+    paint(
+      YELLOW,
+      'M-32 -56Q-34 -86 -8 -88Q10 -90 18 -108L30 -182Q32 -200 46 -198L68 -186Q68 -174 48 -174L34 -92Q34 -62 28 -54Q0 -46 -32 -56Z',
+    ) +
+    tint(
+      BROWN,
+      `M-24 -62l2 -14l12 -2l2 12ZM-4 -60l2 -14h12l-2 14ZM14 -76l2 -14l12 -2v14ZM22 -102l3 -14l8 2l-2 12ZM26 -124l3 -14l8 2l-2 12ZM30 -148l2 -14l9 2l-2 12ZM16 -56l4 -10l10 -2l-2 10Z`,
+    ) +
+    pen('M36 -198l-2 -14M45 -199l2 -14M-32 -74q-10 8 -8 26', 3.5) +
+    eye(49, -189),
+);
 
 export const acaciaAndGiraffe =
   paint(BROWN, 'M-56 0Q-44 -60 -52 -100L-88 -146L-82 -150L-46 -116L-30 -152L-22 -148L-38 -100Q-32 -50 -42 0Z') +
@@ -151,58 +169,66 @@ export const acaciaAndGiraffe =
   pen('M-86 -150q10 -8 20 0M-30 -154q10 -8 20 0M-48 -180q8 -6 16 0') +
   place(38, 0, giraffe, 0.95);
 
-export const zebra =
+export const zebra = toy(
+  'zebra',
   legs(WHITE, [-32, -20, 16, 28], 34, 8) +
-  paint(
-    WHITE,
-    'M-40 -30Q-44 -64 -14 -62Q6 -60 16 -68L30 -92L34 -102L42 -92Q58 -80 64 -66Q58 -58 44 -66Q40 -34 30 -30Q-6 -22 -40 -30Z',
-  ) +
-  pen('M-30 -60L-34 -30M-18 -61L-20 -28M-6 -60V-27M7 -62L10 -28M18 -68L26 -32M24 -80L40 -62M31 -90L46 -74', 4.5) +
-  pen('M-41 -50q-12 8 -10 24', 3.5) +
-  eye(45, -80);
+    paint(
+      WHITE,
+      'M-40 -30Q-44 -64 -14 -62Q6 -60 16 -68L30 -92L34 -102L42 -92Q58 -80 64 -66Q58 -58 44 -66Q40 -34 30 -30Q-6 -22 -40 -30Z',
+    ) +
+    pen('M-30 -60L-34 -30M-18 -61L-20 -28M-6 -60V-27M7 -62L10 -28M18 -68L26 -32M24 -80L40 -62M31 -90L46 -74', 4.5) +
+    pen('M-41 -50q-12 8 -10 24', 3.5) +
+    eye(45, -80),
+);
 
-export const lion =
+export const lion = toy(
+  'lion',
   legs(YELLOW, [-36, -22, 10, 24], 30, 11) +
-  pen('M-42 -46Q-66 -48 -62 -74', 4) +
-  paint(BROWN, disc(-62, -76, 6)) +
-  paint(YELLOW, 'M-46 -26Q-50 -60 -14 -58H20Q34 -40 28 -26Q-8 -18 -46 -26Z') +
-  paint(
-    BROWN,
-    'M30 -96l12 4l12 -4l6 12l12 4l-2 13l6 12l-11 7l-4 12h-13l-10 7l-10 -8l-13 -1l-2 -13l-9 -9l6 -11l0 -13l12 -3Z',
-  ) +
-  paint(YELLOW, disc(39, -62, 18)) +
-  eye(33, -65) +
-  eye(46, -65) +
-  paint(BLACK, 'M35 -58h9l-4 6Z') +
-  pen('M39 -52q-4 6 -9 2M39 -52q4 6 9 2', 2);
+    pen('M-42 -46Q-66 -48 -62 -74', 4) +
+    paint(BROWN, disc(-62, -76, 6)) +
+    paint(YELLOW, 'M-46 -26Q-50 -60 -14 -58H20Q34 -40 28 -26Q-8 -18 -46 -26Z') +
+    paint(
+      BROWN,
+      'M30 -96l12 4l12 -4l6 12l12 4l-2 13l6 12l-11 7l-4 12h-13l-10 7l-10 -8l-13 -1l-2 -13l-9 -9l6 -11l0 -13l12 -3Z',
+    ) +
+    paint(YELLOW, disc(39, -62, 18)) +
+    eye(33, -65) +
+    eye(46, -65) +
+    paint(BLACK, 'M35 -58h9l-4 6Z') +
+    pen('M39 -52q-4 6 -9 2M39 -52q4 6 9 2', 2),
+);
 
-export const moose =
+export const moose = toy(
+  'moose',
   legs(BROWN, [-40, -26, 14, 28], 46, 9) +
-  paint(
-    BROWN,
-    'M-48 -42Q-52 -80 -16 -80Q4 -92 18 -82L34 -98Q46 -108 56 -94L76 -74Q78 -62 62 -66L44 -72Q42 -46 32 -40Q-8 -32 -48 -42Z',
-  ) +
-  paint(
-    SAND,
-    'M42 -102Q20 -104 12 -132l10 8l2 -16l9 14l7 -14l3 18ZM48 -102Q66 -104 82 -130l-10 6l-4 -16l-9 14l-8 -12l-2 18Z',
-  ) +
-  paint(BROWN, 'M44 -70q8 2 6 16q-8 -2 -6 -16Z') +
-  eye(49, -89) +
-  eye(72, -70, 2.2);
+    paint(
+      BROWN,
+      'M-48 -42Q-52 -80 -16 -80Q4 -92 18 -82L34 -98Q46 -108 56 -94L76 -74Q78 -62 62 -66L44 -72Q42 -46 32 -40Q-8 -32 -48 -42Z',
+    ) +
+    paint(
+      SAND,
+      'M42 -102Q20 -104 12 -132l10 8l2 -16l9 14l7 -14l3 18ZM48 -102Q66 -104 82 -130l-10 6l-4 -16l-9 14l-8 -12l-2 18Z',
+    ) +
+    paint(BROWN, 'M44 -70q8 2 6 16q-8 -2 -6 -16Z') +
+    eye(49, -89) +
+    eye(72, -70, 2.2),
+);
 
 /** A husky in its harness, for the sled dog race that starts in Anchorage. */
-export const husky =
+export const husky = toy(
+  'husky',
   pen('M-34 -42Q-60 -48 -50 -72Q-40 -76 -40 -66', 9) +
-  pen('M-34 -42Q-60 -48 -50 -72Q-40 -76 -40 -66', 5, GREY) +
-  legs(WHITE, [-28, -16, 14, 26], 30, 9) +
-  paint(
-    GREY,
-    'M-38 -28Q-42 -54 -16 -54H14L26 -70L28 -88L38 -76L48 -86L50 -70L68 -60Q68 -50 52 -50L40 -46Q38 -28 28 -24Q-8 -20 -38 -28Z',
-  ) +
-  tint(WHITE, 'M36 -62L50 -62L66 -57Q62 -52 50 -52L38 -48Q34 -32 26 -27Q24 -46 36 -62Z') +
-  pen('M-14 -53L-10 -25M-12 -40L30 -44M16 -54L30 -42', 4, RED) +
-  eye(47, -67) +
-  tint(BLACK, disc(67, -58, 3.2));
+    pen('M-34 -42Q-60 -48 -50 -72Q-40 -76 -40 -66', 5, GREY) +
+    legs(WHITE, [-28, -16, 14, 26], 30, 9) +
+    paint(
+      GREY,
+      'M-38 -28Q-42 -54 -16 -54H14L26 -70L28 -88L38 -76L48 -86L50 -70L68 -60Q68 -50 52 -50L40 -46Q38 -28 28 -24Q-8 -20 -38 -28Z',
+    ) +
+    tint(WHITE, 'M36 -62L50 -62L66 -57Q62 -52 50 -52L38 -48Q34 -32 26 -27Q24 -46 36 -62Z') +
+    pen('M-14 -53L-10 -25M-12 -40L30 -44M16 -54L30 -42', 4, RED) +
+    eye(47, -67) +
+    tint(BLACK, disc(67, -58, 3.2)),
+);
 
 const bearBody = (color, arms) =>
   arms +
@@ -215,7 +241,7 @@ const bearBody = (color, arms) =>
   eyes(12, -98, 3);
 const raisedArm = (color) => paint(color, 'M20 -50Q46 -66 52 -96Q44 -108 36 -98Q32 -82 14 -72Z');
 /** Stands upright with raised paws, like the bear of Berlin. */
-export const bear = (color) => bearBody(color, bothSides(raisedArm(color)));
+export const bear = (color) => toy('bear', bearBody(color, bothSides(raisedArm(color))));
 
 /** The bear and the strawberry tree, Madrid's coat of arms. */
 export const bearAndStrawberryTree =
@@ -228,90 +254,110 @@ export const bearAndStrawberryTree =
       (d) => d,
     ),
   ) +
-  paint(
-    BROWN,
-    'M-36 0Q-44 -44 -20 -66Q-18 -92 2 -98L4 -108L12 -100Q24 -100 30 -88Q26 -78 12 -78Q10 -70 8 -64L34 -70L36 -60L8 -48Q8 -26 4 -10L14 -6V0Z',
-  ) +
-  eye(13, -91) +
-  tint(BLACK, disc(28, -88, 3));
+  toy(
+    'bear',
+    paint(
+      BROWN,
+      'M-36 0Q-44 -44 -20 -66Q-18 -92 2 -98L4 -108L12 -100Q24 -100 30 -88Q26 -78 12 -78Q10 -70 8 -64L34 -70L36 -60L8 -48Q8 -26 4 -10L14 -6V0Z',
+    ) +
+      eye(13, -91) +
+      tint(BLACK, disc(28, -88, 3)),
+  );
 
 export const cat = (color) =>
-  pen('M-26 -8Q-52 -12 -44 -40Q-38 -50 -34 -42', 7) +
-  pen('M-26 -8Q-52 -12 -44 -40Q-38 -50 -34 -42', 3, color) +
-  paint(color, 'M-24 0Q-30 -44 -2 -48Q24 -44 22 0Z') +
-  paint(color, 'M-22 -58L-20 -84L-8 -74H6L18 -84L20 -58Q16 -40 -1 -40Q-18 -40 -22 -58Z') +
-  tint(WHITE, 'M-10 -4Q-10 -30 -1 -32Q8 -30 8 -4Z') +
-  eye(-9, -60) +
-  eye(7, -60) +
-  tint(PINK, 'M-4 -54h6l-3 4Z') +
-  pen('M-16 -52l-14 -2M-16 -49l-13 4M14 -52l14 -2M14 -49l13 4', 1.6);
+  toy(
+    'cat',
+    pen('M-26 -8Q-52 -12 -44 -40Q-38 -50 -34 -42', 7) +
+      pen('M-26 -8Q-52 -12 -44 -40Q-38 -50 -34 -42', 3, color) +
+      paint(color, 'M-24 0Q-30 -44 -2 -48Q24 -44 22 0Z') +
+      paint(color, 'M-22 -58L-20 -84L-8 -74H6L18 -84L20 -58Q16 -40 -1 -40Q-18 -40 -22 -58Z') +
+      tint(WHITE, 'M-10 -4Q-10 -30 -1 -32Q8 -30 8 -4Z') +
+      eye(-9, -60) +
+      eye(7, -60) +
+      tint(PINK, 'M-4 -54h6l-3 4Z') +
+      pen('M-16 -52l-14 -2M-16 -49l-13 4M14 -52l14 -2M14 -49l13 4', 1.6),
+  );
 
 /** The waving cat of Japanese shops. */
-export const luckyCat =
+export const luckyCat = toy(
+  'cat',
   paint(WHITE, 'M-26 0Q-34 -44 0 -48Q34 -44 26 0Z') +
-  paint(WHITE, 'M18 -40Q36 -56 32 -92Q24 -100 18 -90Q18 -66 8 -56Z') +
-  paint(WHITE, 'M-28 -62L-26 -92L-12 -80H10L22 -92L24 -62Q20 -42 -2 -42Q-24 -42 -28 -62Z') +
-  tint(RED, 'M-23 -86l8 8l-8 6ZM19 -86l-8 8l8 6Z') +
-  tint(RED, box(-20, -45, 38, 6)) +
-  paint(GOLD, 'M-10 -12Q-10 -34 1 -35Q12 -34 12 -12Q1 -4 -10 -12Z') +
-  pen('M1 -29V-12M-4 -24H6') +
-  pen('M-16 -62q5 -6 9 0M5 -62q5 -6 9 0') +
-  pen('M-2 -55q-5 7 -9 1M-2 -55q5 7 9 1', 2);
+    paint(WHITE, 'M18 -40Q36 -56 32 -92Q24 -100 18 -90Q18 -66 8 -56Z') +
+    paint(WHITE, 'M-28 -62L-26 -92L-12 -80H10L22 -92L24 -62Q20 -42 -2 -42Q-24 -42 -28 -62Z') +
+    tint(RED, 'M-23 -86l8 8l-8 6ZM19 -86l-8 8l8 6Z') +
+    tint(RED, box(-20, -45, 38, 6)) +
+    paint(GOLD, 'M-10 -12Q-10 -34 1 -35Q12 -34 12 -12Q1 -4 -10 -12Z') +
+    pen('M1 -29V-12M-4 -24H6') +
+    pen('M-16 -62q5 -6 9 0M5 -62q5 -6 9 0') +
+    pen('M-2 -55q-5 7 -9 1M-2 -55q5 7 9 1', 2),
+);
 
-export const owl =
+export const owl = toy(
+  'owl',
   paint(BROWN, 'M-28 -40Q-34 -90 -22 -96L-10 -86H10L22 -96Q34 -90 28 -40Q20 -6 0 -6Q-20 -6 -28 -40Z') +
-  paint(SAND, 'M-15 -28Q-17 -56 0 -58Q17 -56 15 -28Q8 -14 0 -14Q-8 -14 -15 -28Z') +
-  pen('M-8 -46q4 5 8 0q4 5 8 0M-9 -34q4 5 9 0q4 5 9 0') +
-  paint(WHITE, disc(-12, -72, 12) + disc(12, -72, 12)) +
-  eyes(11, -72, 5) +
-  paint(GOLD, 'M-5 -66H5L0 -55Z') +
-  pen('M-10 -7v7M-5 -7v7M5 -7v7M10 -7v7', 3, GOLD);
+    paint(SAND, 'M-15 -28Q-17 -56 0 -58Q17 -56 15 -28Q8 -14 0 -14Q-8 -14 -15 -28Z') +
+    pen('M-8 -46q4 5 8 0q4 5 8 0M-9 -34q4 5 9 0q4 5 9 0') +
+    paint(WHITE, disc(-12, -72, 12) + disc(12, -72, 12)) +
+    eyes(11, -72, 5) +
+    paint(GOLD, 'M-5 -66H5L0 -55Z') +
+    pen('M-10 -7v7M-5 -7v7M5 -7v7M10 -7v7', 3, GOLD),
+);
 
 export const dolphin =
-  paint(
-    BLUE,
-    'M-66 -34Q-80 -38 -84 -54Q-70 -54 -60 -46Q-54 -60 -42 -64Q-44 -52 -48 -42Q-30 -70 4 -74Q2 -92 -10 -98Q16 -98 24 -72Q48 -64 56 -48L76 -42Q72 -32 52 -34Q30 -32 10 -40L2 -18Q-10 -26 -8 -42Q-34 -40 -48 -26Q-58 -28 -66 -34Z',
-  ) +
-  tint(WHITE, 'M62 -38Q30 -52 2 -44Q28 -32 62 -38Z') +
-  eye(44, -50) +
-  pen('M-60 0q8 -12 16 0t16 0t16 0t16 0t16 0t16 0t16 0', 3, DARK_BLUE);
+  toy(
+    'dolphin',
+    paint(
+      BLUE,
+      'M-66 -34Q-80 -38 -84 -54Q-70 -54 -60 -46Q-54 -60 -42 -64Q-44 -52 -48 -42Q-30 -70 4 -74Q2 -92 -10 -98Q16 -98 24 -72Q48 -64 56 -48L76 -42Q72 -32 52 -34Q30 -32 10 -40L2 -18Q-10 -26 -8 -42Q-34 -40 -48 -26Q-58 -28 -66 -34Z',
+    ) +
+      tint(WHITE, 'M62 -38Q30 -52 2 -44Q28 -32 62 -38Z') +
+      eye(44, -50),
+  ) + pen('M-60 0q8 -12 16 0t16 0t16 0t16 0t16 0t16 0t16 0', 3, DARK_BLUE);
 
-export const whale =
+export const whale = toy(
+  'whale',
   pen('M6 -66V-84M6 -84q-12 -14 -18 0M6 -84q12 -14 18 0', 3.5, DARK_BLUE) +
-  paint(
-    DARK_BLUE,
-    'M-58 -46Q-72 -62 -84 -58Q-80 -74 -66 -74Q-56 -84 -46 -80Q-46 -68 -52 -60Q-46 -40 -28 -46Q-10 -68 22 -66Q66 -62 66 -24Q60 0 20 0H-10Q-52 -4 -58 -46Z',
-  ) +
-  paint(WHITE, 'M64 -22Q40 -14 22 -20Q0 -28 -18 -4Q-8 0 20 0Q56 0 64 -22Z') +
-  pen('M34 -14L30 -1M20 -16L14 -1M6 -14L-2 -2') +
-  eye(40, -34, 3.2);
+    paint(
+      DARK_BLUE,
+      'M-58 -46Q-72 -62 -84 -58Q-80 -74 -66 -74Q-56 -84 -46 -80Q-46 -68 -52 -60Q-46 -40 -28 -46Q-10 -68 22 -66Q66 -62 66 -24Q60 0 20 0H-10Q-52 -4 -58 -46Z',
+    ) +
+    paint(WHITE, 'M64 -22Q40 -14 22 -20Q0 -28 -18 -4Q-8 0 20 0Q56 0 64 -22Z') +
+    pen('M34 -14L30 -1M20 -16L14 -1M6 -14L-2 -2') +
+    eye(40, -34, 3.2),
+);
 
-export const turtle =
+export const turtle = toy(
+  'boing',
   paint(LIGHT_GREEN, 'M28 -22Q60 -14 58 4Q36 4 18 -12ZM-34 -20Q-58 -14 -58 0Q-38 2 -24 -12Z') +
-  paint(LIGHT_GREEN, 'M38 -34Q46 -52 64 -46Q76 -38 66 -28Q52 -20 38 -22Z') +
-  paint(GREEN, 'M-46 -18Q-38 -60 2 -60Q40 -58 46 -18Q0 -6 -46 -18Z') +
-  pen('M-16 -54L-24 -14M18 -56L24 -14M-34 -38L34 -40') +
-  eye(61, -38);
+    paint(LIGHT_GREEN, 'M38 -34Q46 -52 64 -46Q76 -38 66 -28Q52 -20 38 -22Z') +
+    paint(GREEN, 'M-46 -18Q-38 -60 2 -60Q40 -58 46 -18Q0 -6 -46 -18Z') +
+    pen('M-16 -54L-24 -14M18 -56L24 -14M-34 -38L34 -40') +
+    eye(61, -38),
+);
 
 /** The coquí, the singing frog of Puerto Rico. */
-export const frog =
+export const frog = toy(
+  'frog',
   paint(LIGHT_GREEN, 'M-46 0Q-52 -28 -26 -34Q-10 -58 20 -52Q46 -52 50 -32Q44 -18 26 -16L34 0H16L10 -12L-10 -10L-4 0Z') +
-  paint(LIGHT_GREEN, disc(24, -52, 9)) +
-  eye(26, -53, 4) +
-  pen('M48 -32Q36 -26 24 -32M-28 -8Q-38 -26 -16 -26') +
-  tint(GREEN, disc(-12, -38, 4) + disc(0, -32, 3) + disc(2, -44, 3)) +
-  pen('M60 -52q8 8 2 18M70 -60q14 14 4 32', 3);
+    paint(LIGHT_GREEN, disc(24, -52, 9)) +
+    eye(26, -53, 4) +
+    pen('M48 -32Q36 -26 24 -32M-28 -8Q-38 -26 -16 -26') +
+    tint(GREEN, disc(-12, -38, 4) + disc(0, -32, 3) + disc(2, -44, 3)) +
+    pen('M60 -52q8 8 2 18M70 -60q14 14 4 32', 3),
+);
 
-export const crab =
+export const crab = toy(
+  'boing',
   pen('M-26 -14L-44 -2M-22 -10L-34 2M26 -14L44 -2M22 -10L34 2M-28 -26L-44 -38M28 -26L44 -38', 4) +
-  paint(RED, 'M-34 -22Q-28 -44 0 -44Q28 -44 34 -22Q20 -6 0 -6Q-20 -6 -34 -22Z') +
-  paint(
-    RED,
-    'M-48 -36Q-62 -48 -50 -62L-46 -50L-36 -58Q-32 -42 -48 -36ZM48 -36Q62 -48 50 -62L46 -50L36 -58Q32 -42 48 -36Z',
-  ) +
-  pen('M-10 -42V-54M10 -42V-54', 3) +
-  eyes(10, -56, 4) +
-  pen('M-9 -20q9 7 18 0');
+    paint(RED, 'M-34 -22Q-28 -44 0 -44Q28 -44 34 -22Q20 -6 0 -6Q-20 -6 -34 -22Z') +
+    paint(
+      RED,
+      'M-48 -36Q-62 -48 -50 -62L-46 -50L-36 -58Q-32 -42 -48 -36ZM48 -36Q62 -48 50 -62L46 -50L36 -58Q32 -42 48 -36Z',
+    ) +
+    pen('M-10 -42V-54M10 -42V-54', 3) +
+    eyes(10, -56, 4) +
+    pen('M-9 -20q9 7 18 0'),
+);
 
 /** A frigate bird, or from further away any bird. */
 export const birdInFlight =
@@ -321,13 +367,15 @@ export const birdInFlight =
   ) + tint(RED, disc(6, -11, 5));
 
 /** A flying fox. */
-export const fruitBat =
+export const fruitBat = toy(
+  'bat',
   paint(
     DARK_GREY,
     'M0 -14Q-26 -44 -64 -30Q-52 -18 -54 -2Q-40 -10 -32 4Q-20 -6 -8 10L0 18L8 10Q20 -6 32 4Q40 -10 54 -2Q52 -18 64 -30Q26 -44 0 -14Z',
   ) +
-  paint(BROWN, 'M-10 -18L-9 -34L-2 -26H3L10 -34L11 -18Q14 4 0 12Q-13 4 -10 -18Z') +
-  eyes(4, -17, 2);
+    paint(BROWN, 'M-10 -18L-9 -34L-2 -26H3L10 -34L11 -18Q14 4 0 12Q-13 4 -10 -18Z') +
+    eyes(4, -17, 2),
+);
 
 // --- People and figures ---
 export const queensGuard =
@@ -401,17 +449,19 @@ export const tangoCouple =
   paint(BLACK, 'M4 -84Q8 -96 20 -90Q28 -82 20 -76Q16 -86 4 -84Z') +
   pen('M-20 -66L-34 -58L24 -62M20 -66L40 -76', 4);
 
-export const snowman =
+export const snowman = toy(
+  'boing',
   paint(WHITE, disc(0, -24, 25)) +
-  paint(WHITE, disc(0, -62, 18)) +
-  pen('M-22 -34L-42 -52M22 -34L42 -52', 3.5) +
-  paint(BLACK, `${box(-18, -82, 36, 5)}${box(-12, -102, 24, 20)}`) +
-  tint(RED, box(-11, -88, 22, 5)) +
-  paint(ORANGE, 'M0 -64L18 -59L0 -56Z') +
-  eyes(6, -67, 2.4) +
-  paint(RED, 'M-16 -50Q0 -40 16 -50L16 -43Q0 -33 -16 -43ZM8 -42l8 18l-9 2l-5 -18Z') +
-  eye(0, -28) +
-  eye(0, -16);
+    paint(WHITE, disc(0, -62, 18)) +
+    pen('M-22 -34L-42 -52M22 -34L42 -52', 3.5) +
+    paint(BLACK, `${box(-18, -82, 36, 5)}${box(-12, -102, 24, 20)}`) +
+    tint(RED, box(-11, -88, 22, 5)) +
+    paint(ORANGE, 'M0 -64L18 -59L0 -56Z') +
+    eyes(6, -67, 2.4) +
+    paint(RED, 'M-16 -50Q0 -40 16 -50L16 -43Q0 -33 -16 -43ZM8 -42l8 18l-9 2l-5 -18Z') +
+    eye(0, -28) +
+    eye(0, -16),
+);
 
 // --- Plants ---
 const tulip = (color, height) =>

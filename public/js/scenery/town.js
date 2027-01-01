@@ -7,8 +7,10 @@ const clockMarkMarkup = (_, hour) => `<path d="M400 152v8" transform="rotate(${h
 /** The scenery below the sky, including the tower clock. What it shows comes from a design. */
 export class Town {
   #hands;
+  #reducedMotion;
 
-  constructor() {
+  constructor({ reducedMotion = false } = {}) {
+    this.#reducedMotion = reducedMotion;
     document.getElementById('clock-marks').innerHTML = Array.from({ length: 12 }, clockMarkMarkup).join('');
     this.#hands = {
       hour: document.getElementById('hour-hand'),
@@ -32,6 +34,26 @@ export class Town {
     document.getElementById('foreground').innerHTML = foreground;
     document.getElementById('ground').setAttribute('fill', groundColor);
     document.getElementById('ground-texture').setAttribute('fill', `url(#${ground})`);
+  }
+
+  wobbleClock() {
+    const turns = [0, -12, 10, -7, 4, 0].map((angle) => `rotate(${angle}deg)`);
+    this.#animate(document.getElementById('tower-clock'), turns, 900);
+  }
+
+  winkMoon() {
+    const blink = [1, 0.1, 0.1, 1].map((height) => `scaleY(${height})`);
+    this.#animate(document.getElementById('moon-wink'), blink, 500);
+  }
+
+  /** @param {Element} figure part of a scene, marked with `data-toy` */
+  hop(figure) {
+    const jumps = [0, -26, 0, -12, 0].map((height) => `translateY(${height}px)`);
+    this.#animate(figure, jumps, 700);
+  }
+
+  #animate(element, transform, duration) {
+    if (!this.#reducedMotion) element.animate({ transform }, duration);
   }
 
   showTime(secondOfDay) {

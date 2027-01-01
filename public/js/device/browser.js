@@ -99,6 +99,27 @@ export function setUpFullscreenButton(button) {
   });
 }
 
+/** Shows the button while the browser offers to install the site; Safari and Firefox never do. */
+export function setUpInstallButton(button) {
+  let offer = null;
+  addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault(); // Otherwise Chrome on Android adds its own banner.
+    offer = event;
+    button.hidden = false;
+  });
+  addEventListener('appinstalled', () => {
+    button.hidden = true;
+  });
+  button.addEventListener('click', async () => {
+    button.hidden = true; // Each offer works only once; the browser may make a new one later.
+    try {
+      await offer.prompt();
+    } catch (error) {
+      console.warn('Installing is not available:', error);
+    }
+  });
+}
+
 export async function registerServiceWorker(url) {
   if (!('serviceWorker' in navigator)) return;
   try {

@@ -20,6 +20,7 @@ export default {
   realNewYearIn: '진짜 새해',
   newYearIn: '{city}의 새해',
   rehearsal: '연습 ({seconds}초)',
+  install: '앱으로 설치',
   setupHint: '이 화면으로 돌아오려면 ‘처음으로’를 두 번 누르세요.',
   aboutTitle: '이게 뭔가요?',
   aboutPretend: '시간을 고르세요. 탑의 시계가 자정을 향해 가고, 저녁 7시라도 불꽃놀이와 종소리가 시작돼요.',

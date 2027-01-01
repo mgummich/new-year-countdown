@@ -20,6 +20,7 @@ export default {
   realNewYearIn: 'Vero Capodanno a',
   newYearIn: 'Capodanno a {city}',
   rehearsal: 'Prova ({seconds} secondi)',
+  install: 'Installa come app',
   setupHint: 'Per tornare qui, tocca due volte Indietro.',
   aboutTitle: 'Che cos’è?',
   aboutPretend:

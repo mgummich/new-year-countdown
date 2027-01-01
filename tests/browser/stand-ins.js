@@ -33,6 +33,7 @@ export const installFakeAudio = (page) =>
       gain = { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {} };
     };
     window.OscillatorNode = class extends FakeNode {
+      frequency = { setValueAtTime() {}, exponentialRampToValueAtTime() {} };
       constructor(_context, { frequency }) {
         super();
         this.tone = { frequency, startAt: null, silenced: false };

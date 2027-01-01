@@ -20,6 +20,7 @@ export default {
   realNewYearIn: '真正的新年：',
   newYearIn: '{city}新年',
   rehearsal: '彩排（{seconds}秒）',
+  install: '安装为应用',
   setupHint: '点两次“重置”即可回到这里。',
   aboutTitle: '这是什么？',
   aboutPretend: '选一个时间，塔钟就会走向午夜，然后放烟花、敲钟，晚上七点也可以。',

@@ -8,6 +8,7 @@ import {
   createTargetStore,
   registerServiceWorker,
   setUpFullscreenButton,
+  setUpInstallButton,
 } from './device/browser.js';
 import { SoundEngine } from './device/sound.js';
 import { FALLBACK_LANGUAGE, isLoaded, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
@@ -20,6 +21,9 @@ import { Town } from './scenery/town.js';
 /** What the tower clock shows behind the setup dialog: five to twelve. */
 const IDLE_REMAINING_SECONDS = 300;
 
+// Before anything is awaited: the browser makes its offer only once.
+setUpInstallButton(document.getElementById('install'));
+
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const languageStore = createChoiceStore(config.languageStorageKey);
 const designStore = createChoiceStore(config.designStorageKey);
@@ -31,11 +35,12 @@ if (!(await loadLanguage(ownLanguage))) {
 }
 
 const sound = new SoundEngine({ volume: config.volume });
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sky = new Sky(document.getElementById('sky'), {
-  reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  reducedMotion,
   onSound: (name, position) => sound.playFirework(name, position),
 });
-const town = new Town();
+const town = new Town({ reducedMotion });
 const view = new View({
   language: ownLanguage,
   config,
@@ -154,6 +159,47 @@ async function chooseDesign(name) {
   town.showScene(drawPlace(currentTimeZone));
 }
 
+/** Where a tap is heard: -1 on the left, 1 on the right. */
+const sideOf = ({ clientX }) => (clientX / innerWidth) * 2 - 1;
+
+/** Something to do while waiting. The first match reacts, so the sky comes last: it takes every other tap. */
+const toys = [
+  {
+    selector: '.moon',
+    react() {
+      town.winkMoon();
+      sound.giggle();
+    },
+  },
+  {
+    selector: '#tower-clock',
+    react() {
+      town.wobbleClock();
+      sound.ringBells(1);
+    },
+  },
+  {
+    // Animals in the scenes of the doodle.
+    selector: '[data-toy]',
+    react(event) {
+      const figure = event.target.closest('[data-toy]');
+      town.hop(figure);
+      sound.playVoice(figure.dataset.toy, { side: sideOf(event) });
+    },
+  },
+  {
+    selector: '*',
+    react(event) {
+      sky.scatterStars(event.clientX, event.clientY);
+      sound.playNote(1 - event.clientY / innerHeight, { side: sideOf(event) });
+    },
+  },
+];
+
+function play(event) {
+  toys.find(({ selector }) => event.target.closest(selector)).react(event);
+}
+
 view.bind({
   onChooseLanguage: chooseLanguage,
   onChooseDesign: chooseDesign,
@@ -180,8 +226,10 @@ view.bind({
 document.addEventListener('pointerup', (event) => {
   if (currentPhase === Phase.IDLE) return;
   sound.unlock(); // Needed after a reload, when no start button was pressed.
-  const isButton = event.target instanceof Element && event.target.closest('button');
-  if (currentPhase === Phase.CELEBRATING && !isButton) {
+  if (!(event.target instanceof Element) || event.target.closest('button')) return;
+  // Not in the final seconds: they belong to counting down together.
+  if (currentPhase === Phase.COUNTING) play(event);
+  if (currentPhase === Phase.CELEBRATING) {
     sky.launchRocket(event.clientX, Math.min(event.clientY, innerHeight * 0.7));
   }
 });

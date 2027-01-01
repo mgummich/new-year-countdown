@@ -21,6 +21,7 @@ export default {
   realNewYearIn: 'Mwaka Mpya halisi',
   newYearIn: 'Mwaka Mpya: {city}',
   rehearsal: 'Jaribio (sekunde {seconds})',
+  install: 'Sakinisha kama programu',
   setupHint: 'Kurudi hapa, gusa Rudi mara mbili.',
   aboutTitle: 'Hii ni nini?',
   aboutPretend:

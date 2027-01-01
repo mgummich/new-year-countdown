@@ -20,6 +20,7 @@ export default {
   realNewYearIn: 'Справжній Новий рік',
   newYearIn: 'Новий рік: {city}',
   rehearsal: 'Репетиція ({seconds} секунд)',
+  install: 'Встановити як застосунок',
   setupHint: 'Щоб повернутися сюди, двічі торкніться «Назад».',
   aboutTitle: 'Що це?',
   aboutPretend:

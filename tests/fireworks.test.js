@@ -131,3 +131,12 @@ test('tapping wildly does not pile up more sparks than old phones can draw', () 
   assert.equal(bursts.length, 100);
   assert.ok(shapesDrawn(fireworks) <= MAX_SPARKS + bursts.length);
 });
+
+test('a tap scatters stars at once; they fade and make no sound', () => {
+  const { fireworks, bursts, splits, run } = setUp();
+  fireworks.scatterStars(100, 100);
+  assert.ok(shapesDrawn(fireworks) > 5);
+  run(2);
+  assert.equal(shapesDrawn(fireworks), 0);
+  assert.deepEqual([...bursts, ...splits], []);
+});

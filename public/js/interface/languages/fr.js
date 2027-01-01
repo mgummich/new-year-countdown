@@ -21,6 +21,7 @@ export default {
   realNewYearIn: 'Vrai Nouvel An à',
   newYearIn: 'Nouvel An : {city}',
   rehearsal: 'Répétition ({seconds} secondes)',
+  install: 'Installer l’application',
   setupHint: 'Pour revenir ici, touchez deux fois Retour.',
   aboutTitle: 'Qu’est-ce que c’est ?',
   aboutPretend:

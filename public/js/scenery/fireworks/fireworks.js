@@ -1,4 +1,4 @@
-import { BURSTS, FRAGMENTS, sparkAt } from './bursts.js';
+import { BURSTS, FRAGMENTS, sparkAt, TAP_STARS } from './bursts.js';
 import { SHOW_DURATION_S, SHOWS } from './shows.js';
 
 /** Upper bound that keeps old phones smooth when children tap a lot. */
@@ -109,6 +109,11 @@ export class Fireworks {
   /** Sends up a rocket that bursts at (x, y), by default one that fits the current show. */
   launch(x, y, { kind = this.#pick(this.#show.kinds), fromX = x, delay = 0 } = {}) {
     this.#rockets.push({ x, y, fromX, kind, color: this.#pick(this.#colors.sparks), age: -delay });
+  }
+
+  /** Scatters little stars at once, without a rocket or a sound. */
+  scatterStars(x, y) {
+    this.#addSparks(TAP_STARS, x, y, this.#radius());
   }
 
   update(elapsed) {

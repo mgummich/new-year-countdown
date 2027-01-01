@@ -23,4 +23,4 @@ A landmark stands on the origin, grows upwards into negative `y`, and is at most
 
 ### Drawing for the doodle
 
-Sights are at most 200 units wide and things in the foreground about 120. Write exact shapes: `paint(color, path)` fills them and `pen(path)` draws lines, both with an unsteady hand. Use the colours in `doodle/pen.js`. Look at the city on a phone-sized window, where the edges are cut off.
+Sights are at most 200 units wide and things in the foreground about 120. Write exact shapes: `paint(color, path)` fills them and `pen(path)` draws lines, both with an unsteady hand. Use the colours in `doodle/pen.js`. Wrap an animal in `toy('sheep', …)` and it hops and bleats when children tap it. The voices are in `public/js/device/animal-voices.js`; `boing` fits everything else. Look at the city on a phone-sized window, where the edges are cut off.
