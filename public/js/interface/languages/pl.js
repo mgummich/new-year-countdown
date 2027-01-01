@@ -35,5 +35,8 @@ export default {
   fireworksAt: 'Fajerwerki: {time}',
   shareLink: 'Udostępnij',
   linkCopied: 'Skopiowano link',
+  qrCode: 'Kod QR',
+  qrCodeHint: 'Zeskanuj aparatem innego urządzenia.',
+  close: 'Zamknij',
   replaceCountdown: 'Na tym urządzeniu trwa już odliczanie. Zastąpić je tym z linku?',
 };

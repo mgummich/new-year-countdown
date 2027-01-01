@@ -65,6 +65,19 @@ export const installFakeAudio = (page) =>
     };
   });
 
+/**
+ * Letters that the fonts of the site lack come from the system. Linux and some phones use wide fonts for them;
+ * with one of those, a text that is too long shows up on every machine.
+ */
+export const useWideSystemFonts = (page) =>
+  page.route('**/css/style.css', async (route) => {
+    const response = await route.fetch();
+    const styles = await response.text();
+    const wideStyles = styles.replaceAll(/(system-ui|Impact), sans-serif/g, "Verdana, 'DejaVu Sans', sans-serif");
+    if (wideStyles === styles) throw new Error('style.css names its system fonts differently now');
+    await route.fulfill({ response, body: wideStyles });
+  });
+
 /** Counts the screen locks held, and lets a test hide the page like switching to another app does. */
 export const installFakeScreen = (page, { refuses = false } = {}) =>
   page.addInitScript((isRefused) => {

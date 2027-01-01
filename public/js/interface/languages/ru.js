@@ -35,5 +35,8 @@ export default {
   fireworksAt: 'Салют: {time}',
   shareLink: 'Поделиться',
   linkCopied: 'Ссылка скопирована',
+  qrCode: 'QR-код',
+  qrCodeHint: 'Отсканируйте камерой другого устройства.',
+  close: 'Закрыть',
   replaceCountdown: 'На этом устройстве уже идёт обратный отсчёт. Заменить его отсчётом из ссылки?',
 };

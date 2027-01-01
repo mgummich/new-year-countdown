@@ -22,6 +22,7 @@ import { Sky } from './scenery/sky.js';
 import { Town } from './scenery/town.js';
 import { countdownParameters, readCountdownLink, withParameters } from './sharing/countdown-link.js';
 import { LiveSession } from './sharing/live-session.js';
+import { createQrCode } from './sharing/qr-code.js';
 
 /** What the tower clock shows behind the setup dialog: five to twelve. */
 const IDLE_REMAINING_SECONDS = 300;
@@ -155,6 +156,14 @@ const addressOfCountdown = (sessionId) =>
   countdownParameters({ targetMs: currentTargetMs, timeZone: currentTimeZone, sessionId });
 
 const changeAddress = (parameters) => history.replaceState(null, '', withParameters(location.href, parameters));
+
+/** From here on, guests follow this device, if the site has live sessions. */
+function createLinkForGuests() {
+  session.host();
+  publishCountdown();
+  // Without `lang`, so that the page greets every guest in their own language.
+  return withParameters(location.origin + location.pathname, addressOfCountdown(session.linkId));
+}
 
 const isCity = (timeZone) => Object.hasOwn(cities, timeZone);
 /** Looks back a little, so that a reload or a late guest joins the celebration. */
@@ -301,14 +310,8 @@ view.bind({
     sound.unlock();
     beginOwn(nextNewYear(timeZone, new Date()), timeZone);
   },
-  onShare() {
-    session.host();
-    publishCountdown();
-    // Without `lang`, so that the page greets every guest in their own language.
-    const page = location.origin + location.pathname;
-    const url = withParameters(page, addressOfCountdown(session.linkId));
-    return shareLink({ title: document.title, url });
-  },
+  onShare: () => shareLink({ title: document.title, url: createLinkForGuests() }),
+  onShowQrCode: () => createQrCode(createLinkForGuests()),
   onReset() {
     session.stopFollowing();
     reset();
@@ -323,7 +326,7 @@ view.bind({
 document.addEventListener('pointerup', (event) => {
   if (currentPhase === Phase.IDLE) return;
   sound.unlock(); // Needed after a reload, when no start button was pressed.
-  if (!(event.target instanceof Element) || event.target.closest('button')) return;
+  if (!(event.target instanceof Element) || event.target.closest('button, dialog')) return;
   // Not in the final seconds: they belong to counting down together.
   if (currentPhase === Phase.COUNTING) play(event);
   if (currentPhase === Phase.CELEBRATING) {

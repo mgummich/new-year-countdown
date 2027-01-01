@@ -33,6 +33,7 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `deployment.js` | whether this copy has a session server; `compose.yaml` replaces it |
 | `sharing/countdown-link.js` | writes countdowns into addresses and reads them; no DOM |
 | `sharing/live-session.js` | host or guest of a live session |
+| `sharing/qr-code.js` | turns a link into the modules of a QR code; no DOM |
 | `countdown/countdown.js` | state machine of the countdown; no DOM |
 | `countdown/time.js` | pure time calculations, including time zones; no DOM |
 | `scenery/cities.js` | cities with time zone, language and scenery |
@@ -72,7 +73,7 @@ The year on display is the one after the year that is ending just before the tar
 
 ## Sharing
 
-While a countdown runs, the address contains its target time and, for a real New Year, its city: `?at=2026-12-31T15:00Z&city=Asia/Tokyo`. So the address is a link to the same countdown. The share button passes it on without `lang`, so that guests see their own language. The button is missing where the browser can neither share nor copy, such as on pages without HTTPS.
+While a countdown runs, the address contains its target time and, for a real New Year, its city: `?at=2026-12-31T15:00Z&city=Asia/Tokyo`. So the address is a link to the same countdown. The share button passes it on without `lang`, so that guests see their own language. The button is missing where the browser can neither share nor copy, such as on pages without HTTPS. A QR code of the same link is always available; the page draws it itself, without a library or a request to another server.
 
 Such a link gives every guest an independent copy. If another countdown runs on the guest's device, the page asks before it replaces that one. For the first 5 minutes after midnight a link joins the celebration; after that it opens the start screen.
 
@@ -80,7 +81,7 @@ Such a link gives every guest an independent copy. If another countdown runs on 
 
 Only a copy with its own server has them, see [Hosting](../guides/hosting.md#live-sessions). There the link also names a session, and guests see every change of the host at once.
 
-- **Host:** the device that tapped the share button. It keeps a random key and sends each start and reset to `PUT api/sessions/<id>`.
+- **Host:** the device that shared the link or showed its QR code. It keeps a random key and sends each start and reset to `PUT api/sessions/<id>`.
 - **Guests:** devices that opened the link. They only listen, to server-sent events from `api/sessions/<id>/events`. Resetting or starting a countdown of their own means leaving.
 - **Nobody can take over a session:** its id is the SHA-256 hash of the key. The server checks that both belong together, and nobody can calculate the key from the id in the link.
 - **The link keeps working without the server,** because it also carries the countdown. Host and guests keep trying to reconnect.

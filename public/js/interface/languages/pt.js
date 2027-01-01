@@ -35,5 +35,8 @@ export default {
   fireworksAt: 'Fogos: {time}',
   shareLink: 'Compartilhar',
   linkCopied: 'Link copiado',
+  qrCode: 'Código QR',
+  qrCodeHint: 'Leia com a câmera de outro dispositivo.',
+  close: 'Fechar',
   replaceCountdown: 'Já há uma contagem regressiva neste dispositivo. Substituir pela do link?',
 };

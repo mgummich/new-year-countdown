@@ -44,6 +44,20 @@ export function setupProblems(page) {
   });
 }
 
+export function dialogProblems(page) {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    const problems = [];
+    const dialog = document.getElementById('qr-dialog');
+    const { top, bottom } = dialog.getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight) problems.push('dialog cut off');
+    if (dialog.scrollHeight > dialog.clientHeight) problems.push('dialog scrolls');
+    const { width, height } = document.querySelector('.qr-code').getBoundingClientRect();
+    if (Math.min(width, height) < 180) problems.push('QR code too small to scan');
+    return problems;
+  });
+}
+
 /** For the countdown and the celebration, by the id of their section. */
 export function stageProblems(page, sectionId) {
   return page.evaluate(async (id) => {
@@ -60,20 +74,21 @@ export function stageProblems(page, sectionId) {
       const fireworksAt = document.getElementById('fireworks-at').getBoundingClientRect(); // Empty for a city.
       const tower = document.getElementById('tower-body').getBoundingClientRect();
       const towerClock = document.getElementById('tower-clock').getBoundingClientRect();
-      const share = document.getElementById('share').getBoundingClientRect();
+      const share = document.querySelector('.share').getBoundingClientRect();
       if (fireworksAt.bottom > tower.top) problems.push('tower covers the time of the fireworks');
       if (fireworksAt.right > toolbar.left && fireworksAt.top < toolbar.bottom) {
         problems.push('time of the fireworks under the buttons');
       }
       if (share.left < 0 || share.right > innerWidth || share.bottom > innerHeight)
-        problems.push('share button cut off');
-      if (share.height > 0 && share.top < towerClock.bottom) problems.push('share button covers the tower clock');
+        problems.push('share buttons cut off');
+      if (share.top < towerClock.bottom && share.left < towerClock.right)
+        problems.push('share buttons cover the tower clock');
       const isCovered = (figure) => {
         const { left, top, width, height } = figure.getBoundingClientRect();
         const [x, y] = [left + width / 2, top + height / 2];
         return x > share.left && x < share.right && y > share.top && y < share.bottom;
       };
-      if ([...document.querySelectorAll('[data-toy]')].some(isCovered)) problems.push('share button covers an animal');
+      if ([...document.querySelectorAll('[data-toy]')].some(isCovered)) problems.push('share buttons cover an animal');
     }
     if (id === 'celebration') {
       const year = document.getElementById('year').getBoundingClientRect();

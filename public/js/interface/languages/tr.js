@@ -35,5 +35,8 @@ export default {
   fireworksAt: 'Havai fişek: {time}',
   shareLink: 'Bağlantıyı paylaş',
   linkCopied: 'Bağlantı kopyalandı',
+  qrCode: 'QR kodu',
+  qrCodeHint: 'Başka bir cihazın kamerasıyla tarayın.',
+  close: 'Kapat',
   replaceCountdown: 'Bu cihazda zaten bir geri sayım var. Bağlantıdakiyle değiştirilsin mi?',
 };

@@ -32,7 +32,7 @@ Tap **Reset** twice. The second tap confirms, so children cannot cancel the coun
 
 While you wait, tap around: the sky plays notes, higher ones further up, the moon giggles and the tower clock strikes. In the colourful doodle, animals and the snowman hop, and many animals have a voice of their own. Only the last ten seconds are for counting.
 
-To celebrate with family elsewhere, tap **Share link** at the bottom of the page. The link opens the same countdown, in the language of each guest. Where the device has no share menu, the button copies the link.
+To celebrate with family elsewhere, tap **Share link** at the bottom of the page. The link opens the same countdown, in the language of each guest. Where the device has no share menu, the button copies the link. Somebody in the same room can scan the **QR code** instead.
 
 Under **Style**, below the start buttons, you can swap the red print for a colourful doodle. The page remembers your choice.
 
