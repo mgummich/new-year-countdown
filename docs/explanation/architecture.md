@@ -31,8 +31,17 @@ Modules are grouped by feature. `main.js` connects the groups.
 | `countdown/countdown.js` | state machine of the countdown; no DOM |
 | `countdown/time.js` | pure time calculations, including time zones; no DOM |
 | `scenery/cities.js` | cities with time zone, language and scenery |
-| `scenery/landmarks.js` | all drawings, as SVG markup |
-| `scenery/town.js` | scenery and tower clock |
+| `scenery/designs.js` | the two designs; loads the doodle on demand |
+| `scenery/print.js` | scenes of the print |
+| `scenery/landmarks.js` | drawings of the print, as SVG markup |
+| `scenery/shapes.js` | paths of basic shapes, used by both designs |
+| `scenery/doodle/scenes.js` | scenes of the doodle: what stands where in each city |
+| `scenery/doodle/landmarks.js` | buildings, bridges and mountains |
+| `scenery/doodle/creatures.js` | animals, people, plants and food |
+| `scenery/doodle/vehicles.js` | cars, trains and boats |
+| `scenery/doodle/props.js` | trees, houses, flags and the clock tower |
+| `scenery/doodle/pen.js` | colours and the hand-drawn line |
+| `scenery/town.js` | shows a scene; tower clock |
 | `scenery/sky.js` | stars, snow and fireworks on a canvas |
 | `interface/view.js` | texts, buttons and dialog |
 | `interface/i18n.js` | loads languages and translates |
@@ -49,4 +58,8 @@ The texts are in `interface/languages/`, one file per language. The page loads t
 
 A pretend countdown shows a village in the visitor's language. A real one shows a city and speaks its language; at midnight the greeting is repeated in the visitor's own. `showPlace()` in `main.js` switches both.
 
-The reasons behind this design are in [decision 1](../adr/0001-current-architecture.md).
+## Designs
+
+Each design draws a scene for every place: scenery, tower, foreground and ground. `useDesign()` in `main.js` switches the drawings, the colours of the sky and `data-design` on the `html` element, which `style.css` uses for the controls.
+
+The reasons are in [decision 1](../adr/0001-current-architecture.md) and, for the designs, [decision 2](../adr/0002-second-design.md).

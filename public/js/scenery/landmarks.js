@@ -1,3 +1,5 @@
+import { arch, box, disc, dome, repeat } from './shapes.js';
+
 /**
  * Simplified landmarks as SVG markup, drawn like a print with a single ink: outlines filled with
  * paper, solid ink, stippled shade and fine lines. The outline is inherited from the page's SVG.
@@ -11,17 +13,8 @@ const shade = (d) => `<path d="${d}" fill="url(#dots)" stroke="none"/>`;
 const line = (d, width = 3) => `<path d="${d}" fill="none" stroke-width="${width}"/>`;
 const fine = (d) => line(d, 1.6);
 
-const box = (x, y, width, height) => `M${x} ${y}h${width}v${height}h${-width}Z`;
-const disc = (x, y, radius) =>
-  `M${x - radius} ${y}a${radius} ${radius} 0 1 0 ${radius * 2} 0a${radius} ${radius} 0 1 0 ${-radius * 2} 0Z`;
-const dome = (x, y, radius) => `M${x - radius} ${y}a${radius} ${radius} 0 0 1 ${radius * 2} 0Z`;
 const rightHalfOfDome = (x, y, radius) =>
   `M${x} ${y - radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}h${-radius}Z`;
-/** Door or window with a round top; `y` is its bottom. */
-const arch = (x, y, width, height) =>
-  `M${x - width / 2} ${y}v${width / 2 - height}a${width / 2} ${width / 2} 0 0 1 ${width} 0v${height - width / 2}Z`;
-/** The same drawing at several places. */
-const repeat = (positions, draw) => positions.map(draw).join('');
 
 const palmTree = (x, height) => {
   const fronds = [

@@ -2,7 +2,7 @@
 
 A New Year's Eve countdown for families: midnight is whenever you say it is. A tower clock and a digital clock run towards twelve, then fireworks and bells begin. So small children can celebrate New Year and still be in bed on time.
 
-[Open the countdown](https://mgummich.github.io/silvester-countdown/)
+[Open the countdown](https://mgummich.github.io/new-year-countdown/)
 
 | You want to … | Read |
 | --- | --- |

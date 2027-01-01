@@ -54,17 +54,26 @@ export class View {
     if (this.#remaining !== null) this.#renderTimeLeft();
   }
 
+  /** style.css has the colours of each design. */
+  setDesign(name, paper) {
+    document.documentElement.dataset.design = name;
+    document.querySelector('meta[name="theme-color"]').content = paper;
+    byId('design').value = name;
+  }
+
   /**
    * @param {object} handlers
    * @param {(language: string) => void} handlers.onChooseLanguage
+   * @param {(design: string) => void} handlers.onChooseDesign
    * @param {(seconds: number) => void} handlers.onStartIn
    * @param {(time: string) => void} handlers.onStartAt receives "HH:MM"
    * @param {(timeZone: string) => void} handlers.onStartCity
    * @param {() => void} handlers.onReset
    * @param {() => boolean} handlers.onToggleSound returns the new state
    */
-  bind({ onChooseLanguage, onStartIn, onStartAt, onStartCity, onReset, onToggleSound }) {
+  bind({ onChooseLanguage, onChooseDesign, onStartIn, onStartAt, onStartCity, onReset, onToggleSound }) {
     byId('language').addEventListener('change', (event) => onChooseLanguage(event.target.value));
+    byId('design').addEventListener('change', (event) => onChooseDesign(event.target.value));
     byId('presets').addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (button) onStartIn(Number(button.dataset.minutes) * 60);

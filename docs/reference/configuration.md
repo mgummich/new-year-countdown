@@ -2,7 +2,7 @@
 
 ## Settings in the code
 
-The site reads its settings from [`public/js/config.js`](https://github.com/mgummich/silvester-countdown/blob/main/public/js/config.js). The documentation site shows the file itself here, so it is always current:
+The site reads its settings from [`public/js/config.js`](https://github.com/mgummich/new-year-countdown/blob/main/public/js/config.js). The documentation site shows the file itself here, so it is always current:
 
 ```js
 --8<-- "public/js/config.js"

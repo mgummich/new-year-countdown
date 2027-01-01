@@ -1,6 +1,9 @@
 export default {
   title: 'Contagem regressiva de Ano-Novo',
   language: 'Idioma',
+  design: 'Estilo',
+  designPrint: 'Gravura vermelha',
+  designDoodle: 'Desenho colorido',
   reset: 'Voltar',
   resetConfirm: 'Certeza?',
   soundOn: 'Som ligado',

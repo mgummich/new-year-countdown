@@ -4,21 +4,22 @@
 
 ## Tutorial
 
-- [Getting started](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/tutorials/getting-started.md): first countdown in five minutes
+- [Getting started](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/tutorials/getting-started.md): first countdown in five minutes
 
 ## Guides
 
-- [Hosting](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/guides/hosting.md): GitHub Pages, Docker, any web server
-- [Add a language or city](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/guides/add-a-language-or-city.md): files to change
-- [Troubleshooting](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/guides/troubleshooting.md): sound, offline mode, publishing
+- [Hosting](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/guides/hosting.md): GitHub Pages, Docker, any web server
+- [Add a language or city](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/guides/add-a-language-or-city.md): files to change
+- [Troubleshooting](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/guides/troubleshooting.md): sound, offline mode, publishing
 
 ## Reference
 
-- [Configuration](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/reference/configuration.md): address parameters and Docker port
-- [config.js](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/public/js/config.js): settings in the code
+- [Configuration](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/reference/configuration.md): address parameters and Docker port
+- [config.js](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/public/js/config.js): settings in the code
 
 ## Explanation
 
-- [Architecture](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/explanation/architecture.md): modules and data flow
-- [Decision 1](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/docs/adr/0001-current-architecture.md): why there is no build step
-- [AGENTS.md](https://raw.githubusercontent.com/mgummich/silvester-countdown/main/AGENTS.md): commands and rules for changes
+- [Architecture](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/explanation/architecture.md): modules and data flow
+- [Decision 1](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/adr/0001-current-architecture.md): why there is no build step
+- [Decision 2](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/docs/adr/0002-second-design.md): why there are two designs
+- [AGENTS.md](https://raw.githubusercontent.com/mgummich/new-year-countdown/main/AGENTS.md): commands and rules for changes

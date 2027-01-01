@@ -1,6 +1,9 @@
 export default {
   title: 'Compte à rebours du Nouvel An',
   language: 'Langue',
+  design: 'Style',
+  designPrint: 'Gravure rouge',
+  designDoodle: 'Dessin en couleurs',
   reset: 'Retour',
   resetConfirm: 'Sûr ?',
   soundOn: 'Son activé',

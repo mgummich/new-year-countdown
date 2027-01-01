@@ -1,6 +1,9 @@
 export default {
   title: 'Silvester-Countdown',
   language: 'Sprache',
+  design: 'Stil',
+  designPrint: 'Roter Druck',
+  designDoodle: 'Bunt gezeichnet',
   reset: 'Reset',
   resetConfirm: 'Sicher?',
   soundOn: 'Ton an',

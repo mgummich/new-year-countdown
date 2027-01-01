@@ -1,6 +1,9 @@
 export default {
   title: 'Αντίστροφη μέτρηση για την Πρωτοχρονιά',
   language: 'Γλώσσα',
+  design: 'Στιλ',
+  designPrint: 'Κόκκινη εκτύπωση',
+  designDoodle: 'Πολύχρωμο σκίτσο',
   reset: 'Πίσω',
   resetConfirm: 'Σίγουρα;',
   soundOn: 'Ήχος ναι',

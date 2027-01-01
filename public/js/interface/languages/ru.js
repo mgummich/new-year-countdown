@@ -1,6 +1,9 @@
 export default {
   title: 'Отсчёт до Нового года',
   language: 'Язык',
+  design: 'Стиль',
+  designPrint: 'Красная гравюра',
+  designDoodle: 'Цветной рисунок',
   reset: 'Назад',
   resetConfirm: 'Точно?',
   soundOn: 'Звук вкл.',

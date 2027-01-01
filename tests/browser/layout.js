@@ -28,6 +28,15 @@ export function setupProblems(page) {
     // The transparent top border keeps scrolling content below the buttons.
     if (setup.clientTop < toolbar.bottom && right > toolbar.left) problems.push('card scrolls under the buttons');
     if (setup.scrollWidth > setup.clientWidth) problems.push('scrolls sideways');
+    // Browsers do not report a cut-off choice, so measure it. The arrow takes up to 20 pixels.
+    const select = document.getElementById('design');
+    const style = getComputedStyle(select);
+    const context = document.createElement('canvas').getContext('2d');
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const room = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
+    for (const { text } of select.options) {
+      if (context.measureText(text).width > room) problems.push(`choice cut off: ${text}`);
+    }
     for (const element of form.querySelectorAll('*')) {
       if (element.getBoundingClientRect().right > right) problems.push(`sticks out: ${element.outerHTML.slice(0, 60)}`);
     }

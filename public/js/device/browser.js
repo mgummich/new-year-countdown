@@ -26,8 +26,8 @@ export function createTargetStore(key, getStorage = () => globalThis.localStorag
   };
 }
 
-/** Remembers the language chosen on the page. */
-export function createLanguageStore(key, getStorage = () => globalThis.localStorage) {
+/** Remembers something chosen on the page: the language or the design. */
+export function createChoiceStore(key, getStorage = () => globalThis.localStorage) {
   return {
     /** @returns {string|null} */
     load() {
@@ -37,9 +37,9 @@ export function createLanguageStore(key, getStorage = () => globalThis.localStor
         return null;
       }
     },
-    save(language) {
+    save(choice) {
       try {
-        getStorage().setItem(key, language);
+        getStorage().setItem(key, choice);
       } catch {
         // Without storage the choice lasts until the next reload.
       }

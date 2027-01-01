@@ -1,6 +1,9 @@
 export default {
   title: 'Conto alla rovescia di Capodanno',
   language: 'Lingua',
+  design: 'Stile',
+  designPrint: 'Stampa rossa',
+  designDoodle: 'Disegno a colori',
   reset: 'Indietro',
   resetConfirm: 'Sicuro?',
   soundOn: 'Audio sì',

@@ -34,7 +34,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 - `countdown.js` (state machine) and `time.js` (pure functions) hold the logic and touch no DOM.
 - `view.js`, `sky.js` and `town.js` draw; `sound.js` and `browser.js` wrap browser features.
 - Flow: `Countdown` → `onChange({ phase, remaining, targetMs })` in `main.js` → view, town, sky and sound.
-- `cities.js` holds the data of the real countdowns, `landmarks.js` the drawings; `showPlace()` in `main.js` switches scenes.
+- `cities.js` holds the data of the real countdowns, `landmarks.js` the drawings of the print and `scenery/doodle/` those of the doodle; `designs.js` lists both designs, `showPlace()` in `main.js` switches scenes.
 - `sw.js` serves network first, and the offline copy when the network fails, stalls for 3 seconds or reports an error.
 
 ## Rules
@@ -45,7 +45,8 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 - Give every language in `interface/languages/` the same keys and placeholders (tested).
 - Derive the remaining time from the target time; never count ticks.
 - Let optional browser features fail softly: storage, wake lock, fullscreen, audio and offline mode may all be missing.
-- Use only `--ink` and `--paper` from `style.css` for drawings and controls; `sky.js`, the icons, the manifest, `theme-color` and `docs/stylesheets/print.css` repeat them.
+- Draw every city in both designs (tested). The print uses only `--ink` and `--paper`; `designs.js`, the icons, the manifest, `theme-color` and `docs/stylesheets/print.css` repeat them. The doodle takes its colours from `scenery/doodle/pen.js`.
+- Use only the colour variables from `style.css` for controls, so that they follow the design.
 - Use relative URLs: the site must work below a sub-path such as `/<repo>/`.
 - Keep tests outside `public/`, or they get published.
 - Write documentation, code and comments in English. Texts on the page live in `interface/languages/`.
@@ -53,7 +54,7 @@ Without `just`, use `npm ci`, `npm start`, `npm run check` and so on; the recipe
 **ASK FIRST**
 
 - Before adding a dependency, or a build step for `public/`.
-- Before changing `storageKey` or `languageStorageKey`, cache names, ports or the `docker compose` usage.
+- Before changing `storageKey`, `languageStorageKey` or `designStorageKey`, cache names, ports or the `docker compose` usage.
 
 **NEVER**
 

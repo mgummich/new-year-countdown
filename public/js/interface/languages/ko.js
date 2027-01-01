@@ -1,6 +1,9 @@
 export default {
   title: '새해 카운트다운',
   language: '언어',
+  design: '디자인',
+  designPrint: '빨간 판화',
+  designDoodle: '알록달록한 그림',
   reset: '처음으로',
   resetConfirm: '정말요?',
   soundOn: '소리 켬',

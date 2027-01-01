@@ -8,16 +8,16 @@
 <p align="center"><strong>A New Year's Eve countdown for families: midnight is whenever you say it is.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/mgummich/silvester-countdown/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mgummich/silvester-countdown/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status" /></a>
+  <a href="https://github.com/mgummich/new-year-countdown/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mgummich/new-year-countdown/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-c8321f?style=flat-square" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/runtime_dependencies-none-c8321f?style=flat-square" alt="Runtime dependencies: none" />
   <img src="https://img.shields.io/badge/tracking-none-c8321f?style=flat-square" alt="Tracking: none" />
 </p>
 
 <p align="center">
-  <a href="https://mgummich.github.io/silvester-countdown/"><strong>Open the countdown</strong></a> ·
+  <a href="https://mgummich.github.io/new-year-countdown/"><strong>Open the countdown</strong></a> ·
   <a href="#quickstart">Quickstart</a> ·
-  <a href="https://mgummich.github.io/silvester-countdown/docs/">Docs</a> ·
+  <a href="https://mgummich.github.io/new-year-countdown/docs/">Docs</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -29,13 +29,13 @@ A tower clock and a digital clock run towards twelve, then fireworks and bells b
 
 ## Quickstart
 
-[Open the countdown](https://mgummich.github.io/silvester-countdown/) and tap **Rehearsal**: New Year is 15 seconds away.
+[Open the countdown](https://mgummich.github.io/new-year-countdown/) and tap **Rehearsal**: New Year is 15 seconds away.
 
 To run your own copy:
 
 ```sh
-git clone https://github.com/mgummich/silvester-countdown.git
-cd silvester-countdown
+git clone https://github.com/mgummich/new-year-countdown.git
+cd new-year-countdown
 docker compose up -d  # http://localhost:8080
 ```
 
@@ -48,6 +48,7 @@ Without Docker, copy the contents of `public/` to any web server. There is no bu
 
 - **Your midnight:** start in 1 to 60 minutes, at a fixed time, or with a 15-second rehearsal
 - **The real New Year** in 39 cities, at least one for every whole-hour time zone from UTC+14 to UTC−11, each with its own landmarks and in its own language
+- **Two designs:** a red print, or a colourful doodle with the sights, animals and food of every city
 - **21 languages,** chosen from your browser or on the page: Arabic, Bengali, Chinese, Dutch, English, French, German, Greek, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swahili, Thai, Turkish and Ukrainian
 - **Made for children:** every tap launches a rocket, and cancelling needs a second tap
 - **Reliable:** survives a reload, works offline after the first visit, and keeps the screen on where the browser allows it

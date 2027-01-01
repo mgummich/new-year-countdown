@@ -17,4 +17,5 @@ export const config = Object.freeze({
   volume: 0.6,
   storageKey: 'silvester-countdown:target',
   languageStorageKey: 'silvester-countdown:language',
+  designStorageKey: 'silvester-countdown:design',
 });

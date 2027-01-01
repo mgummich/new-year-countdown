@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLanguageStore } from '../public/js/device/browser.js';
+import { createChoiceStore } from '../public/js/device/browser.js';
 
 test('remembers the chosen language', () => {
   const entries = new Map();
@@ -8,14 +8,14 @@ test('remembers the chosen language', () => {
     getItem: (key) => entries.get(key) ?? null,
     setItem: (key, value) => entries.set(key, value),
   };
-  const store = createLanguageStore('language', () => storage);
+  const store = createChoiceStore('language', () => storage);
   assert.equal(store.load(), null);
   store.save('fr');
   assert.equal(store.load(), 'fr');
 });
 
 test('survives blocked storage', () => {
-  const store = createLanguageStore('language', () => {
+  const store = createChoiceStore('language', () => {
     throw new Error('blocked');
   });
   assert.equal(store.load(), null);

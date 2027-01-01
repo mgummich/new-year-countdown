@@ -3,7 +3,7 @@ import { config } from './config.js';
 import { Countdown, Phase } from './countdown/countdown.js';
 import { nextNewYear, nextOccurrence, pretendSecondOfDay } from './countdown/time.js';
 import {
-  createLanguageStore,
+  createChoiceStore,
   createScreenWakeLock,
   createTargetStore,
   registerServiceWorker,
@@ -13,6 +13,7 @@ import { SoundEngine } from './device/sound.js';
 import { FALLBACK_LANGUAGE, isLoaded, languages, loadLanguage, pickLanguage } from './interface/i18n.js';
 import { View } from './interface/view.js';
 import { cities, suggestCity } from './scenery/cities.js';
+import { DEFAULT_DESIGN, loadDesign } from './scenery/designs.js';
 import { Sky } from './scenery/sky.js';
 import { Town } from './scenery/town.js';
 
@@ -20,7 +21,8 @@ import { Town } from './scenery/town.js';
 const IDLE_REMAINING_SECONDS = 300;
 
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
-const languageStore = createLanguageStore(config.languageStorageKey);
+const languageStore = createChoiceStore(config.languageStorageKey);
+const designStore = createChoiceStore(config.designStorageKey);
 /** The visitor's language, as opposed to the one of a city. */
 let ownLanguage = pickLanguage([requestedLanguage, languageStore.load(), ...navigator.languages]);
 if (!(await loadLanguage(ownLanguage))) {
@@ -54,6 +56,11 @@ let currentTimeZone = null;
 /** The latest choice in the language picker; earlier ones may still be loading. */
 let chosenLanguage = null;
 
+/** The latest choice in the design picker, for the same reason. */
+let chosenDesign = null;
+/** Draws places in the current design; useDesign() sets it. */
+let drawPlace;
+
 const countdown = new Countdown({
   finalSeconds: config.finalSeconds,
   onChange(state) {
@@ -75,7 +82,7 @@ const countdown = new Countdown({
 function showPlace(timeZone) {
   const city = timeZone === null ? null : cities[timeZone];
   currentTimeZone = timeZone;
-  town.showPlace(city);
+  town.showScene(drawPlace(timeZone));
   sky.setSnowing(city?.snows ?? true);
   speakLanguageOf(city);
 }
@@ -127,8 +134,29 @@ async function chooseLanguage(language) {
   showPlace(currentTimeZone);
 }
 
+async function useDesign(name) {
+  chosenDesign = name;
+  const design = await loadDesign(name);
+  if (name !== chosenDesign) return false;
+  if (design === null) {
+    await useDesign(DEFAULT_DESIGN);
+    return false;
+  }
+  drawPlace = design.draw;
+  sky.setColors(design.skyColors);
+  view.setDesign(name, design.skyColors.paper);
+  return true;
+}
+
+async function chooseDesign(name) {
+  if (await useDesign(name)) designStore.save(name);
+  // A countdown may have started in the meantime.
+  town.showScene(drawPlace(currentTimeZone));
+}
+
 view.bind({
   onChooseLanguage: chooseLanguage,
+  onChooseDesign: chooseDesign,
   onStartIn(seconds) {
     sound.unlock();
     begin(Date.now() + seconds * 1000);
@@ -158,6 +186,7 @@ document.addEventListener('pointerup', (event) => {
   }
 });
 
+await useDesign(designStore.load() ?? DEFAULT_DESIGN);
 setUpFullscreenButton(document.getElementById('fullscreen'));
 sky.start();
 

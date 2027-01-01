@@ -1,27 +1,10 @@
 import { clockHandAngles } from '../countdown/time.js';
-import { officeBlock, palms, village, villageTower } from './landmarks.js';
 
 const CLOCK_CENTER = '400 200';
-/** Scenery repeats to both sides, because wide screens show more than the 800 units in the middle. */
-const VILLAGE_OFFSETS = [-1520, -760, 0, 760, 1520];
-const BACKDROP_POSITIONS = Array.from({ length: 46 }, (_, index) => -1200 + index * 70);
 
 const clockMarkMarkup = (_, hour) => `<path d="M400 152v8" transform="rotate(${hour * 30} ${CLOCK_CENTER})"/>`;
 
-const villageMarkup = VILLAGE_OFFSETS.map((offset) => `<g transform="translate(${offset})">${village}</g>`).join('');
-
-const BACKDROPS = {
-  /** Uneven heights without randomness, so that a city always looks the same. */
-  skyline: (x, index) => officeBlock(x, 400 + ((index * 53) % 9) * 11),
-  palms: (x, index) => (index % 3 === 0 ? `<g transform="translate(${x} 530)" opacity="0.4">${palms}</g>` : ''),
-};
-
-const cityMarkup = ({ backdrop, landmarks: [left, right] }) => `
-  ${BACKDROP_POSITIONS.map(BACKDROPS[backdrop]).join('')}
-  <g transform="translate(242 522)">${left}</g>
-  <g transform="translate(562 536)">${right}</g>`;
-
-/** The scenery below the sky, including the tower clock: a village, or a city from cities.js. */
+/** The scenery below the sky, including the tower clock. What it shows comes from a design. */
 export class Town {
   #hands;
 
@@ -34,12 +17,21 @@ export class Town {
     };
   }
 
-  /** @param {object|null} city an entry of cities.js, or null for the village */
-  showPlace(city) {
+  /**
+   * @param {object} scene all markup is in the coordinates of the page's SVG
+   * @param {string} scene.scenery between the hills and the tower
+   * @param {string} scene.tower the clock tower without its clock
+   * @param {string} [scene.foreground] in front of the tower
+   * @param {string} scene.ground a texture of index.html
+   * @param {string} [scene.groundColor] paper by default
+   */
+  showScene({ scenery, tower, foreground = '', ground, groundColor = 'var(--paper)' }) {
     // innerHTML is safe here: the markup is built from constants only.
-    document.getElementById('scenery').innerHTML = city ? cityMarkup(city) : villageMarkup;
-    document.getElementById('tower-body').innerHTML = city ? city.tower : villageTower;
-    document.getElementById('ground-texture').setAttribute('fill', `url(#${city?.ground ?? 'snow'})`);
+    document.getElementById('scenery').innerHTML = scenery;
+    document.getElementById('tower-body').innerHTML = tower;
+    document.getElementById('foreground').innerHTML = foreground;
+    document.getElementById('ground').setAttribute('fill', groundColor);
+    document.getElementById('ground-texture').setAttribute('fill', `url(#${ground})`);
   }
 
   showTime(secondOfDay) {

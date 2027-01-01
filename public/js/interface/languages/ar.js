@@ -1,6 +1,9 @@
 export default {
   title: 'العد التنازلي لرأس السنة',
   language: 'اللغة',
+  design: 'التصميم',
+  designPrint: 'طباعة حمراء',
+  designDoodle: 'رسم ملوّن',
   reset: 'إعادة',
   resetConfirm: 'متأكد؟',
   soundOn: 'الصوت يعمل',
