@@ -146,7 +146,7 @@
       </svg>
     </div>
 
-    <div class="toolbar">
+    <div class="toolbar" data-no-focus-on-click>
       <button id="stop-game" type="button" data-i18n="stopGame" hidden>Stop</button>
       <button id="reset" type="button" data-i18n="reset" hidden>Reset</button>
       <button id="sound" type="button" aria-pressed="true" data-i18n="soundOn">Sound on</button>
@@ -164,7 +164,7 @@
           <span data-i18n="bestScore">Best</span> <span id="game-best">0</span>
         </p>
         <p id="game-hint" class="game-hint" role="status"></p>
-        <div class="share">
+        <div class="share" data-no-focus-on-click>
           <button id="show-qr-code" type="button" data-i18n="qrCode">QR code</button>
           <button id="share" type="button" aria-live="polite" data-i18n="shareLink">Share link</button>
         </div>
