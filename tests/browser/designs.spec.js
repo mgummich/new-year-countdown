@@ -92,3 +92,33 @@ test('every city has its doodle', async ({ page }) => {
   }
   expect(scenes.size).toBe(Object.keys(cities).length + 1);
 });
+
+test('the ground shows its texture in both designs', async ({ page }) => {
+  const places = { snow: 'Europe/Berlin', sand: 'Africa/Cairo', waves: 'Pacific/Auckland', grass: 'Europe/Rome' };
+  const { width, height } = page.viewportSize();
+  const setStyle = (selector, property, value) =>
+    page.locator(selector).evaluate(
+      (element, [name, setting]) => {
+        element.style[name] = setting;
+      },
+      [property, value],
+    );
+  const pictureOfGround = () => page.screenshot({ clip: { x: 0, y: height - 30, width, height: 30 } });
+
+  await openSite(page, 'en');
+  await setStyle('#sky', 'display', 'none'); // Falling snow would differ between two pictures.
+  for (const design of ['print', 'doodle']) {
+    await page.locator('#design').selectOption(design);
+    await expect(page.locator('html')).toHaveAttribute('data-design', design);
+    for (const [ground, timeZone] of Object.entries(places)) {
+      await startCity(page, timeZone);
+      const textured = await pictureOfGround();
+      await setStyle('#ground-texture', 'fill', 'none'); // Keeps the outline, which is drawn twice.
+      const plain = await pictureOfGround();
+      await setStyle('#ground-texture', 'fill', '');
+      expect(textured.equals(plain), `${design}: ${ground}`).toBe(false);
+      await page.locator('#reset').click();
+      await page.locator('#reset').click();
+    }
+  }
+});

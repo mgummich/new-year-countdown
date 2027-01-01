@@ -43,7 +43,8 @@ export class Town {
     document.getElementById('scenery').innerHTML = scenery;
     document.getElementById('tower-body').innerHTML = tower;
     document.getElementById('foreground').innerHTML = foreground;
-    document.getElementById('ground').setAttribute('fill', groundColor);
+    // Not on the ground itself: its own colour would also win in the copy that shows the texture.
+    document.getElementById('ground-color').setAttribute('fill', groundColor);
     document.getElementById('ground-texture').setAttribute('fill', `url(#${ground})`);
   }
 
