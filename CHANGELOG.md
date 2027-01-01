@@ -22,4 +22,4 @@ First version:
 - Quick start on slow connections, and a sky that gets coarser instead of stuttering on slow devices
 - Publishing through GitHub Pages or Docker
 - Docker image on `ghcr.io` with nothing but nginx and the site: no shell, no root, read-only, no visitor logs, with SBOM and signed provenance
-- English documentation at `docs/`, built with MkDocs
+- English documentation at `docs/`, built with Zensical

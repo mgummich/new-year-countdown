@@ -47,3 +47,14 @@ test('the architecture page describes every module', async () => {
     .map((file) => file.split(path.sep).join('/'));
   assert.deepEqual(documented.sort(), modules.sort());
 });
+
+test('llms.txt links only to files of this repository that exist', async () => {
+  const index = await readFile(path.join(root, 'docs/llms.txt'), 'utf8');
+  const base = 'https://raw.githubusercontent.com/mgummich/new-year-countdown/main/';
+  const links = [...index.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]);
+  assert.ok(links.length > 0);
+  for (const link of links) {
+    assert.ok(link.startsWith(base), link);
+    assert.ok(existsSync(path.join(root, link.slice(base.length))), link);
+  }
+});

@@ -43,9 +43,10 @@ test-image:
 
 # Preview the documentation on http://localhost:8000
 docs:
-    uv run --no-project --with-requirements docs/requirements.txt mkdocs serve
+    uv run --no-project --with-requirements docs/requirements.txt zensical serve
 
-# Check documentation links and build the documentation strictly
+# Check documentation links, build the documentation strictly and check its external files
 docs-check:
     node --test tests/docs.test.js
-    uv run --no-project --with-requirements docs/requirements.txt mkdocs build
+    uv run --no-project --with-requirements docs/requirements.txt zensical build --strict
+    node --test tests/docs-build.js

@@ -4,11 +4,13 @@ site_description: Documentation of the New Year's Eve countdown for families
 # CI sets the address, so that forks load their scripts from their own site.
 site_url: !ENV [DOCS_URL, "https://mgummich.github.io/new-year-countdown/docs/"]
 edit_uri: https://github.com/mgummich/new-year-countdown/edit/main/docs/
+# CI builds into the folder of the countdown.
+site_dir: !ENV [SITE_DIR, site]
 strict: true
 exclude_docs: requirements.txt
 
 theme:
-  name: material
+  variant: classic
   font: false # No requests to other servers, not even for fonts.
   logo: assets/icon.svg
   favicon: assets/icon.svg
@@ -36,7 +38,9 @@ extra:
 
 plugins:
   - search
-  - privacy # Downloads Mermaid while building, so that visitors do not load it from a CDN.
+  # Downloads Mermaid while building, so that visitors do not load it from a CDN. Without the filter it would also
+  # publish every other script that the theme can load, including those of advertisers.
+  - privacy: { assets_include: ['unpkg.com/mermaid@*'] }
 
 markdown_extensions:
   - admonition
